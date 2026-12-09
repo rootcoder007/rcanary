@@ -63,6 +63,19 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     print(out, row.names = FALSE)
     return(0L)
   }
+  if (identical(args[[1L]], "sca")) {
+    path <- if (length(args) >= 2L) args[[2L]] else "."
+    out <- tryCatch(rcanary_sca(path), error = function(e) e)
+    if (inherits(out, "error")) {
+      return(rc_fail(conditionMessage(out)))
+    }
+    if (!nrow(out)) {
+      cat("rcanary: no known vulnerabilities in declared dependencies\n")
+      return(0L)
+    }
+    print(out, row.names = FALSE)
+    return(1L)
+  }
   if (identical(args[[1L]], "scan")) {
     args <- args[-1L]
   }
@@ -181,6 +194,7 @@ rc_usage <- function() {
   paste0(
     "usage: rcanary scan [PATH...] [options]\n",
     "       rcanary slice PATH:LINE[:COL]\n",
+    "       rcanary sca [PATH]\n",
     "       rcanary rules\n",
     "       rcanary --version\n\n",
     "options:\n",

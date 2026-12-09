@@ -14,6 +14,10 @@ reference:
       - rcanary_rules
       - rcanary_sarif
       - rcanary_gitlab
+  - title: Dependencies
+    desc: Known CVEs in declared dependencies, through OSV.
+    contents:
+      - rcanary_sca
   - title: Syntax tree and slices
     desc: Parse R into a positioned tree, and slice a position back to its definitions.
     contents:

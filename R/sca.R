@@ -340,8 +340,9 @@ rc_osv_query <- function(pkgs) {
 #' An opt-in software-composition check: combines the dependencies declared
 #' in `DESCRIPTION` with the versions pinned in `renv.lock`, then asks the
 #' OSV database (<https://osv.dev>) for published vulnerabilities affecting
-#' those CRAN packages. It needs network access and the suggested
-#' `jsonlite` package; without either it returns no rows instead of failing.
+#' those CRAN packages. It needs network access, the suggested `jsonlite`
+#' package and the system `curl` binary; without them it returns no rows
+#' instead of failing.
 #'
 #' A locked version wins over a declared constraint, and a package declared
 #' without a version is looked up as a whole rather than at one release.
