@@ -65,7 +65,7 @@ test_that("min_level filters what is returned", {
              file.path(dir, "R", "x.R"))
   all <- quarry_scan(dir, quiet = TRUE)
   errors <- quarry_scan(dir, min_level = "error", quiet = TRUE)
-  expect_true(nrow(all$findings) > nrow(errors$findings))
+  expect_gt(nrow(all$findings), nrow(errors$findings))
   expect_true(all(errors$findings$level == "error"))
 })
 

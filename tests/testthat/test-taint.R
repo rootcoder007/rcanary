@@ -3,13 +3,13 @@
 expect_rule <- function(result, rule) {
   expect_true(rule %in% result$findings$rule,
               info = paste("expected", rule, "in",
-                           paste(result$findings$rule, collapse = ", ")))
+                           toString(result$findings$rule)))
 }
 
 expect_no_rule <- function(result, rule) {
   expect_false(rule %in% result$findings$rule,
                info = paste("unexpected", rule, "in",
-                            paste(result$findings$rule, collapse = ", ")))
+                            toString(result$findings$rule)))
 }
 
 test_that("command injection is reported and shQuote clears it", {

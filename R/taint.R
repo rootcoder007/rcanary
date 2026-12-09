@@ -145,24 +145,31 @@ qy_walk <- function(ast, id, fn, functions = FALSE) {
 
 qy_collect_defs <- function(ast, scope) {
   out <- list()
-  qy_walk(ast, scope, function(ast, id) {
+  stack <- scope
+  while (length(stack)) {
+    id <- stack[[1L]]
+    stack <- stack[-1L]
+    if (qy_is_function(ast, id)) {
+      next
+    }
     def <- qy_assign_info(ast, id)
     if (!is.null(def) && !is.na(def$var) && nzchar(def$var)) {
-      out[[length(out) + 1L]] <<- def
-      return(invisible(NULL))
+      out[[length(out) + 1L]] <- def
+    } else {
+      info <- if (qy_is_call(ast, id)) qy_callee(ast, id) else NULL
+      def <- qy_assign_call(ast, id, info)
+      if (!is.null(def)) {
+        out[[length(out) + 1L]] <- def
+      } else {
+        loop <- qy_loop_info(ast, id)
+        if (!is.null(loop)) {
+          out[[length(out) + 1L]] <- list(var = loop$var, value = loop$value,
+                                          op = "for")
+        }
+      }
     }
-    info <- if (qy_is_call(ast, id)) qy_callee(ast, id) else NULL
-    def <- qy_assign_call(ast, id, info)
-    if (!is.null(def)) {
-      out[[length(out) + 1L]] <<- def
-      return(invisible(NULL))
-    }
-    loop <- qy_loop_info(ast, id)
-    if (!is.null(loop)) {
-      out[[length(out) + 1L]] <<- list(var = loop$var, value = loop$value, op = "for")
-    }
-    invisible(NULL)
-  }, functions = FALSE)
+    stack <- c(qy_kids(ast, id), stack)
+  }
   out
 }
 
@@ -339,7 +346,7 @@ qy_eval_call <- function(ast, id, env, ctx, depth) {
     return(eval_args())
   }
 
-  fn <- if (!info$method) qy_find_function(ctx, info$name, ast) else NULL
+  fn <- if (isTRUE(info$method)) NULL else qy_find_function(ctx, info$name, ast)
   if (!is.null(fn)) {
     return(qy_call_function(ast, fn, args, env, ctx, depth))
   }

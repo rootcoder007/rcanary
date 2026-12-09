@@ -247,19 +247,3 @@ qy_string <- function(ast, id) {
   }
   NA_character_
 }
-
-# All descendant ids of a node, including the node itself.
-qy_descendants <- function(ast, id) {
-  out <- id
-  stack <- qy_kids(ast, id)
-  while (length(stack)) {
-    cur <- stack[[1L]]
-    stack <- stack[-1L]
-    out <- c(out, cur)
-    kids <- qy_kids(ast, cur)
-    if (length(kids)) {
-      stack <- c(kids, stack)
-    }
-  }
-  out
-}

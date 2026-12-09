@@ -332,7 +332,7 @@ qy_root <- function(path) {
 qy_relative <- function(path, root) {
   path <- normalizePath(path, mustWork = FALSE)
   rel <- sub(paste0("^", qy_escape(root), "/?"), "", path)
-  gsub("\\\\", "/", rel)
+  chartr("\\", "/", rel)
 }
 
 qy_escape <- function(x) {

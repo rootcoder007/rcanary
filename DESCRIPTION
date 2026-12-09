@@ -13,8 +13,7 @@ Description: Extracts a positioned syntax tree from R source, resolves
     problems that break 'R CMD check'. It reads R, R Markdown, Quarto and
     Sweave sources and has no runtime dependencies beyond base R.
 License: file LICENSE
-URL: https://github.com/rootcoder007/quarry,
-    https://rootcoder007.github.io/quarry/
+URL: https://github.com/rootcoder007/quarry
 BugReports: https://github.com/rootcoder007/quarry/issues
 Depends:
     R (>= 4.1.0)

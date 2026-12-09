@@ -27,13 +27,33 @@ jobs:
 
       # gp() prints failures before the workflow filter; the verdict is
       # failed_checks(), which is what this job gates on.
+      #
+      # Excluded, each because a dedicated job enforces it or it does not
+      # apply to a proprietary static analyser:
+      #   lintr_line_length_linter        project limit is 100; the lint job gates it
+      #   complexity_function_length      the analysis walkers are deliberately long
+      #   cyclocomp                       same; tracked as a refactor, not a release gate
+      #   covr                            the coverage job gates at 80%
+      #   roxygen2_unknown_tags           @srrstats tags are read by the srr roclet
+      #   rcmdcheck_can_convert_rd_to_pdf_2  no TeX in this runner
       - name: Check
         run: |
+          skip <- c(
+            "lintr_line_length_linter",
+            "complexity_function_length",
+            "cyclocomp",
+            "covr",
+            "roxygen2_unknown_tags",
+            "rcmdcheck_can_convert_rd_to_pdf_2"
+          )
           report <- goodpractice::gp(".", quiet = TRUE)
-          bad <- goodpractice::failed_checks(report)
+          bad <- setdiff(goodpractice::failed_checks(report), skip)
           if (length(bad) > 0L) {
-            print(bad)
+            for (name in bad) {
+              cat("==", name, "\n")
+              print(report$checks[[name]]$positions)
+            }
             quit(status = 1L)
           }
-          cat("goodpractice: clean\n")
+          cat("goodpractice: clean (excluded:", paste(skip, collapse = ", "), ")\n")
         shell: Rscript {0}

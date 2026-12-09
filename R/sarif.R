@@ -27,13 +27,13 @@ quarry_sarif <- function(result) {
       shortDescription = list(text = rule$title),
       fullDescription = list(text = rule$description),
       help = list(text = paste(rule$description, rule$cwe)),
-      helpUri = paste0(
-        "https://github.com/rootcoder007/quarry/blob/main/docs/rules/",
-        rule$slug, ".md"
+      helpUri = sprintf(
+        "https://github.com/rootcoder007/quarry/blob/main/docs/rules/%s.md",
+        rule$slug
       ),
       defaultConfiguration = list(level = rule$level),
       properties = list(
-        tags = c("security", "R", paste0("external/cwe/", tolower(rule$cwe))),
+        tags = c("security", "R", sprintf("external/cwe/%s", tolower(rule$cwe))),
         precision = rule$precision,
         `security-severity` = format(rule$severity, nsmall = 1, trim = TRUE)
       )
@@ -170,10 +170,9 @@ quarry_annotations <- function(result) {
   if (!nrow(findings)) {
     return("")
   }
-  level <- ifelse(
-    findings$level == "error", "error",
-    ifelse(findings$level == "warning", "warning", "notice")
-  )
+  level <- unname(c(error = "error", warning = "warning", note = "notice")[
+    findings$level
+  ])
   lines <- sprintf(
     "::%s file=%s,line=%d,col=%d,endLine=%d,endColumn=%d,title=%s::%s",
     level,
@@ -195,8 +194,8 @@ qy_command_escape <- function(x) {
 }
 
 qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
-  pad <- if (pretty) paste(rep("  ", indent), collapse = "") else ""
-  pad_in <- if (pretty) paste(rep("  ", indent + 1L), collapse = "") else ""
+  pad <- if (pretty) strrep("  ", indent) else ""
+  pad_in <- if (pretty) strrep("  ", indent + 1L) else ""
   sep <- if (pretty) ",\n" else ","
   colon <- if (pretty) ": " else ":"
 
