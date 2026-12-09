@@ -39,13 +39,22 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
       return(rc_fail("slice needs PATH:LINE[:COL]"))
     }
     parts <- strsplit(args[[2L]], ":", fixed = TRUE)[[1L]]
-    if (length(parts) < 2L || is.na(suppressWarnings(as.integer(parts[[2L]])))) {
+    line <- suppressWarnings(as.integer(parts[[length(parts)]]))
+    if (length(parts) < 2L || is.na(line)) {
       return(rc_fail("slice needs PATH:LINE[:COL]"))
     }
-    line <- as.integer(parts[[2L]])
-    col <- if (length(parts) >= 3L) as.integer(parts[[3L]]) else 1L
+    rest <- parts[-length(parts)]
+    col <- 1L
+    if (length(rest) >= 2L) {
+      maybe_col <- suppressWarnings(as.integer(rest[[length(rest)]]))
+      if (!is.na(maybe_col)) {
+        col <- maybe_col
+        rest <- rest[-length(rest)]
+      }
+    }
+    path <- paste(rest, collapse = ":")
     out <- tryCatch(
-      rcanary_slice(parts[[1L]], line, col),
+      rcanary_slice(path, line, col),
       error = function(e) e
     )
     if (inherits(out, "error")) {

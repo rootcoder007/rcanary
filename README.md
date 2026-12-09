@@ -170,8 +170,10 @@ analyser understands all three.
   `readline()`, `scan()`, `menu()`, `file.choose()`, `readLines("stdin")`,
   and Shiny/Plumber request objects. Add a rule pack if your input layer is
   different.
-- No control-flow graph, no SSA, no points-to analysis. Those are the next
-  versions, and the ceiling is named in the code.
+- A control-flow graph, reaching definitions and a data slice exist
+  (`rcanary_slice()`). Control dependence is not part of the slice yet, the
+  taint engine still over-approximates across assignments, and there is no
+  points-to analysis.
 
 ## Lifecycle
 
@@ -181,6 +183,26 @@ engine (flow-insensitive scopes, inter-procedural summaries) is expected to
 gain a control-flow graph in a later minor release without changing the
 report format. Breaking changes, if any, get a minor version bump and a
 `NEWS.md` entry.
+
+## Compared with
+
+FlowR is a deeper dataflow framework: it has a full dataflow graph, a call
+graph, program slicing, a signature database and IDE integrations. Its linter
+ships 22+ rules, five of them tagged security, and can emit SARIF. rcanary is
+not ahead on dataflow depth. It is ahead on security semantics (CWE-mapped
+sources, sanitizers and sinks across R and C/C++), on having no Node or Java
+dependency, on one-command CI packaging (SARIF, GitLab SAST, pre-commit, exit
+codes), and on scanning Rcpp and C/C++ in the same pass. FlowR is GPL-3, which
+rules it out inside a proprietary product.
+
+Semgrep lists R as experimental. Its R support is pattern matching, it ships no
+R security rules, and it knows nothing about Shiny, Plumber, DBI or Rcpp. C/C++
+is generally available in the paid engine with interfile dataflow; the
+community edition is single-function. rcanary fills the R and Rcpp gap with a
+zero-dependency R package and covers C/C++ in the same pass.
+
+Where rcanary is behind: language breadth (Semgrep), dataflow depth and slicing
+maturity (FlowR), and their years of test corpus.
 
 ## Development
 
