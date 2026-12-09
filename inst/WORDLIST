@@ -26,6 +26,7 @@ Rscript
 SARIF
 SAST
 SCA
+SHA
 SSRF
 Semgrep
 Shiny
@@ -45,6 +46,7 @@ deserialization
 dev
 enquiries
 github
+goodpractice
 hardcoded
 https
 integrations
@@ -58,6 +60,7 @@ mcp
 modelled
 npm
 osv
+pkgdown
 pre
 rcanary
 reimplementation
@@ -66,6 +69,7 @@ sanitizer
 sanitizers
 sarif
 sast
+srr
 suppressions
 taint
 unparseable
