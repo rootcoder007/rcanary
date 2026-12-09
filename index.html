@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Semantic Code Analysis and Taint Tracking for R • quarry</title>
+<title>Semantic Code Analysis and Taint Tracking for R • rcanary</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -19,9 +19,9 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="index.html">quarry</a>
+    <a class="navbar-brand me-2" href="index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,7 +30,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="articles/quarry.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/rcanary.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -39,7 +39,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/rootcoder007/quarry/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/rootcoder007/rcanary/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -48,10 +48,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="quarry">quarry<a class="anchor" aria-label="anchor" href="#quarry"></a>
+<div class="page-header"><h1 id="rcanary">rcanary<a class="anchor" aria-label="anchor" href="#rcanary"></a>
 </h1></div>
-<p><strong>Semantic code analysis for R.</strong> Quarry parses R into a positioned syntax tree, tracks taint from untrusted inputs to dangerous sinks, and reports findings as SARIF 2.1.0 for GitHub code scanning, as a GitLab SAST report, or as workflow annotations.</p>
-<p>R has no CodeQL. Quarry is the CodeQL-shaped layer the ecosystem is missing: facts extracted from real R syntax, rules mapped to CWE, and a report every CI system already knows how to read. It is not a reimplementation of CodeQL’s query language, and it does not pretend to be one.</p>
+<p><strong>Semantic code analysis for R.</strong> RCanary parses R into a positioned syntax tree, tracks taint from untrusted inputs to dangerous sinks, and reports findings as SARIF 2.1.0 for GitHub code scanning, as a GitLab SAST report, or as workflow annotations.</p>
+<p>R has no CodeQL. RCanary is the CodeQL-shaped layer the ecosystem is missing: facts extracted from real R syntax, rules mapped to CWE, and a report every CI system already knows how to read. It is not a reimplementation of CodeQL’s query language, and it does not pretend to be one.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># from a checkout</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"."</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
@@ -73,7 +73,7 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>RQ1001</td>
+<td>RC1001</td>
 <td>CWE-78</td>
 <td>error</td>
 <td>
@@ -81,75 +81,75 @@
 </td>
 </tr>
 <tr>
-<td>RQ1002</td>
+<td>RC1002</td>
 <td>CWE-95</td>
 <td>error</td>
 <td>Untrusted input, or <code>eval(parse())</code>, evaluated as R code</td>
 </tr>
 <tr>
-<td>RQ1003</td>
+<td>RC1003</td>
 <td>CWE-89</td>
 <td>error</td>
 <td>Concatenated input reaching <code>DBI::dbGetQuery()</code>, <code>dbExecute()</code>, <code>dbSendQuery()</code>
 </td>
 </tr>
 <tr>
-<td>RQ1004</td>
+<td>RC1004</td>
 <td>CWE-22</td>
 <td>warning</td>
 <td>Untrusted paths reaching <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code>, <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>, <code><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink()</a></code>, <code><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file()</a></code>
 </td>
 </tr>
 <tr>
-<td>RQ1005</td>
+<td>RC1005</td>
 <td>CWE-502</td>
 <td>error</td>
 <td>
 <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS()</a></code>, <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code>, <code><a href="https://rdrr.io/r/base/serialize.html" class="external-link">unserialize()</a></code> on untrusted data</td>
 </tr>
 <tr>
-<td>RQ1006</td>
+<td>RC1006</td>
 <td>CWE-798</td>
 <td>error</td>
 <td>Credential literals assigned to <code>password</code>, <code>token</code>, <code>api_key</code>
 </td>
 </tr>
 <tr>
-<td>RQ1007</td>
+<td>RC1007</td>
 <td>CWE-327</td>
 <td>warning</td>
 <td>MD5, SHA-1 and CRC32</td>
 </tr>
 <tr>
-<td>RQ1008</td>
+<td>RC1008</td>
 <td>CWE-94</td>
 <td>error</td>
 <td>
 <code><a href="https://rdrr.io/pkg/Rcpp/man/sourceCpp.html" class="external-link">Rcpp::sourceCpp()</a></code>, <code>cppFunction()</code>, <code>evalCpp()</code> and <code>inline::cfunction()</code> on untrusted code</td>
 </tr>
 <tr>
-<td>RQ2001</td>
+<td>RC2001</td>
 <td>CWE-668</td>
 <td>note</td>
 <td>
 <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd()</a></code> in package code</td>
 </tr>
 <tr>
-<td>RQ2002</td>
+<td>RC2002</td>
 <td>CWE-710</td>
 <td>note</td>
 <td>
 <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> / <code><a href="https://rdrr.io/r/base/library.html" class="external-link">require()</a></code> in package code</td>
 </tr>
 <tr>
-<td>RQ2003</td>
+<td>RC2003</td>
 <td>CWE-710</td>
 <td>warning</td>
 <td>
 <code><a href="https://rdrr.io/r/base/attach.html" class="external-link">attach()</a></code> in package code</td>
 </tr>
 <tr>
-<td>RQ2004</td>
+<td>RC2004</td>
 <td>CWE-710</td>
 <td>note</td>
 <td>
@@ -157,35 +157,35 @@
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/quarry_rules.html">quarry_rules()</a></code> returns the same table with full descriptions.</p>
+<p><code><a href="reference/rcanary_rules.html">rcanary_rules()</a></code> returns the same table with full descriptions.</p>
 </div>
 <div class="section level2">
 <h2 id="use-it">Use it<a class="anchor" aria-label="anchor" href="#use-it"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># whole package</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'quarry::quarry_main()'</span> scan .</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan .</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># one file, SARIF on stdout</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'quarry::quarry_main()'</span> scan R/run.R <span class="at">--format</span> sarif</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan R/run.R <span class="at">--format</span> sarif</span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># fail the build on errors only</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'quarry::quarry_main()'</span> scan . <span class="at">--min-level</span> error</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--min-level</span> error</span>
 <span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
 <span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># machine report</span></span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'quarry::quarry_main()'</span> scan . <span class="at">--format</span> json <span class="at">--output</span> quarry.json</span></code></pre></div>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--format</span> json <span class="at">--output</span> rcanary.json</span></code></pre></div>
 <p>From R:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/quarry_scan.html">quarry_scan</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span>
 <span><span class="va">result</span>                      <span class="co"># findings by file and line</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># the findings as a data frame</span></span>
-<span><span class="fu"><a href="reference/quarry_sarif.html">quarry_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># the SARIF document</span></span>
-<span><span class="fu"><a href="reference/quarry_gitlab.html">quarry_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># the GitLab SAST document</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/rcanary_sarif.html">rcanary_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># the SARIF document</span></span>
+<span><span class="fu"><a href="reference/rcanary_gitlab.html">rcanary_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># the GitLab SAST document</span></span></code></pre></div>
 <p>Exit status is <code>0</code> for a clean scan, <code>1</code> when anything is reported, and <code>2</code> for a usage error, so a CI step needs no wrapper.</p>
 </div>
 <div class="section level2">
 <h2 id="github-actions">GitHub Actions<a class="anchor" aria-label="anchor" href="#github-actions"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> quarry</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> rcanary</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">push</span><span class="kw">,</span><span class="at"> pull_request</span><span class="kw">]</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">permissions</span><span class="kw">:</span></span>
@@ -198,27 +198,27 @@
 <span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
 <span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
 <span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> r-lib/actions/setup-r@v2</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> Rscript -e 'install.packages("quarry", repos = "https://cloud.r-project.org")'</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> Rscript -e 'install.packages("rcanary", repos = "https://cloud.r-project.org")'</span></span>
 <span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="kw">      - </span><span class="fu">run</span><span class="kw">:</span><span class="at"> </span><span class="ch">|</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>          Rscript -e 'quarry::quarry_main()' scan . \</span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>            --format sarif --output quarry.sarif --exit-zero</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>          Rscript -e 'rcanary::rcanary_main()' scan . \</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>            --format sarif --output rcanary.sarif --exit-zero</span>
 <span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> github/codeql-action/upload-sarif@v3</span></span>
 <span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif_file</span><span class="kw">:</span><span class="at"> quarry.sarif</span></span></code></pre></div>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif_file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span></code></pre></div>
 <p>The repository also ships a composite action, so the install and scan steps collapse to:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> rootcoder007/quarry@v0.1.0</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> rootcoder007/rcanary@v0.1.0</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="at">          </span><span class="fu">path</span><span class="kw">:</span><span class="at"> .</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif-file</span><span class="kw">:</span><span class="at"> quarry.sarif</span></span></code></pre></div>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif-file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="gitlab">GitLab<a class="anchor" aria-label="anchor" href="#gitlab"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">quarry</span><span class="kw">:</span></span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">rcanary</span><span class="kw">:</span></span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> r-base:4.5.3</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'install.packages("quarry")'</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'quarry::quarry_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'install.packages("rcanary")'</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'rcanary::rcanary_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero</span></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="at">  </span><span class="fu">artifacts</span><span class="kw">:</span></span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="at">    </span><span class="fu">reports</span><span class="kw">:</span></span>
 <span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="at">      </span><span class="fu">sast</span><span class="kw">:</span><span class="at"> gl-sast-report.json</span></span></code></pre></div>
@@ -227,21 +227,21 @@
 <h2 id="pre-commit">pre-commit<a class="anchor" aria-label="anchor" href="#pre-commit"></a>
 </h2>
 <div class="sourceCode" id="cb7"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">repos</span><span class="kw">:</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">repo</span><span class="kw">:</span><span class="at"> https://github.com/rootcoder007/quarry</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">repo</span><span class="kw">:</span><span class="at"> https://github.com/rootcoder007/rcanary</span></span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">    </span><span class="fu">rev</span><span class="kw">:</span><span class="at"> v0.1.0</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="at">    </span><span class="fu">hooks</span><span class="kw">:</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> quarry</span></span></code></pre></div>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> rcanary</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="suppress-a-finding">Suppress a finding<a class="anchor" aria-label="anchor" href="#suppress-a-finding"></a>
 </h2>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># quarry: ignore RQ1004</span></span>
+<code class="sourceCode R"><span><span class="co"># rcanary: ignore RC1004</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">user_path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">user_path</span><span class="op">)</span> <span class="co"># quarry: ignore</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">user_path</span><span class="op">)</span> <span class="co"># rcanary: ignore</span></span>
 <span></span>
-<span><span class="co"># quarry: ignore-file</span></span></code></pre></div>
+<span><span class="co"># rcanary: ignore-file</span></span></code></pre></div>
 <p>A standalone comment clears the next line; a trailing comment clears its own line. Name rule ids to suppress only those rules. Prefer a sanitizer (<code><a href="https://rdrr.io/r/base/shQuote.html" class="external-link">shQuote()</a></code>, <code><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename()</a></code>, <code>DBI::dbQuoteString()</code>) over a suppression; the analyser understands all three.</p>
 </div>
 <div class="section level2">
@@ -257,22 +257,22 @@
 <div class="section level2">
 <h2 id="lifecycle">Lifecycle<a class="anchor" aria-label="anchor" href="#lifecycle"></a>
 </h2>
-<p><code>0.1.x</code> is the first series: the rule identifiers, the SARIF output and the <code><a href="reference/quarry_scan.html">quarry_scan()</a></code> interface are stable, and new rules are additive. The analysis engine (flow-insensitive scopes, inter-procedural summaries) is expected to gain a control-flow graph in a later minor release without changing the report format. Breaking changes, if any, get a minor version bump and a <code>NEWS.md</code> entry.</p>
+<p><code>0.1.x</code> is the first series: the rule identifiers, the SARIF output and the <code><a href="reference/rcanary_scan.html">rcanary_scan()</a></code> interface are stable, and new rules are additive. The analysis engine (flow-insensitive scopes, inter-procedural summaries) is expected to gain a control-flow graph in a later minor release without changing the report format. Breaking changes, if any, get a minor version bump and a <code>NEWS.md</code> entry.</p>
 </div>
 <div class="section level2">
 <h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
 </h2>
 <div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span></span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'lintr::lint_package()'</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="ex">R</span> CMD build . <span class="kw">&amp;&amp;</span> <span class="ex">R</span> CMD check <span class="at">--as-cran</span> quarry_0.1.0.tar.gz</span></code></pre></div>
-<p>Proprietary. All rights reserved; production use and redistribution require a written licence. Licensing enquiries: <a href="mailto:vsruhela@proton.me" class="email">vsruhela@proton.me</a>. Issues and rule proposals: <a href="https://github.com/rootcoder007/quarry/issues" class="external-link uri">https://github.com/rootcoder007/quarry/issues</a>.</p>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="ex">R</span> CMD build . <span class="kw">&amp;&amp;</span> <span class="ex">R</span> CMD check <span class="at">--as-cran</span> rcanary_0.1.0.tar.gz</span></code></pre></div>
+<p>Proprietary. All rights reserved; production use and redistribution require a written licence. Licensing enquiries: <a href="mailto:vsruhela@proton.me" class="email">vsruhela@proton.me</a>. Issues and rule proposals: <a href="https://github.com/rootcoder007/rcanary/issues" class="external-link uri">https://github.com/rootcoder007/rcanary/issues</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/rootcoder007/quarry/" class="external-link">Browse source code</a></li>
-<li><a href="https://github.com/rootcoder007/quarry/issues" class="external-link">Report a bug</a></li>
+<li><a href="https://github.com/rootcoder007/rcanary/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/rootcoder007/rcanary/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 
@@ -288,7 +288,7 @@
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
 <ul class="list-unstyled">
-<li><a href="authors.html#citation">Citing quarry</a></li>
+<li><a href="authors.html#citation">Citing rcanary</a></li>
 </ul>
 </div>
 

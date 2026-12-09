@@ -7,7 +7,7 @@ findings ordered by file and line.
 ## Usage
 
 ``` r
-quarry_scan(
+rcanary_scan(
   path = ".",
   include = NULL,
   exclude = NULL,
@@ -38,7 +38,7 @@ quarry_scan(
 
 - ignore:
 
-  Honour \`# quarry: ignore\` comments. Defaults to \`TRUE\`.
+  Honour \`# rcanary: ignore\` comments. Defaults to \`TRUE\`.
 
 - exclude_path:
 
@@ -50,8 +50,8 @@ quarry_scan(
 
 ## Value
 
-A \`quarry_result\`: a list with \`findings\`, \`files\`, \`errors\` and
-\`rules\`. \`as.data.frame()\` returns the findings.
+A \`rcanary_result\`: a list with \`findings\`, \`files\`, \`errors\`
+and \`rules\`. \`as.data.frame()\` returns the findings.
 
 ## Examples
 
@@ -59,7 +59,7 @@ A \`quarry_result\`: a list with \`findings\`, \`files\`, \`errors\` and
 dir <- tempfile()
 dir.create(dir)
 writeLines("f <- function(x) system(x)", file.path(dir, "a.R"))
-result <- quarry_scan(dir, quiet = TRUE)
+result <- rcanary_scan(dir, quiet = TRUE)
 result$findings$rule
 #> character(0)
 ```

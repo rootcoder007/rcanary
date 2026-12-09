@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Finding taint in R code • quarry</title>
+<title>Finding taint in R code • rcanary</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -17,9 +17,9 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">quarry</a>
+    <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,7 +28,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="active nav-item"><a class="nav-link" href="../articles/quarry.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../articles/rcanary.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -37,7 +37,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/rootcoder007/quarry/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/rootcoder007/rcanary/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -54,13 +54,13 @@
       <h1>Finding taint in R code</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/rootcoder007/quarry/blob/main/vignettes/quarry.Rmd" class="external-link"><code>vignettes/quarry.Rmd</code></a></small>
-      <div class="d-none name"><code>quarry.Rmd</code></div>
+      <small class="dont-index">Source: <a href="https://github.com/rootcoder007/rcanary/blob/main/vignettes/rcanary.Rmd" class="external-link"><code>vignettes/rcanary.Rmd</code></a></small>
+      <div class="d-none name"><code>rcanary.Rmd</code></div>
     </div>
 
     
     
-<p>Quarry answers one question about R code: does a value that a user
+<p>RCanary answers one question about R code: does a value that a user
 controls reach a function that executes, queries, or writes something?
 It answers it by walking R’s own syntax tree, not by matching text, so
 <code><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste()</a></code> chains, pipes, helper functions and <code>$</code>
@@ -81,23 +81,23 @@ access are followed.</p>
 <span><span class="co">#&gt;   system(paste('wc -l', file))</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/base/commandArgs.html" class="external-link">commandArgs()</a></code> is a source. <code><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste()</a></code>
-propagates taint. <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> is a sink. Quarry reports the
+propagates taint. <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code> is a sink. RCanary reports the
 path in one pass:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dir1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"quarry"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dir1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"rcanary"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">dir1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">code</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir1</span>, <span class="st">"run.R"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quarry_scan.html">quarry_scan</a></span><span class="op">(</span><span class="va">dir1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="va">dir1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">result</span></span>
-<span><span class="co">#&gt; quarry 0.1.0: 1 finding in 1 file</span></span>
+<span><span class="co">#&gt; rcanary 0.1.0: 1 finding in 1 file</span></span>
 <span><span class="co">#&gt;  level   rule  file line                          message</span></span>
-<span><span class="co">#&gt;  error RQ1001 run.R    3 Untrusted input reaches system()</span></span></code></pre></div>
+<span><span class="co">#&gt;  error RC1001 run.R    3 Untrusted input reaches system()</span></span></code></pre></div>
 <p>The location is the sink call, which is the line a reviewer has to
 change:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span><span class="op">$</span><span class="va">findings</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rule"</span>, <span class="st">"line"</span>, <span class="st">"message"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;     rule line                          message</span></span>
-<span><span class="co">#&gt; 1 RQ1001    3 Untrusted input reaches system()</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 RC1001    3 Untrusted input reaches system()</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="sanitizers-clear-the-path">Sanitizers clear the path<a class="anchor" aria-label="anchor" href="#sanitizers-clear-the-path"></a>
@@ -112,10 +112,10 @@ without a suppression comment:</p>
 <span>  <span class="st">"  system(paste('wc -l', shQuote(file)))"</span>,</span>
 <span>  <span class="st">"}"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">dir2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"quarry"</span><span class="op">)</span></span>
+<span><span class="va">dir2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"rcanary"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">dir2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">safe</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir2</span>, <span class="st">"safe.R"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/quarry_scan.html">quarry_scan</a></span><span class="op">(</span><span class="va">dir2</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">findings</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rule"</span>, <span class="st">"line"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="va">dir2</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">findings</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rule"</span>, <span class="st">"line"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] rule line</span></span>
 <span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span></code></pre></div>
 <p>A sanitizer on one branch does not clear an unsanitized sibling:
@@ -126,14 +126,14 @@ without a suppression comment:</p>
 </h2>
 <p>The same result becomes SARIF for GitHub code scanning:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sarif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/quarry_sarif.html">quarry_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">sarif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rcanary_sarif.html">rcanary_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
 <span><span class="va">sarif</span><span class="op">$</span><span class="va">version</span></span>
 <span><span class="co">#&gt; [1] "2.1.0"</span></span>
 <span><span class="va">sarif</span><span class="op">$</span><span class="va">runs</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">results</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">ruleId</span></span>
-<span><span class="co">#&gt; [1] "RQ1001"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "RC1001"</span></span></code></pre></div>
 <p>GitLab reads its own shape:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/quarry_gitlab.html">quarry_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">$</span><span class="va">vulnerabilities</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">severity</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rcanary_gitlab.html">rcanary_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">$</span><span class="va">vulnerabilities</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">severity</span></span>
 <span><span class="co">#&gt; [1] "High"</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -144,18 +144,18 @@ comment clears the next line; a trailing comment clears its own
 line.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">suppressed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"# quarry: ignore RQ1001"</span>,</span>
+<span>  <span class="st">"# rcanary: ignore RC1001"</span>,</span>
 <span>  <span class="st">"system(commandArgs(TRUE))"</span>,</span>
 <span>  <span class="st">"system('echo clean')"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">dir3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"quarry"</span><span class="op">)</span></span>
+<span><span class="va">dir3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"rcanary"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">dir3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">suppressed</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir3</span>, <span class="st">"suppressed.R"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/quarry_scan.html">quarry_scan</a></span><span class="op">(</span><span class="va">dir3</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">findings</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rule"</span>, <span class="st">"line"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="va">dir3</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">findings</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rule"</span>, <span class="st">"line"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] rule line</span></span>
 <span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span></code></pre></div>
 <p>Suppressions are visible in review and can be audited with
-<code>quarry_scan(ignore = FALSE)</code>.</p>
+<code>rcanary_scan(ignore = FALSE)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-the-analysis-does-not-do">What the analysis does not do<a class="anchor" aria-label="anchor" href="#what-the-analysis-does-not-do"></a>
@@ -166,7 +166,7 @@ deliberate for a first release because it is sound for the cases the
 rules cover, but it over-approximates when a variable is overwritten
 with clean data. Calls are followed through functions defined in the
 scanned package, not through other packages or compiled code. There is
-no control-flow graph and no SSA; the <code>qy_analyse_scope()</code>
+no control-flow graph and no SSA; the <code>rc_analyse_scope()</code>
 comment names the upgrade path.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -6,15 +6,15 @@ consume. Upload it with \`github/codeql-action/upload-sarif\`.
 ## Usage
 
 ``` r
-quarry_sarif(result)
+rcanary_sarif(result)
 ```
 
 ## Arguments
 
 - result:
 
-  A `quarry_result` from
-  [`quarry_scan`](https://rootcoder007.github.io/quarry/reference/quarry_scan.md).
+  A `rcanary_result` from
+  [`rcanary_scan`](https://rootcoder007.github.io/rcanary/reference/rcanary_scan.md).
 
 ## Value
 
@@ -26,7 +26,7 @@ A SARIF document as an R list.
 dir <- tempfile()
 dir.create(dir)
 writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
-sarif <- quarry_sarif(quarry_scan(dir, quiet = TRUE))
+sarif <- rcanary_sarif(rcanary_scan(dir, quiet = TRUE))
 sarif$version
 #> [1] "2.1.0"
 ```

@@ -7,15 +7,15 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/rootcoder007/quarry/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/rootcoder007/rcanary/blob/main/DESCRIPTION)
 
-Ruhela V (2026). *quarry: Semantic Code Analysis and Taint Tracking for
-R*. R package version 0.1.0, <https://github.com/rootcoder007/quarry>.
+Ruhela V (2026). *rcanary: Semantic Code Analysis and Taint Tracking for
+R*. R package version 0.1.1, <https://github.com/rootcoder007/rcanary>.
 
     @Manual{,
-      title = {quarry: Semantic Code Analysis and Taint Tracking for R},
+      title = {rcanary: Semantic Code Analysis and Taint Tracking for R},
       author = {Vansh Singh Ruhela},
       year = {2026},
-      note = {R package version 0.1.0},
-      url = {https://github.com/rootcoder007/quarry},
+      note = {R package version 0.1.1},
+      url = {https://github.com/rootcoder007/rcanary},
     }

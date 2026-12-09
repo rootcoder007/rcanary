@@ -5,14 +5,14 @@ GitLab reads this report through \`artifacts:reports:sast\`.
 ## Usage
 
 ``` r
-quarry_gitlab(result)
+rcanary_gitlab(result)
 ```
 
 ## Arguments
 
 - result:
 
-  A \`quarry_result\`.
+  A \`rcanary_result\`.
 
 ## Value
 
@@ -21,7 +21,7 @@ A list shaped like a GitLab SAST report.
 ## Examples
 
 ``` r
-result <- quarry_scan(tempdir(), quiet = TRUE)
-quarry_gitlab(result)$version
+result <- rcanary_scan(tempdir(), quiet = TRUE)
+rcanary_gitlab(result)$version
 #> [1] "15.0.0"
 ```

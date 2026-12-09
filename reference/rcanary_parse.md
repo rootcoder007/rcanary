@@ -8,7 +8,7 @@ finding always points at the line and column that produced it.
 ## Usage
 
 ``` r
-quarry_parse(text, file = "<text>")
+rcanary_parse(text, file = "<text>")
 ```
 
 ## Arguments
@@ -23,12 +23,12 @@ quarry_parse(text, file = "<text>")
 
 ## Value
 
-A \`quarry_ast\` object.
+A \`rcanary_ast\` object.
 
 ## Examples
 
 ``` r
-ast <- quarry_parse("f <- function(x) system(x)", file = "demo.R")
+ast <- rcanary_parse("f <- function(x) system(x)", file = "demo.R")
 ast$file
 #> [1] "demo.R"
 ```
