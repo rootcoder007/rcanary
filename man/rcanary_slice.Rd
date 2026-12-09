@@ -4,7 +4,7 @@
 \alias{rcanary_slice}
 \title{Program slice for a position in an R file}
 \usage{
-rcanary_slice(path, line, col = 1L)
+rcanary_slice(path, line, col = 1L, control = TRUE)
 }
 \arguments{
 \item{path}{R source file.}
@@ -13,6 +13,9 @@ rcanary_slice(path, line, col = 1L)
 
 \item{col}{Column number. The first expression covering the position is
 used.}
+
+\item{control}{Include the predicates that guard the target. Set to `FALSE`
+for the data slice only.}
 }
 \value{
 A data frame with `line`, `col` and `text`, one row per statement
@@ -21,7 +24,9 @@ A data frame with `line`, `col` and `text`, one row per statement
 \description{
 Builds the control-flow graph of the enclosing function and returns the
 statements whose definitions reach the expression at `line` and `col`.
-This is a data slice: control dependencies are not included yet.
+With `control = TRUE` the slice also carries the conditions and loop
+headers that guard the target, using a conservative backward walk of the
+CFG, so it over-approximates control dependence.
 }
 \examples{
 file <- tempfile(fileext = ".R")

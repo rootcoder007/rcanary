@@ -18,6 +18,11 @@ reference:
     desc: Known CVEs in declared dependencies, through OSV.
     contents:
       - rcanary_sca
+  - title: Query the facts
+    desc: Search the parsed nodes without writing a rule.
+    contents:
+      - rcanary_facts
+      - rcanary_query
   - title: Syntax tree and slices
     desc: Parse R into a positioned tree, and slice a position back to its definitions.
     contents:

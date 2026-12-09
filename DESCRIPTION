@@ -1,6 +1,6 @@
 Package: rcanary
 Title: Semantic Code Analysis and Taint Tracking for R
-Version: 0.6.0
+Version: 0.7.0
 Authors@R:
     person("Vansh Singh", "Ruhela", , "vsruhela@proton.me",
            role = c("aut", "cre"))

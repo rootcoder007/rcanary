@@ -35,7 +35,7 @@ macOS and Windows and the rule has a line in `docs/CWE-COVERAGE.md`.
       for each package/version, emit findings as SARIF with the CVE id.
       Acceptance: a lockfile pinning a known-vulnerable version reports it;
       an up-to-date lockfile reports nothing.
-- [ ] U12 Query API over the extracted facts (CodeQL-shaped select/where),
+- [x] U12 Query API over the extracted facts (CodeQL-shaped select/where),
       so a user can write a rule without editing the package.
 - [x] U13 CFG, reaching definitions and a data slice. `rcanary_slice()` and
       `rcanary slice PATH:LINE`. Acceptance: overwritten definitions are
@@ -46,3 +46,7 @@ macOS and Windows and the rule has a line in `docs/CWE-COVERAGE.md`.
       uv.lock and Pipfile.lock are queried with ecosystem PyPI. Acceptance:
       pinned mcp/wcmatch versions are returned, a range is skipped, and the
       CRAN path is unchanged.
+- [x] U16 Control dependence in the slice. `control = TRUE` adds the guarding
+      `if` conditions and loop headers by a conservative backward CFG walk;
+      `control = FALSE` is the data slice. Acceptance: the predicate appears
+      only in control mode and is not duplicated when already a data node.
