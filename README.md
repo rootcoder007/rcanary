@@ -1,4 +1,22 @@
-# rcanary
+<p align="center">
+  <img src=".github/assets/rcanary.png" height="180" alt="The rcanary mark: a canary in flight, its wings traced with data-flow paths" />
+</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.png">
+    <img src=".github/assets/wordmark-light.png" alt="rcanary: semantic code analysis" width="360">
+  </picture>
+</p>
+
+<div align="center">
+
+[![R-CMD-check](https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml)
+[![lint](https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml)
+[![self-scan](https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml)
+[![R 4.1+](https://img.shields.io/badge/R-4.1%2B-276DC3)](DESCRIPTION)
+[![Docs](https://img.shields.io/badge/docs-rootcoder007.github.io%2Frcanary-276DC3)](https://rootcoder007.github.io/rcanary/)
+
+</div>
 
 **Semantic code analysis for R.** RCanary parses R into a positioned syntax
 tree, tracks taint from untrusted inputs to dangerous sinks, and reports

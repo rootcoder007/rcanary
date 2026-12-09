@@ -13,4 +13,5 @@
 ^README\.Rmd$
 ^LICENSE\.md$
 ^bench$
-^cran-comments\.md$^site$
+^cran-comments\.md$
+^site$
