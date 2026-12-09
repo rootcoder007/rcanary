@@ -28,6 +28,6 @@ status as an integer so it can be tested.
 
 ``` r
 rcanary_cli("--version")
-#> rcanary 0.1.0
+#> rcanary 0.0.1
 #> [1] 0
 ```

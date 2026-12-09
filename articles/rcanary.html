@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,7 @@ path in one pass:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">code</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir1</span>, <span class="st">"run.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="va">dir1</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">result</span></span>
-<span><span class="co">#&gt; rcanary 0.1.0: 1 finding in 1 file</span></span>
+<span><span class="co">#&gt; rcanary 0.0.1: 1 finding in 1 file</span></span>
 <span><span class="co">#&gt;  level   rule  file line                          message</span></span>
 <span><span class="co">#&gt;  error RC1001 run.R    3 Untrusted input reaches system()</span></span></code></pre></div>
 <p>The location is the sink call, which is the line a reviewer has to

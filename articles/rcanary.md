@@ -35,7 +35,7 @@ dir.create(dir1)
 writeLines(code, file.path(dir1, "run.R"))
 result <- rcanary_scan(dir1, quiet = TRUE)
 result
-#> rcanary 0.1.0: 1 finding in 1 file
+#> rcanary 0.0.1: 1 finding in 1 file
 #>  level   rule  file line                          message
 #>  error RC1001 run.R    3 Untrusted input reaches system()
 ```

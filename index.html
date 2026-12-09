@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,53 +47,111 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="rcanary">rcanary<a class="anchor" aria-label="anchor" href="#rcanary"></a>
-</h1></div>
-<p><strong>Semantic code analysis for R.</strong> RCanary parses R into a positioned syntax tree, tracks taint from untrusted inputs to dangerous sinks, and reports findings as SARIF 2.1.0 for GitHub code scanning, as a GitLab SAST report, or as workflow annotations.</p>
-<p>R has no CodeQL. RCanary is the CodeQL-shaped layer the ecosystem is missing: facts extracted from real R syntax, rules mapped to CWE, and a report every CI system already knows how to read. It is not a reimplementation of CodeQL’s query language, and it does not pretend to be one.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># from a checkout</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"."</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+  <main id="main" class="col-md-9"><p align="center">
+<img src=".github/assets/rcanary.png" height="180" alt="The rcanary mark: a canary in flight, its wings traced with data-flow paths"></p>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.png"><img src=".github/assets/wordmark-light.png" alt="rcanary: semantic code analysis" width="360"></picture></p>
+<div align="center">
+<p><a href="https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="R-CMD-check"></a> <a href="https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml" class="external-link"><img src="https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml/badge.svg?branch=main" alt="lint"></a> <a href="https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml" class="external-link"><img src="https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml/badge.svg?branch=main" alt="self-scan"></a> <a href="DESCRIPTION"><img src="https://img.shields.io/badge/R-4.1%2B-276DC3" alt="R 4.1+"></a> <a href="https://rootcoder007.github.io/rcanary/"><img src="https://img.shields.io/badge/docs-rootcoder007.github.io%2Frcanary-276DC3" alt="Docs"></a></p>
+</div>
+<p>rcanary parses R into a positioned syntax tree, follows untrusted input to the calls that would misuse it, and reports what it finds as SARIF 2.1.0 for GitHub code scanning, as a GitLab SAST report, or as workflow annotations.</p>
+<p>It reads R, R Markdown, Quarto and Sweave, and the C and C++ of a package’s <code>src/</code> and <code>inst/include/</code> in the same pass. It needs nothing beyond base R.</p>
 <div class="section level2">
-<h2 id="what-it-finds">What it finds<a class="anchor" aria-label="anchor" href="#what-it-finds"></a>
+<h2 id="r-has-no-codeql-and-what-rcanary-does-about-it">R has no CodeQL, and what rcanary does about it<a class="anchor" aria-label="anchor" href="#r-has-no-codeql-and-what-rcanary-does-about-it"></a>
 </h2>
+<p>CodeQL, GitHub’s code scanner, does not read R. rcanary is the CodeQL-shaped layer the ecosystem is missing: facts extracted from real R syntax, rules mapped to CWE, and a report every CI system already knows how to read. It is not a reimplementation of CodeQL’s query language, and it does not pretend to be one.</p>
 <p>Twenty-six rules across R and C/C++, each mapped to a CWE: injection (command, eval, SQL, Rcpp), path traversal and zip-slip, unsafe deserialization, hardcoded credentials, broken hashes, disabled TLS, weak RNG, temporary files and permissions, Shiny XSS, SSRF, ReDoS, the C memory and format-string sinks, and four R package-hygiene checks.</p>
-<p>The catalogue is data, not prose: <code><a href="reference/rcanary_rules.html">rcanary_rules()</a></code> returns every rule with its CWE, severity and description, and <code>docs/CWE-COVERAGE.md</code> is the coverage ledger. The table is deliberately not duplicated here.</p>
+<p>The catalogue is data, not prose: <code><a href="reference/rcanary_rules.html">rcanary_rules()</a></code> returns every rule with its CWE, severity and description, <code>docs/rules/</code> explains each one, and <a href="docs/CWE-COVERAGE.html">docs/CWE-COVERAGE.md</a> is the coverage ledger. The table is deliberately not duplicated here.</p>
+</div>
+<div class="section level2">
+<h2 id="usages">Usages<a class="anchor" aria-label="anchor" href="#usages"></a>
+</h2>
+<ul>
+<li>
+<strong>See R findings in GitHub’s Security tab.</strong> The composite action in this repository scans on every push and uploads SARIF, so findings appear beside CodeQL’s for the other languages (<a href="#github-actions">GitHub Actions</a>).</li>
+<li>
+<strong>Fail a build only on what matters.</strong> <code>scan . --min-level error</code> exits 1 only for errors; the exit status is <code>0</code> for a clean scan, <code>1</code> when anything is reported and <code>2</code> for a usage error, so a CI step needs no wrapper.</li>
+<li>
+<strong>Trace a finding back to its cause.</strong> <code>rcanary slice R/run.R:42</code> returns the statements that reach line 42, the <code>if</code> conditions and loop headers that guard it included.</li>
+<li>
+<strong>Check dependencies for known vulnerabilities.</strong> <code>rcanary sca .</code> reads <code>DESCRIPTION</code> constraints, <code>renv.lock</code>, and Python pins (<code>requirements.txt</code>, <code>poetry.lock</code>, <code>uv.lock</code>, <code>Pipfile.lock</code>), and looks each package up in OSV with its own ecosystem.</li>
+<li>
+<strong>Search code without writing a rule.</strong> <code><a href="reference/rcanary_facts.html">rcanary_facts()</a></code> and <code><a href="reference/rcanary_query.html">rcanary_query()</a></code> give the parsed calls, assignments, functions and symbols as a table.</li>
+<li>
+<strong>Scan Rcpp and C/C++ with the R.</strong> One pass covers the R sources and the package’s compiled code.</li>
+<li>
+<strong>Report to GitLab, or gate commits.</strong> <code>--format gitlab</code> writes a SAST report; a pre-commit hook scans the files a commit touches.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="requirements">Requirements<a class="anchor" aria-label="anchor" href="#requirements"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<tbody>
+<tr>
+<td><strong>R</strong></td>
+<td>4.1 or later, on any system R runs on: rcanary is plain R, with nothing to compile.</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>
+<code>stats</code> and <code>utils</code> only. <code>jsonlite</code> (suggested) is needed only for <code>sca</code>.</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>None, except <code>sca</code>, which queries the OSV database.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+</h2>
+<p>rcanary is not on CRAN yet. From GitHub:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"rootcoder007/rcanary"</span><span class="op">)</span></span></code></pre></div>
+<p>From a checkout:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"."</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="use-it">Use it<a class="anchor" aria-label="anchor" href="#use-it"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># whole package</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan .</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># one file, SARIF on stdout</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan R/run.R <span class="at">--format</span> sarif</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># fail the build on errors only</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--min-level</span> error</span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># machine report</span></span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--format</span> json <span class="at">--output</span> rcanary.json</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># whole package</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan .</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># one file, SARIF on stdout</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan R/run.R <span class="at">--format</span> sarif</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># fail the build on errors only</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--min-level</span> error</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># machine report</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> scan . <span class="at">--format</span> json <span class="at">--output</span> rcanary.json</span></code></pre></div>
 <p>Slice a finding back to the statements that produce it:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> slice R/run.R:42</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> slice R/run.R:42</span></code></pre></div>
 <p>Known CVEs in declared dependencies (opt-in, OSV; R and Python lockfiles):</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> sca .</span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/rcanary_sca.html">rcanary_sca</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>   <span class="co"># package, version, OSV id, summary, severity, fixed</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rcanary::rcanary_main()'</span> sca .</span></code></pre></div>
 <p>From R:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rcanary_scan.html">rcanary_scan</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span>
-<span><span class="va">result</span>                      <span class="co"># findings by file and line</span></span>
-<span><span class="fu"><a href="reference/rcanary_slice.html">rcanary_slice</a></span><span class="op">(</span><span class="st">"R/run.R"</span>, <span class="fl">42</span><span class="op">)</span> <span class="co"># statements that reach line 42</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># the findings as a data frame</span></span>
-<span><span class="fu"><a href="reference/rcanary_sarif.html">rcanary_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># the SARIF document</span></span>
-<span><span class="fu"><a href="reference/rcanary_gitlab.html">rcanary_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># the GitLab SAST document</span></span></code></pre></div>
-<p>Exit status is <code>0</code> for a clean scan, <code>1</code> when anything is reported, and <code>2</code> for a usage error, so a CI step needs no wrapper.</p>
+<span><span class="va">result</span>                        <span class="co"># findings by file and line</span></span>
+<span><span class="fu"><a href="reference/rcanary_slice.html">rcanary_slice</a></span><span class="op">(</span><span class="st">"R/run.R"</span>, <span class="fl">42</span><span class="op">)</span>  <span class="co"># statements that reach line 42, and what guards it</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>         <span class="co"># the findings as a data frame</span></span>
+<span><span class="fu"><a href="reference/rcanary_sarif.html">rcanary_sarif</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>         <span class="co"># the SARIF document</span></span>
+<span><span class="fu"><a href="reference/rcanary_gitlab.html">rcanary_gitlab</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># the GitLab SAST document</span></span>
+<span><span class="fu"><a href="reference/rcanary_sca.html">rcanary_sca</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>              <span class="co"># package, version, OSV id, summary, severity, fixed</span></span>
+<span><span class="fu"><a href="reference/rcanary_query.html">rcanary_query</a></span><span class="op">(</span><span class="st">"R/run.R"</span>, type <span class="op">=</span> <span class="st">"call"</span>, name <span class="op">=</span> <span class="st">"system"</span><span class="op">)</span>  <span class="co"># calls to system() in a file</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="github-actions">GitHub Actions<a class="anchor" aria-label="anchor" href="#github-actions"></a>
 </h2>
+<p>The composite action installs R and rcanary and writes the SARIF file:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> rcanary</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">push</span><span class="kw">,</span><span class="at"> pull_request</span><span class="kw">]</span></span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
@@ -106,45 +164,41 @@
 <span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
 <span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
 <span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> r-lib/actions/setup-r@v2</span></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> Rscript -e 'install.packages("rcanary", repos = "https://cloud.r-project.org")'</span></span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="kw">      - </span><span class="fu">run</span><span class="kw">:</span><span class="at"> </span><span class="ch">|</span></span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>          Rscript -e 'rcanary::rcanary_main()' scan . \</span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>            --format sarif --output rcanary.sarif --exit-zero</span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> github/codeql-action/upload-sarif@v3</span></span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif_file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span></code></pre></div>
-<p>The repository also ships a composite action, so the install and scan steps collapse to:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> rootcoder007/rcanary@v0.1.0</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="at">          </span><span class="fu">path</span><span class="kw">:</span><span class="at"> .</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif-file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span></code></pre></div>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> rootcoder007/rcanary@main</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="at">          </span><span class="fu">path</span><span class="kw">:</span><span class="at"> .</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif-file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> github/codeql-action/upload-sarif@v3</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="at">          </span><span class="fu">sarif_file</span><span class="kw">:</span><span class="at"> rcanary.sarif</span></span></code></pre></div>
+<p>Until the first tagged release, <code>@main</code> follows the default branch; pin a commit SHA for a fixed version.</p>
 </div>
 <div class="section level2">
 <h2 id="gitlab">GitLab<a class="anchor" aria-label="anchor" href="#gitlab"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">rcanary</span><span class="kw">:</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> r-base:4.5.3</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'install.packages("rcanary")'</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'rcanary::rcanary_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="at">  </span><span class="fu">artifacts</span><span class="kw">:</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="at">    </span><span class="fu">reports</span><span class="kw">:</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="at">      </span><span class="fu">sast</span><span class="kw">:</span><span class="at"> gl-sast-report.json</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">rcanary</span><span class="kw">:</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> r-base:4.5.3</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'install.packages("remotes"); remotes::install_github("rootcoder007/rcanary")'</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> Rscript -e 'rcanary::rcanary_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="at">  </span><span class="fu">artifacts</span><span class="kw">:</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="at">    </span><span class="fu">reports</span><span class="kw">:</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="at">      </span><span class="fu">sast</span><span class="kw">:</span><span class="at"> gl-sast-report.json</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="pre-commit">pre-commit<a class="anchor" aria-label="anchor" href="#pre-commit"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">repos</span><span class="kw">:</span></span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">repo</span><span class="kw">:</span><span class="at"> https://github.com/rootcoder007/rcanary</span></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="at">    </span><span class="fu">rev</span><span class="kw">:</span><span class="at"> v0.1.0</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="at">    </span><span class="fu">hooks</span><span class="kw">:</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> rcanary</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">repos</span><span class="kw">:</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">repo</span><span class="kw">:</span><span class="at"> https://github.com/rootcoder007/rcanary</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="at">    </span><span class="fu">rev</span><span class="kw">:</span><span class="at"> main</span><span class="co">  # or a commit SHA</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="at">    </span><span class="fu">hooks</span><span class="kw">:</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> rcanary</span></span></code></pre></div>
+<p>The hook runs the rcanary installed on the machine (<code>language: system</code>), so install it first.</p>
 </div>
 <div class="section level2">
 <h2 id="suppress-a-finding">Suppress a finding<a class="anchor" aria-label="anchor" href="#suppress-a-finding"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># rcanary: ignore RC1004</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">user_path</span><span class="op">)</span></span>
 <span></span>
@@ -160,13 +214,13 @@
 <li>Flow-insensitive within a scope: a variable is tainted if any assignment to it is tainted. That over-approximates and can produce false positives when a variable is overwritten with clean data.</li>
 <li>Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. Calls into compiled code or another package return no taint.</li>
 <li>Sources are modelled, not discovered: <code><a href="https://rdrr.io/r/base/commandArgs.html" class="external-link">commandArgs()</a></code>, <code><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv()</a></code>, <code><a href="https://rdrr.io/r/base/readline.html" class="external-link">readline()</a></code>, <code><a href="https://rdrr.io/r/base/scan.html" class="external-link">scan()</a></code>, <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code>, <code><a href="https://rdrr.io/r/base/file.choose.html" class="external-link">file.choose()</a></code>, <code>readLines("stdin")</code>, and Shiny/Plumber request objects. Add a rule pack if your input layer is different.</li>
-<li>A control-flow graph, reaching definitions and a data slice exist (<code><a href="reference/rcanary_slice.html">rcanary_slice()</a></code>). Control dependence is not part of the slice yet, the taint engine still over-approximates across assignments, and there is no points-to analysis.</li>
+<li>A control-flow graph, reaching definitions and a slice with control dependence exist (<code><a href="reference/rcanary_slice.html">rcanary_slice()</a></code>), but the taint engine does not use them yet: it still over-approximates across assignments, and there is no points-to analysis.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="lifecycle">Lifecycle<a class="anchor" aria-label="anchor" href="#lifecycle"></a>
 </h2>
-<p><code>0.1.x</code> is the first series: the rule identifiers, the SARIF output and the <code><a href="reference/rcanary_scan.html">rcanary_scan()</a></code> interface are stable, and new rules are additive. The analysis engine (flow-insensitive scopes, inter-procedural summaries) is expected to gain a control-flow graph in a later minor release without changing the report format. Breaking changes, if any, get a minor version bump and a <code>NEWS.md</code> entry.</p>
+<p>rcanary has not been released yet; the version is 0.0.1. The rule identifiers, the SARIF output and the <code><a href="reference/rcanary_scan.html">rcanary_scan()</a></code> interface are meant to stay stable, and new rules are additive. From the first release on, a breaking change gets a minor version bump and a <a href="NEWS.html">NEWS.md</a> entry.</p>
 </div>
 <div class="section level2">
 <h2 id="compared-with">Compared with<a class="anchor" aria-label="anchor" href="#compared-with"></a>
@@ -181,14 +235,73 @@
 <p>The runtime dependency surface is <code>stats</code> and <code>utils</code>, with no <code>Remotes</code>, and the test suite fails if <code>Imports</code> grows. That is deliberate: a tool that pins a transitive dependency can hold a CVE open upstream, which is the <code>mcp</code>/<code>wcmatch</code> class of Dependabot alert. <code>jsonlite</code> is suggested only for the optional OSV check; tests and docs use the other suggested packages.</p>
 </div>
 <div class="section level2">
-<h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
+<h2 id="benchmarks-and-tests">Benchmarks and tests<a class="anchor" aria-label="anchor" href="#benchmarks-and-tests"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span></span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'lintr::lint_package()'</span></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="ex">R</span> CMD build . <span class="kw">&amp;&amp;</span> <span class="ex">R</span> CMD check <span class="at">--as-cran</span> rcanary_0.1.0.tar.gz</span></code></pre></div>
+<ul>
+<li>
+<code>tests/testthat</code>: the test suite, run by R CMD check on every push.</li>
+<li>The self-scan workflow runs rcanary on its own source on every push.</li>
+<li>
+<code>bench/bench.R</code>: scan times.</li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'lintr::lint_package()'</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="ex">R</span> CMD build . <span class="kw">&amp;&amp;</span> <span class="ex">R</span> CMD check <span class="at">--as-cran</span> rcanary_<span class="pp">*</span>.tar.gz</span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="repository">Repository<a class="anchor" aria-label="anchor" href="#repository"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Folder</th>
+<th>Contents</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>R/</code></td>
+<td>the parser, the extractors, the taint engine, the rules and the reports</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>the test suite</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>one page per rule (<code>docs/rules/</code>) and the CWE coverage ledger</td>
+</tr>
+<tr>
+<td><code>bench/</code></td>
+<td>benchmarks</td>
+</tr>
+<tr>
+<td>
+<code>action.yml</code>, <code>.pre-commit-hooks.yaml</code>
+</td>
+<td>the GitHub Action and the pre-commit hook</td>
+</tr>
+<tr>
+<td><code>.github/workflows/</code></td>
+<td>CI: R CMD check, lint, coverage, goodpractice, srr, the self-scan, pkgdown</td>
+</tr>
+</tbody>
+</table>
+<p>Documentation: <a href="https://rootcoder007.github.io/rcanary/" class="uri">https://rootcoder007.github.io/rcanary/</a></p>
+</div>
+<div class="section level2">
+<h2 id="citing-rcanary">Citing rcanary<a class="anchor" aria-label="anchor" href="#citing-rcanary"></a>
+</h2>
+<p><code>citation("rcanary")</code> gives the reference, from the package’s DESCRIPTION.</p>
+</div>
+<div class="section level2">
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
+</h2>
 <p>Proprietary. All rights reserved; production use and redistribution require a written licence. Licensing enquiries: <a href="mailto:vsruhela@proton.me" class="email">vsruhela@proton.me</a>. Issues and rule proposals: <a href="https://github.com/rootcoder007/rcanary/issues" class="external-link uri">https://github.com/rootcoder007/rcanary/issues</a>.</p>
 </div>
-</div>
+
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">

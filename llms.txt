@@ -1,23 +1,31 @@
-# rcanary
+![The rcanary mark: a canary in flight, its wings traced with data-flow
+paths](.github/assets/rcanary.png)
 
-**Semantic code analysis for R.** RCanary parses R into a positioned
-syntax tree, tracks taint from untrusted inputs to dangerous sinks, and
-reports findings as SARIF 2.1.0 for GitHub code scanning, as a GitLab
-SAST report, or as workflow annotations.
+![rcanary: semantic code analysis](.github/assets/wordmark-light.png)
 
-R has no CodeQL. RCanary is the CodeQL-shaped layer the ecosystem is
-missing: facts extracted from real R syntax, rules mapped to CWE, and a
-report every CI system already knows how to read. It is not a
-reimplementation of CodeQL’s query language, and it does not pretend to
-be one.
+[![R-CMD-check](https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/R-CMD-check.yaml)
+[![lint](https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/lint.yaml)
+[![self-scan](https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rcanary/actions/workflows/self-scan.yaml)
+[![R
+4.1+](https://img.shields.io/badge/R-4.1%2B-276DC3)](https://rootcoder007.github.io/rcanary/DESCRIPTION)
+[![Docs](https://img.shields.io/badge/docs-rootcoder007.github.io%2Frcanary-276DC3)](https://rootcoder007.github.io/rcanary/)
 
-``` r
+rcanary parses R into a positioned syntax tree, follows untrusted input
+to the calls that would misuse it, and reports what it finds as SARIF
+2.1.0 for GitHub code scanning, as a GitLab SAST report, or as workflow
+annotations.
 
-# from a checkout
-install.packages(".", repos = NULL, type = "source")
-```
+It reads R, R Markdown, Quarto and Sweave, and the C and C++ of a
+package’s `src/` and `inst/include/` in the same pass. It needs nothing
+beyond base R.
 
-## What it finds
+## R has no CodeQL, and what rcanary does about it
+
+CodeQL, GitHub’s code scanner, does not read R. rcanary is the
+CodeQL-shaped layer the ecosystem is missing: facts extracted from real
+R syntax, rules mapped to CWE, and a report every CI system already
+knows how to read. It is not a reimplementation of CodeQL’s query
+language, and it does not pretend to be one.
 
 Twenty-six rules across R and C/C++, each mapped to a CWE: injection
 (command, eval, SQL, Rcpp), path traversal and zip-slip, unsafe
@@ -27,9 +35,62 @@ memory and format-string sinks, and four R package-hygiene checks.
 
 The catalogue is data, not prose:
 [`rcanary_rules()`](https://rootcoder007.github.io/rcanary/reference/rcanary_rules.md)
-returns every rule with its CWE, severity and description, and
-`docs/CWE-COVERAGE.md` is the coverage ledger. The table is deliberately
-not duplicated here.
+returns every rule with its CWE, severity and description, `docs/rules/`
+explains each one, and
+[docs/CWE-COVERAGE.md](https://rootcoder007.github.io/rcanary/docs/CWE-COVERAGE.md)
+is the coverage ledger. The table is deliberately not duplicated here.
+
+## Usages
+
+- **See R findings in GitHub’s Security tab.** The composite action in
+  this repository scans on every push and uploads SARIF, so findings
+  appear beside CodeQL’s for the other languages ([GitHub
+  Actions](#github-actions)).
+- **Fail a build only on what matters.** `scan . --min-level error`
+  exits 1 only for errors; the exit status is `0` for a clean scan, `1`
+  when anything is reported and `2` for a usage error, so a CI step
+  needs no wrapper.
+- **Trace a finding back to its cause.** `rcanary slice R/run.R:42`
+  returns the statements that reach line 42, the `if` conditions and
+  loop headers that guard it included.
+- **Check dependencies for known vulnerabilities.** `rcanary sca .`
+  reads `DESCRIPTION` constraints, `renv.lock`, and Python pins
+  (`requirements.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock`), and
+  looks each package up in OSV with its own ecosystem.
+- **Search code without writing a rule.**
+  [`rcanary_facts()`](https://rootcoder007.github.io/rcanary/reference/rcanary_facts.md)
+  and
+  [`rcanary_query()`](https://rootcoder007.github.io/rcanary/reference/rcanary_query.md)
+  give the parsed calls, assignments, functions and symbols as a table.
+- **Scan Rcpp and C/C++ with the R.** One pass covers the R sources and
+  the package’s compiled code.
+- **Report to GitLab, or gate commits.** `--format gitlab` writes a SAST
+  report; a pre-commit hook scans the files a commit touches.
+
+## Requirements
+
+|  |  |
+|----|----|
+| **R** | 4.1 or later, on any system R runs on: rcanary is plain R, with nothing to compile. |
+| **Dependencies** | `stats` and `utils` only. `jsonlite` (suggested) is needed only for `sca`. |
+| **Network** | None, except `sca`, which queries the OSV database. |
+
+## Install
+
+rcanary is not on CRAN yet. From GitHub:
+
+``` r
+
+install.packages("remotes")
+remotes::install_github("rootcoder007/rcanary")
+```
+
+From a checkout:
+
+``` r
+
+install.packages(".", repos = NULL, type = "source")
+```
 
 ## Use it
 
@@ -60,27 +121,23 @@ lockfiles):
 Rscript -e 'rcanary::rcanary_main()' sca .
 ```
 
-``` r
-
-rcanary_sca(".")   # package, version, OSV id, summary, severity, fixed
-```
-
 From R:
 
 ``` r
 
 result <- rcanary_scan(".")
-result                      # findings by file and line
-rcanary_slice("R/run.R", 42) # statements that reach line 42
-as.data.frame(result)       # the findings as a data frame
-rcanary_sarif(result)        # the SARIF document
-rcanary_gitlab(result)       # the GitLab SAST document
+result                        # findings by file and line
+rcanary_slice("R/run.R", 42)  # statements that reach line 42, and what guards it
+as.data.frame(result)         # the findings as a data frame
+rcanary_sarif(result)         # the SARIF document
+rcanary_gitlab(result)        # the GitLab SAST document
+rcanary_sca(".")              # package, version, OSV id, summary, severity, fixed
+rcanary_query("R/run.R", type = "call", name = "system")  # calls to system() in a file
 ```
 
-Exit status is `0` for a clean scan, `1` when anything is reported, and
-`2` for a usage error, so a CI step needs no wrapper.
-
 ## GitHub Actions
+
+The composite action installs R and rcanary and writes the SARIF file:
 
 ``` yaml
 name: rcanary
@@ -95,25 +152,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: r-lib/actions/setup-r@v2
-      - run: Rscript -e 'install.packages("rcanary", repos = "https://cloud.r-project.org")'
-      - run: |
-          Rscript -e 'rcanary::rcanary_main()' scan . \
-            --format sarif --output rcanary.sarif --exit-zero
+      - uses: rootcoder007/rcanary@main
+        with:
+          path: .
+          sarif-file: rcanary.sarif
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: rcanary.sarif
 ```
 
-The repository also ships a composite action, so the install and scan
-steps collapse to:
-
-``` yaml
-      - uses: rootcoder007/rcanary@v0.1.0
-        with:
-          path: .
-          sarif-file: rcanary.sarif
-```
+Until the first tagged release, `@main` follows the default branch; pin
+a commit SHA for a fixed version.
 
 ## GitLab
 
@@ -121,7 +170,7 @@ steps collapse to:
 rcanary:
   image: r-base:4.5.3
   script:
-    - Rscript -e 'install.packages("rcanary")'
+    - Rscript -e 'install.packages("remotes"); remotes::install_github("rootcoder007/rcanary")'
     - Rscript -e 'rcanary::rcanary_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero
   artifacts:
     reports:
@@ -133,10 +182,13 @@ rcanary:
 ``` yaml
 repos:
   - repo: https://github.com/rootcoder007/rcanary
-    rev: v0.1.0
+    rev: main  # or a commit SHA
     hooks:
       - id: rcanary
 ```
+
+The hook runs the rcanary installed on the machine (`language: system`),
+so install it first.
 
 ## Suppress a finding
 
@@ -174,22 +226,20 @@ three.
   [`file.choose()`](https://rdrr.io/r/base/file.choose.html),
   `readLines("stdin")`, and Shiny/Plumber request objects. Add a rule
   pack if your input layer is different.
-- A control-flow graph, reaching definitions and a data slice exist
-  ([`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)).
-  Control dependence is not part of the slice yet, the taint engine
-  still over-approximates across assignments, and there is no points-to
-  analysis.
+- A control-flow graph, reaching definitions and a slice with control
+  dependence exist
+  ([`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)),
+  but the taint engine does not use them yet: it still over-approximates
+  across assignments, and there is no points-to analysis.
 
 ## Lifecycle
 
-`0.1.x` is the first series: the rule identifiers, the SARIF output and
-the
+rcanary has not been released yet; the version is 0.0.1. The rule
+identifiers, the SARIF output and the
 [`rcanary_scan()`](https://rootcoder007.github.io/rcanary/reference/rcanary_scan.md)
-interface are stable, and new rules are additive. The analysis engine
-(flow-insensitive scopes, inter-procedural summaries) is expected to
-gain a control-flow graph in a later minor release without changing the
-report format. Breaking changes, if any, get a minor version bump and a
-`NEWS.md` entry.
+interface are meant to stay stable, and new rules are additive. From the
+first release on, a breaking change gets a minor version bump and a
+[NEWS.md](https://rootcoder007.github.io/rcanary/NEWS.md) entry.
 
 ## Compared with
 
@@ -222,13 +272,37 @@ upstream, which is the `mcp`/`wcmatch` class of Dependabot alert.
 `jsonlite` is suggested only for the optional OSV check; tests and docs
 use the other suggested packages.
 
-## Development
+## Benchmarks and tests
+
+- `tests/testthat`: the test suite, run by R CMD check on every push.
+- The self-scan workflow runs rcanary on its own source on every push.
+- `bench/bench.R`: scan times.
 
 ``` sh
 Rscript -e 'testthat::test_local()'
 Rscript -e 'lintr::lint_package()'
-R CMD build . && R CMD check --as-cran rcanary_0.1.0.tar.gz
+R CMD build . && R CMD check --as-cran rcanary_*.tar.gz
 ```
+
+## Repository
+
+| Folder | Contents |
+|----|----|
+| `R/` | the parser, the extractors, the taint engine, the rules and the reports |
+| `tests/` | the test suite |
+| `docs/` | one page per rule (`docs/rules/`) and the CWE coverage ledger |
+| `bench/` | benchmarks |
+| `action.yml`, `.pre-commit-hooks.yaml` | the GitHub Action and the pre-commit hook |
+| `.github/workflows/` | CI: R CMD check, lint, coverage, goodpractice, srr, the self-scan, pkgdown |
+
+Documentation: <https://rootcoder007.github.io/rcanary/>
+
+## Citing rcanary
+
+`citation("rcanary")` gives the reference, from the package’s
+DESCRIPTION.
+
+## Licence
 
 Proprietary. All rights reserved; production use and redistribution
 require a written licence. Licensing enquiries: <vsruhela@proton.me>.
