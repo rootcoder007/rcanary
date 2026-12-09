@@ -59,8 +59,8 @@ test_that("the empty frame has the documented columns", {
   facts <- rcanary_facts(path)
   expect_s3_class(facts, "data.frame")
   expect_identical(nrow(facts), 0L)
-  expect_identical(
-    names(facts),
+  expect_named(
+    facts,
     c("node", "parent", "type", "name", "line", "col", "text")
   )
   expect_identical(
@@ -70,7 +70,7 @@ test_that("the empty frame has the documented columns", {
   )
 
   # A query that matches nothing keeps the same shape.
-  expect_identical(names(rcanary_query(path, type = "call")), names(facts))
+  expect_named(rcanary_query(path, type = "call"), names(facts))
 })
 
 test_that("an unknown type yields zero rows", {
@@ -78,7 +78,7 @@ test_that("an unknown type yields zero rows", {
 
   hits <- rcanary_query(path, type = "nonsense")
   expect_identical(nrow(hits), 0L)
-  expect_identical(names(hits), names(rcanary_facts(path)))
+  expect_named(hits, names(rcanary_facts(path)))
   expect_identical(nrow(rcanary_query(path, type = "Call")), 0L)
 })
 
@@ -87,8 +87,8 @@ test_that("an unparseable file yields zero rows", {
 
   facts <- rcanary_facts(path)
   expect_identical(nrow(facts), 0L)
-  expect_identical(names(facts), c("node", "parent", "type", "name", "line",
-                                   "col", "text"))
+  expect_named(facts, c("node", "parent", "type", "name", "line",
+                        "col", "text"))
   expect_identical(nrow(rcanary_query(path, type = "call")), 0L)
   expect_identical(nrow(rcanary_query(path)), 0L)
 })
