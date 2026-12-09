@@ -128,7 +128,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
       files = c(names(asts), c_rels),
       errors = errors,
       rules = rules,
-      version = "0.1.0"
+      version = rc_version()
     ),
     class = "rcanary_result"
   )
@@ -436,4 +436,10 @@ rc_extract_sweave <- function(lines) {
     }
   }
   out
+}
+
+# The package version, read from the installed DESCRIPTION, so the CLI and
+# the reports never carry a number typed in by hand.
+rc_version <- function() {
+  as.character(utils::packageVersion("rcanary"))
 }

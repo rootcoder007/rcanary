@@ -27,7 +27,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     return(0L)
   }
   if (args[[1L]] %in% c("-v", "--version", "version")) {
-    cat("rcanary 0.1.0\n")
+    cat("rcanary ", rc_version(), "\n", sep = "")
     return(0L)
   }
   if (identical(args[[1L]], "rules")) {

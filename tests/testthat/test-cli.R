@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
 test_that("--version and help exit cleanly", {
-  expect_output(rcanary_cli("--version"), "rcanary 0\\.1\\.0")
+  expect_output(
+    rcanary_cli("--version"),
+    paste0("rcanary ", utils::packageVersion("rcanary")),
+    fixed = TRUE
+  )
   expect_identical(rcanary_cli("--version"), 0L)
   expect_output(rcanary_cli("--help"), "usage: rcanary scan")
 })

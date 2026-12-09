@@ -179,7 +179,7 @@ A standalone comment clears the next line; a trailing comment clears its own lin
 
 ## Lifecycle
 
-rcanary is at 0.x. The rule identifiers, the SARIF output and the `rcanary_scan()` interface have been stable since 0.1.0, and new rules are additive. Breaking changes, if any, get a minor version bump and a [NEWS.md](NEWS.md) entry.
+rcanary has not been released yet; the version is 0.0.1. The rule identifiers, the SARIF output and the `rcanary_scan()` interface are meant to stay stable, and new rules are additive. From the first release on, a breaking change gets a minor version bump and a [NEWS.md](NEWS.md) entry.
 
 ## Compared with
 
