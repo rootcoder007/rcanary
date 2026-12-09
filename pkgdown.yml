@@ -1,0 +1,9 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  quarry: quarry.html
+last_built: 2026-12-09T17:24Z
+urls:
+  reference: https://rootcoder007.github.io/quarry/reference
+  article: https://rootcoder007.github.io/quarry/articles
