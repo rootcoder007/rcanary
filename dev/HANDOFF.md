@@ -2,7 +2,6 @@
 
 ## Where
 
-- Local: `/Volumes/VSR/rootcoderfiles/rcanary`
 - Public: <https://github.com/rootcoder007/rcanary>
 - Package name: `rcanary` (CLI `rcanary`; R functions `rcanary_scan()`, `rcanary_rules()`, `rcanary_sarif()`, `rcanary_gitlab()`, `rcanary_parse()`, `rcanary_main()` / `rcanary_cli()`)
 - Licence: proprietary, all rights reserved (`License: file LICENSE`). CRAN cannot accept it while this is the licence.
