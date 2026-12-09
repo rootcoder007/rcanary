@@ -27,6 +27,14 @@ install.packages(".", repos = NULL, type = "source")
 | RC1006 | CWE-798 | error | Credential literals assigned to `password`, `token`, `api_key` |
 | RC1007 | CWE-327 | warning | MD5, SHA-1 and CRC32 |
 | RC1008 | CWE-94 | error | `Rcpp::sourceCpp()`, `cppFunction()`, `evalCpp()` and `inline::cfunction()` on untrusted code |
+| RC1009 | CWE-22 | error | `untar()` / `unzip()` on a tainted archive |
+| RC1010 | CWE-295 | error | `ssl_verifypeer = 0` in httr/curl |
+| RC1011 | CWE-330 | warning | `sample()` / `runif()` building a secret |
+| RC1012 | CWE-377 | warning | `tempfile()` in `/tmp` or a tainted directory |
+| RC1013 | CWE-732 | warning | `Sys.chmod(mode = "0777")` |
+| RC1014 | CWE-79 | error | `HTML()` on request data |
+| RC1015 | CWE-918 | error | `httr`/`curl` URL from request data |
+| RC1016 | CWE-1333 | warning | `grepl()` pattern from request data |
 | RC3001 | CWE-242 | error | `gets()` |
 | RC3002 | CWE-120 | warning | `strcpy()` / `strcat()` |
 | RC3003 | CWE-120 | warning | `sprintf()` into a fixed buffer |

@@ -487,6 +487,7 @@ rc_check_node <- function(ast, id, env, ctx, depth) {
   rc_check_hygiene(ast, id, info, ctx)
   rc_check_secret_call(ast, id, info, args, ctx)
   rc_check_weak_hash(ast, id, info, args, ctx)
+  rc_check_patterns(ast, id, info, args, ctx)
 
   for (i in seq_len(nrow(ctx$sinks))) {
     sink <- ctx$sinks[i, , drop = FALSE]
@@ -505,6 +506,13 @@ rc_check_node <- function(ast, id, env, ctx, depth) {
       if (rc_is_tainted(taint, kind)) {
         hit <- list(taint = taint, arg = arg)
         break
+      }
+    }
+    if (identical(sink$rule, "RC1012") && is.null(hit)) {
+      arg <- rc_arg(args, 2L, "tmpdir")
+      dir <- rc_string(ast, arg)
+      if (!is.na(dir) && dir %in% c("/tmp", "/var/tmp", "/dev/shm")) {
+        hit <- list(taint = rc_taint(ids = id), arg = arg)
       }
     }
     if (identical(sink$rule, "RC1002") && is.null(hit)) {
@@ -536,6 +544,50 @@ rc_rule_label <- function(rule) {
     RC1005 = "Untrusted serialized data",
     rule
   )
+}
+
+rc_literal <- function(ast, id) {
+  if (is.null(id)) {
+    return(NA_character_)
+  }
+  tok <- rc_tok(ast, id)
+  if (tok %in% c("NUM_CONST", "STR_CONST", "TRUE_CONST", "FALSE_CONST",
+                 "NULL_CONST")) {
+    return(rc_txt(ast, id))
+  }
+  kids <- rc_kids(ast, id)
+  if (length(kids) == 1L) {
+    return(rc_literal(ast, kids[[1L]]))
+  }
+  NA_character_
+}
+
+# Direct checks that do not need taint: a disabled TLS check, a world-writable
+# mode, a predictable RNG for a secret, and a shared temporary directory.
+rc_check_patterns <- function(ast, id, info, args, ctx) {
+  if (isTRUE(info$method)) {
+    return(invisible(NULL))
+  }
+  if (rc_matches(info$name, info$pkg, "config", "httr") ||
+        rc_matches(info$name, info$pkg, "curl_fetch_memory", "curl") ||
+        rc_matches(info$name, info$pkg, "curl", "curl")) {
+    for (flag in c("ssl_verifypeer", "ssl_verifyhost")) {
+      value <- rc_literal(ast, rc_arg(args, name = flag))
+      if (!is.na(value) && toupper(value) %in% c("0", "FALSE", "F")) {
+        rc_add_finding(ast, ctx, "RC1010", id,
+                       sprintf("%s = %s disables certificate validation", flag, value))
+        break
+      }
+    }
+  }
+  if (rc_matches(info$name, info$pkg, "Sys.chmod", "base")) {
+    mode <- rc_literal(ast, rc_arg(args, 2L, "mode"))
+    if (!is.na(mode) && gsub("\"|'", "", mode) %in% c("0777", "777")) {
+      rc_add_finding(ast, ctx, "RC1013", id,
+                     "Sys.chmod() makes the file world-writable")
+    }
+  }
+  invisible(NULL)
 }
 
 rc_check_hygiene <- function(ast, id, info, ctx) {
@@ -615,6 +667,14 @@ rc_check_assignment <- function(ast, id, ctx) {
   }
   if (!rc_secret_name(def$var)) {
     return(invisible(NULL))
+  }
+  if (rc_is_call(ast, def$value)) {
+    info <- rc_callee(ast, def$value)
+    if (!is.null(info) && info$name %in% c("sample", "runif", "rnorm")) {
+      rc_add_finding(ast, ctx, "RC1011", id,
+                     sprintf("%s() builds a secret in %s", info$name, def$var))
+      return(invisible(NULL))
+    }
   }
   value <- rc_string(ast, def$value)
   if (!is.na(value) && rc_secret_value(value)) {

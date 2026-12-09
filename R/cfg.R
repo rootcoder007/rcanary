@@ -156,7 +156,6 @@ rc_cfg <- function(ast, body) {
 
 # The subtree that carries the node's own condition, or the node itself.
 rc_node_exprs <- function(ast, id) {
-  tok <- rc_tok(ast, id)
   kids <- rc_kids(ast, id)
   toks <- rc_tok(ast, kids)
   if ("IF" %in% toks || "WHILE" %in% toks) {
@@ -264,7 +263,7 @@ rc_reaching <- function(ast, cfg) {
     gen[[i]] <- def_nodes == n
     kill[[i]] <- def_vars %in% defs[[as.character(n)]]$defs
   }
-  incoming <- setNames(rep(list(logical(n_defs)), length(nodes)), as.character(nodes))
+  incoming <- stats::setNames(rep(list(logical(n_defs)), length(nodes)), as.character(nodes))
   outgoing <- incoming
   preds <- split(cfg$edges$from, cfg$edges$to)
   for (pass in seq_len(50L)) {

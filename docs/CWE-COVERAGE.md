@@ -25,31 +25,29 @@ composition analysis (SCA), not SAST. See the SCA unit in `dev/WORK-UNITS.md`.
 | CWE-120 | Buffer copy without size check | C: `strcpy()`, `strcat()`, `sprintf()` into a fixed buffer | RC3002, RC3003 |
 | CWE-134 | Uncontrolled format string | C: `printf()`, `Rprintf()`, `fprintf()` with a non-literal format | RC3004 |
 | CWE-78 | OS command injection | C: `system()`, `popen()` with a non-literal command | RC3005 |
-| CWE-377 | Insecure temporary file | C: `mktemp()`, `tmpnam()` | RC3006 |
+| CWE-377 | Insecure temporary file | C: `mktemp()`, `tmpnam()`; R: `tempfile(tmpdir = "/tmp")` | RC3006, RC1012 |
+| CWE-22 | Zip-slip | `untar()`, `unzip()` on a tainted archive path | RC1009 |
+| CWE-295 | Improper certificate validation | `ssl_verifypeer = 0`, `ssl_verifyhost = 0` | RC1010 |
+| CWE-330 | Weak randomness | `sample()`, `runif()`, `rnorm()` building a secret | RC1011 |
+| CWE-732 | Incorrect permissions | `Sys.chmod(mode = "0777")` | RC1013 |
+| CWE-79 | Cross-site scripting | `shiny::HTML()`, `htmltools::HTML()` on request data | RC1014 |
+| CWE-918 | Server-side request forgery | `httr`/`curl` URL from request data | RC1015 |
+| CWE-1333 | ReDoS | `grepl()`/`gsub()` pattern from request data | RC1016 |
 | CWE-668 | Exposure of resource | `setwd()` in package code | RC2001 |
 | CWE-710 | Coding standard | `library()`/`require()`, `attach()`, `<<-` in package code | RC2002-RC2004 |
 
-Twelve distinct security CWEs across R and C/C++, four reliability CWEs.
+Eighteen distinct security CWEs across R and C/C++, three reliability CWEs.
 
-## Planned, with the R surface named
+## Planned
 
-| CWE | Class | R surface | Why it matters in R |
+| CWE | Class | Surface | Why it matters |
 |---|---|---|---|
-| CWE-22 | Zip-slip | `untar()`, `unzip()` on an attacker-supplied archive | archive entry names escape the target directory |
-| CWE-295 | Improper certificate validation | `httr::config(ssl_verifypeer = 0)`, `curl::curl_fetch_memory(ssl_verifypeer = 0)` | disables TLS verification for every request |
-| CWE-330 | Weak randomness | `sample()`, `runif()` used to build tokens, ids or salts | Mersenne-Twister is predictable |
-| CWE-377 | Insecure temporary file (R surface) | `tempfile()` under a shared directory, `setwd("/tmp")` | the C surface is covered by RC3006; the R surface is not yet |
-| CWE-732 | Incorrect permissions | `Sys.chmod(mode = "0777")` | world-writable files |
-| CWE-79 | Cross-site scripting | `shiny::HTML()`, `htmltools::HTML()` on request data | reflected markup in Shiny apps |
-| CWE-918 | Server-side request forgery | `httr`, `curl` with a URL from request data | internal network reachable from the app |
-| CWE-1333 | ReDoS | `grepl()`, `gsub()` with a pattern from request data | catastrophic backtracking |
-| CWE-601 | Open redirect | `shiny::tags$meta`, Plumber redirects with request data | phishing pivot |
+| CWE-601 | Open redirect | Shiny and Plumber redirects built from request data | phishing pivot |
+| CWE-119 | Buffer overflow | C/C++ with types and array bounds; the current lexer cannot size a buffer | needs a typed extractor |
+| CWE-416 | Use after free | C/C++ lifetime analysis | needs a compiler front end |
 
 ## Out of scope
 
-- CWE classes that need a type system or a memory model R does not have
-  (CWE-119 buffer overflow in pure R, CWE-416 use-after-free). Those need the
-  C/C++ extractor.
 - Vulnerabilities that only exist in another package's code. Those are SCA.
 - Business-logic flaws. No static analyser finds those.
 

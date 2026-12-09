@@ -16,7 +16,9 @@ rcanary_rules <- function() {
     id = c(
       "RC1001", "RC1002", "RC1003", "RC1004", "RC1005",
       "RC1006", "RC1007", "RC1008", "RC2001", "RC2002", "RC2003", "RC2004",
-      "RC3001", "RC3002", "RC3003", "RC3004", "RC3005", "RC3006"
+      "RC3001", "RC3002", "RC3003", "RC3004", "RC3005", "RC3006",
+      "RC1009", "RC1010", "RC1011", "RC1012", "RC1013", "RC1014", "RC1015",
+      "RC1016"
     ),
     slug = c(
       "command-injection", "eval-injection", "sql-injection",
@@ -24,7 +26,9 @@ rcanary_rules <- function() {
       "weak-hash", "dynamic-cpp-compilation", "setwd-in-package",
       "library-in-package", "attach-in-package", "superassignment",
       "gets", "unbounded-copy", "unbounded-sprintf", "format-string",
-      "c-command-injection", "predictable-temp-name"
+      "c-command-injection", "predictable-temp-name",
+      "zip-slip", "tls-verification-off", "weak-rng", "insecure-tempfile",
+      "world-writable", "shiny-xss", "ssrf", "redos"
     ),
     title = c(
       "Untrusted input reaches a shell command",
@@ -44,27 +48,41 @@ rcanary_rules <- function() {
       "sprintf() writes without a bound",
       "printf() uses a non-literal format string",
       "system() runs a non-literal command",
-      "mktemp() creates a predictable temporary name"
+      "mktemp() creates a predictable temporary name",
+      "Archive extraction can escape the target directory",
+      "TLS certificate verification is disabled",
+      "A non-cryptographic RNG builds a secret",
+      "A temporary file is created in a shared directory",
+      "A file is made world-writable",
+      "Request data is rendered as HTML",
+      "Request data controls an outbound URL",
+      "Request data controls a regular expression"
     ),
     level = c(
       "error", "error", "error", "warning", "error",
       "error", "warning", "error", "note", "note", "warning", "note",
-      "error", "warning", "warning", "error", "error", "warning"
+      "error", "warning", "warning", "error", "error", "warning",
+      "error", "error", "warning", "warning", "warning", "error", "error",
+      "warning"
     ),
     cwe = c(
       "CWE-78", "CWE-95", "CWE-89", "CWE-22", "CWE-502",
       "CWE-798", "CWE-327", "CWE-94", "CWE-668", "CWE-710", "CWE-710", "CWE-710",
-      "CWE-242", "CWE-120", "CWE-120", "CWE-134", "CWE-78", "CWE-377"
+      "CWE-242", "CWE-120", "CWE-120", "CWE-134", "CWE-78", "CWE-377",
+      "CWE-22", "CWE-295", "CWE-330", "CWE-377", "CWE-732", "CWE-79",
+      "CWE-918", "CWE-1333"
     ),
     severity = c(
       9.8, 9.3, 9.8, 7.5, 8.8,
       8.0, 5.3, 9.3, 3.0, 2.0, 3.0, 2.0,
-      9.8, 7.5, 7.5, 9.0, 9.8, 5.0
+      9.8, 7.5, 7.5, 9.0, 9.8, 5.0,
+      8.1, 7.4, 5.9, 5.0, 6.5, 6.1, 7.2, 5.3
     ),
     precision = c(
       "high", "high", "high", "medium", "medium",
       "medium", "high", "high", "high", "high", "high", "high",
-      "high", "medium", "medium", "medium", "medium", "high"
+      "high", "medium", "medium", "medium", "medium", "high",
+      "high", "high", "medium", "high", "high", "medium", "medium", "medium"
     ),
     description = c(
       paste0(
@@ -124,6 +142,36 @@ rcanary_rules <- function() {
       paste0(
         "mktemp() or tmpnam() returns a predictable name; use mkstemp() ",
         "or a platform temporary file API."
+      ),
+      paste0(
+        "untar() or unzip() extracts an archive whose entry names are not ",
+        "validated, so a crafted archive can write outside the target directory."
+      ),
+      paste0(
+        "ssl_verifypeer or ssl_verifyhost is set to 0, which disables ",
+        "certificate validation for the request."
+      ),
+      paste0(
+        "sample(), runif() or rnorm() builds a value whose name says it is a ",
+        "secret; the Mersenne-Twister stream is predictable. Use ",
+        "openssl::rand_bytes()."
+      ),
+      paste0(
+        "tempfile() writes into a shared or attacker-controlled directory; ",
+        "use the default tempdir() or a directory with restrictive permissions."
+      ),
+      "Sys.chmod() sets mode 0777, so every local user can write the file.",
+      paste0(
+        "shiny::HTML() or htmltools::HTML() renders data from a request ",
+        "without escaping, which is cross-site scripting."
+      ),
+      paste0(
+        "The URL passed to httr or curl comes from request data, so the ",
+        "server can be made to reach internal addresses."
+      ),
+      paste0(
+        "The pattern passed to grepl(), gsub() or stringr comes from request ",
+        "data, so a crafted pattern can backtrack catastrophically."
       )
     ),
     stringsAsFactors = FALSE
@@ -134,7 +182,9 @@ rcanary_rules <- function() {
 rc_rule_kind <- function() {
   c(
     RC1001 = "command", RC1002 = "eval", RC1003 = "sql",
-    RC1004 = "path", RC1005 = "deser", RC1008 = "eval"
+    RC1004 = "path", RC1005 = "deser", RC1008 = "eval",
+    RC1009 = "path", RC1012 = "path", RC1014 = "html", RC1015 = "url",
+    RC1016 = "regex"
   )
 }
 
@@ -161,7 +211,10 @@ rc_sinks <- function() {
       "RC1004", "RC1004", "RC1004", "RC1004", "RC1004",
       "RC1004", "RC1004", "RC1004", "RC1004",
       "RC1005", "RC1005", "RC1005",
-      "RC1008", "RC1008", "RC1008", "RC1008"
+      "RC1008", "RC1008", "RC1008", "RC1008",
+      "RC1009", "RC1009", "RC1012", "RC1014", "RC1014",
+      "RC1015", "RC1015", "RC1015", "RC1015",
+      "RC1016", "RC1016", "RC1016", "RC1016", "RC1016", "RC1016"
     ),
     name = c(
       "system", "system2", "shell", "pipe",
@@ -171,7 +224,10 @@ rc_sinks <- function() {
       "read.csv", "read.table", "read.delim", "readLines", "source",
       "file.remove", "unlink", "download.file", "saveRDS",
       "readRDS", "load", "unserialize",
-      "sourceCpp", "cppFunction", "evalCpp", "cfunction"
+      "sourceCpp", "cppFunction", "evalCpp", "cfunction",
+      "untar", "unzip", "tempfile", "HTML", "HTML",
+      "GET", "POST", "VERB", "curl_fetch_memory",
+      "grepl", "gsub", "sub", "str_detect", "str_replace", "str_replace_all"
     ),
     pkg = c(
       "base", "base", "base", "base",
@@ -181,7 +237,10 @@ rc_sinks <- function() {
       "utils", "utils", "utils", "base", "base",
       "base", "base", "utils", "base",
       "base", "base", "base",
-      "Rcpp", "Rcpp", "Rcpp", "inline"
+      "Rcpp", "Rcpp", "Rcpp", "inline",
+      "utils", "utils", "base", "htmltools", "shiny",
+      "httr", "httr", "httr", "curl",
+      "base", "base", "base", "stringr", "stringr", "stringr"
     ),
     args = c(
       "1", "1,2", "1", "1",
@@ -191,7 +250,10 @@ rc_sinks <- function() {
       "1", "1", "1", "1", "1",
       "1", "1", "1", "2",
       "1", "1", "1",
-      "1", "1", "1", "1"
+      "1", "1", "1", "1",
+      "1", "1", "2", "1", "1",
+      "1", "1", "2", "1",
+      "1", "1", "1", "2", "2", "2"
     ),
     stringsAsFactors = FALSE
   )
@@ -201,10 +263,11 @@ rc_sanitizers <- function() {
   data.frame(
     name = c(
       "shQuote", "dbQuoteString", "dbQuoteIdentifier",
-      "basename", "normalizePath", "path_sanitize", "match.arg"
+      "basename", "normalizePath", "path_sanitize", "match.arg",
+      "htmlEscape"
     ),
-    pkg = c("base", "DBI", "DBI", "base", "base", "fs", "base"),
-    kind = c("command", "sql", "sql", "path", "path", "path", "all"),
+    pkg = c("base", "DBI", "DBI", "base", "base", "fs", "base", "htmltools"),
+    kind = c("command", "sql", "sql", "path", "path", "path", "all", "html"),
     stringsAsFactors = FALSE
   )
 }

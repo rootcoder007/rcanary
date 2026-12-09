@@ -12,24 +12,24 @@ macOS and Windows and the rule has a line in `docs/CWE-COVERAGE.md`.
       `// [[Rcpp::export]]` function and into a C++ sink.
       Acceptance: tainted `commandArgs()` reaches `system()` inside the
       exported function; a literal argument does not.
-- [ ] U3 CWE-22 zip-slip. `untar()`/`unzip()` on a tainted archive path.
+- [x] U3 CWE-22 zip-slip. `untar()`/`unzip()` on a tainted archive path.
       Acceptance: positive fixture and `exdir` + `basename` control.
-- [ ] U4 CWE-295 TLS verification. `ssl_verifypeer = 0` and
+- [x] U4 CWE-295 TLS verification. `ssl_verifypeer = 0` and
       `ssl_verifyhost = 0` in httr/curl calls.
       Acceptance: positive fixture, default-argument control.
-- [ ] U5 CWE-330 weak randomness. `sample()`/`runif()` assigned to a name
+- [x] U5 CWE-330 weak randomness. `sample()`/`runif()` assigned to a name
       matching token/secret/salt/id.
       Acceptance: positive fixture, `openssl::rand_bytes()` control.
-- [ ] U6 CWE-377 temporary files. `tempfile()` with a shared `tmpdir`, and
+- [x] U6 CWE-377 temporary files. `tempfile()` with a shared `tmpdir`, and
       literal `/tmp` paths in write calls.
       Acceptance: positive fixture, `tempdir()` control.
-- [ ] U7 CWE-732 permissions. `Sys.chmod(mode = "0777")`.
+- [x] U7 CWE-732 permissions. `Sys.chmod(mode = "0777")`.
       Acceptance: positive fixture, `"0600"` control.
-- [ ] U8 CWE-79 XSS. `shiny::HTML()`/`htmltools::HTML()` on request data.
+- [x] U8 CWE-79 XSS. `shiny::HTML()`/`htmltools::HTML()` on request data.
       Acceptance: positive fixture, `htmlEscape()` control.
-- [ ] U9 CWE-918 SSRF. `httr`/`curl` URL built from request data.
+- [x] U9 CWE-918 SSRF. `httr`/`curl` URL built from request data.
       Acceptance: positive fixture, allow-listed host control.
-- [ ] U10 CWE-1333 ReDoS. `grepl()`/`gsub()` pattern built from request data.
+- [x] U10 CWE-1333 ReDoS. `grepl()`/`gsub()` pattern built from request data.
       Acceptance: positive fixture, fixed-pattern control.
 - [ ] U11 SCA for known CVEs. Read `DESCRIPTION` and `renv.lock`, query OSV
       for each package/version, emit findings as SARIF with the CVE id.

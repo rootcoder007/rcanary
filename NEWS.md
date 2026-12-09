@@ -1,3 +1,12 @@
+# rcanary 0.4.0
+
+* Eight more R rules: zip-slip in `untar()`/`unzip()` (RC1009), disabled TLS
+  verification (RC1010), a predictable RNG building a secret (RC1011), a
+  shared temporary directory (RC1012), a world-writable mode (RC1013),
+  request data rendered as HTML (RC1014), request data controlling an
+  outbound URL (RC1015), and request data controlling a regex (RC1016).
+* `htmltools::htmlEscape()` clears the HTML taint.
+
 # rcanary 0.3.0
 
 * Control-flow graph for R functions and top-level scripts: sequence, `if`,

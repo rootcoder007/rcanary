@@ -14,10 +14,11 @@ reference:
       - rcanary_rules
       - rcanary_sarif
       - rcanary_gitlab
-  - title: Syntax tree
-    desc: Parse R into a positioned tree.
+  - title: Syntax tree and slices
+    desc: Parse R into a positioned tree, and slice a position back to its definitions.
     contents:
       - rcanary_parse
+      - rcanary_slice
   - title: Command line
     desc: The CLI entry points.
     contents:
