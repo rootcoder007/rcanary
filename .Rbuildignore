@@ -1,0 +1,16 @@
+^\.git$
+^\.github$
+^\.githooks$
+^\.Rbuildignore$
+^\.lintr$
+^_pkgdown\.yml$
+^action\.yml$
+^Dockerfile$
+^docs$
+^dev$
+^packaging$
+^\.pre-commit-hooks\.yaml$
+^README\.Rmd$
+^LICENSE\.md$
+^bench$
+^cran-comments\.md$

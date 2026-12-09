@@ -1,0 +1,115 @@
+---
+title: "Finding taint in R code"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Finding taint in R code}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+library(quarry)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Quarry answers one question about R code: does a value that a user controls
+reach a function that executes, queries, or writes something? It answers it
+by walking R's own syntax tree, not by matching text, so `paste()` chains,
+pipes, helper functions and `$` access are followed.
+
+## A small example
+
+```{r}
+code <- c(
+  "run <- function() {",
+  "  file <- commandArgs(trailingOnly = TRUE)[1]",
+  "  system(paste('wc -l', file))",
+  "}"
+)
+cat(code, sep = "\n")
+```
+
+`commandArgs()` is a source. `paste()` propagates taint. `system()` is a sink.
+Quarry reports the path in one pass:
+
+```{r}
+dir1 <- tempfile("quarry")
+dir.create(dir1)
+writeLines(code, file.path(dir1, "run.R"))
+result <- quarry_scan(dir1, quiet = TRUE)
+result
+```
+
+The location is the sink call, which is the line a reviewer has to change:
+
+```{r}
+result$findings[, c("rule", "line", "message")]
+```
+
+## Sanitizers clear the path
+
+`shQuote()` makes the argument safe for a shell. The analyser clears the
+command kind of taint and the finding disappears, without a suppression
+comment:
+
+```{r}
+safe <- c(
+  "run <- function() {",
+  "  file <- commandArgs(trailingOnly = TRUE)[1]",
+  "  system(paste('wc -l', shQuote(file)))",
+  "}"
+)
+dir2 <- tempfile("quarry")
+dir.create(dir2)
+writeLines(safe, file.path(dir2, "safe.R"))
+quarry_scan(dir2, quiet = TRUE)$findings[, c("rule", "line")]
+```
+
+A sanitizer on one branch does not clear an unsanitized sibling:
+`system(paste(cmd, shQuote(file)))` is still a finding.
+
+## Reports
+
+The same result becomes SARIF for GitHub code scanning:
+
+```{r}
+sarif <- quarry_sarif(result)
+sarif$version
+sarif$runs[[1]]$results[[1]]$ruleId
+```
+
+GitLab reads its own shape:
+
+```{r}
+quarry_gitlab(result)$vulnerabilities[[1]]$severity
+```
+
+## Suppressions
+
+When a finding is a false positive, suppress it by rule. A standalone comment
+clears the next line; a trailing comment clears its own line.
+
+```{r}
+suppressed <- c(
+  "# quarry: ignore RQ1001",
+  "system(commandArgs(TRUE))",
+  "system('echo clean')"
+)
+dir3 <- tempfile("quarry")
+dir.create(dir3)
+writeLines(suppressed, file.path(dir3, "suppressed.R"))
+quarry_scan(dir3, quiet = TRUE)$findings[, c("rule", "line")]
+```
+
+Suppressions are visible in review and can be audited with
+`quarry_scan(ignore = FALSE)`.
+
+## What the analysis does not do
+
+The analysis is flow-insensitive inside a scope: if any assignment to a name
+is tainted, every read of that name is tainted. That is deliberate for a first
+release because it is sound for the cases the rules cover, but it
+over-approximates when a variable is overwritten with clean data. Calls are
+followed through functions defined in the scanned package, not through other
+packages or compiled code. There is no control-flow graph and no SSA; the
+`qy_analyse_scope()` comment names the upgrade path.

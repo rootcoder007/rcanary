@@ -1,0 +1,13 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Rcheck
+docs/*
+!docs/rules/
+!docs/rules/**
+*.tar.gz
+*.Rcheck/
+quarry.sarif
+gl-sast-report.json
+cobertura.xml

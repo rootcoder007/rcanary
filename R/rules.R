@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+#' Rule catalogue
+#'
+#' The rules Quarry applies, their CWE mapping and their default severity.
+#' Rule identifiers are stable: suppressions name them, so they do not change
+#' between releases.
+#'
+#' @return A data frame with one row per rule.
+#' @examples
+#' rules <- quarry_rules()
+#' rules[rules$level == "error", c("id", "slug", "cwe")]
+#' @export
+quarry_rules <- function() {
+  data.frame(
+    id = c(
+      "RQ1001", "RQ1002", "RQ1003", "RQ1004", "RQ1005",
+      "RQ1006", "RQ1007", "RQ1008", "RQ2001", "RQ2002", "RQ2003", "RQ2004"
+    ),
+    slug = c(
+      "command-injection", "eval-injection", "sql-injection",
+      "path-traversal", "unsafe-deserialization", "hardcoded-secret",
+      "weak-hash", "dynamic-cpp-compilation", "setwd-in-package",
+      "library-in-package", "attach-in-package", "superassignment"
+    ),
+    title = c(
+      "Untrusted input reaches a shell command",
+      "Untrusted input is evaluated as R code",
+      "Untrusted input is interpolated into SQL",
+      "Untrusted input is used as a file path",
+      "Untrusted input is deserialized",
+      "A credential is hardcoded",
+      "A broken hash algorithm is used",
+      "Untrusted code is compiled at run time",
+      "setwd() changes global state",
+      "library() or require() used inside a package",
+      "attach() modifies the search path",
+      "<<- assigns outside the current scope"
+    ),
+    level = c(
+      "error", "error", "error", "warning", "error",
+      "error", "warning", "error", "note", "note", "warning", "note"
+    ),
+    cwe = c(
+      "CWE-78", "CWE-95", "CWE-89", "CWE-22", "CWE-502",
+      "CWE-798", "CWE-327", "CWE-94", "CWE-668", "CWE-710", "CWE-710", "CWE-710"
+    ),
+    severity = c(
+      9.8, 9.3, 9.8, 7.5, 8.8,
+      8.0, 5.3, 9.3, 3.0, 2.0, 3.0, 2.0
+    ),
+    precision = c(
+      "high", "high", "high", "medium", "medium",
+      "medium", "high", "high", "high", "high", "high", "high"
+    ),
+    description = c(
+      "A value derived from commandArgs(), an environment variable or console input is passed to system(), system2(), shell() or pipe().",
+      "A value derived from an untrusted source is passed to eval() or evalq(), allowing arbitrary code execution.",
+      "A value derived from an untrusted source is concatenated into a statement passed to a DBI query function.",
+      "A value derived from an untrusted source is used as a path by a file function, allowing reads or writes outside the intended directory.",
+      "readRDS(), load() or unserialize() is called on a path derived from untrusted input.",
+      "A string literal that looks like a credential is assigned to a name such as password, token or api_key.",
+      "digest(), tools::md5sum() or OpenSSL is used with MD5 or SHA-1.",
+      "A value derived from an untrusted source is passed to Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or inline::cfunction(), which compiles and runs arbitrary C++.",
+      "setwd() inside package code changes the process working directory and breaks other code.",
+      "library() or require() inside package code attaches a package that DESCRIPTION does not declare.",
+      "attach() puts a data frame or environment on the search path and shadows names.",
+      "<<- writes to a variable in an enclosing environment, which makes behaviour depend on call order."
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+# rule id -> taint kind used by sinks and sanitizers
+qy_rule_kind <- function() {
+  c(
+    RQ1001 = "command", RQ1002 = "eval", RQ1003 = "sql",
+    RQ1004 = "path", RQ1005 = "deser", RQ1008 = "eval"
+  )
+}
+
+qy_sources <- function() {
+  data.frame(
+    name = c(
+      "commandArgs", "Sys.getenv", "readline", "scan", "menu",
+      "file.choose", "readLines"
+    ),
+    pkg = c("base", "base", "base", "base", "utils", "utils", "base"),
+    only = c(NA, NA, NA, NA, NA, NA, "stdin"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# name, package, kind, positions of the argument that carries the payload
+qy_sinks <- function() {
+  data.frame(
+    rule = c(
+      "RQ1001", "RQ1001", "RQ1001", "RQ1001",
+      "RQ1002", "RQ1002",
+      "RQ1003", "RQ1003", "RQ1003", "RQ1003",
+      "RQ1003", "RQ1003", "RQ1003",
+      "RQ1004", "RQ1004", "RQ1004", "RQ1004", "RQ1004",
+      "RQ1004", "RQ1004", "RQ1004", "RQ1004",
+      "RQ1005", "RQ1005", "RQ1005",
+      "RQ1008", "RQ1008", "RQ1008", "RQ1008"
+    ),
+    name = c(
+      "system", "system2", "shell", "pipe",
+      "eval", "evalq",
+      "dbGetQuery", "dbExecute", "dbSendQuery", "dbSendStatement",
+      "dbGetQuery", "dbGetQuery", "dbExecute",
+      "read.csv", "read.table", "read.delim", "readLines", "source",
+      "file.remove", "unlink", "download.file", "saveRDS",
+      "readRDS", "load", "unserialize",
+      "sourceCpp", "cppFunction", "evalCpp", "cfunction"
+    ),
+    pkg = c(
+      "base", "base", "base", "base",
+      "base", "base",
+      "DBI", "DBI", "DBI", "DBI",
+      "RSQLite", "odbc", "RSQLite",
+      "utils", "utils", "utils", "base", "base",
+      "base", "base", "utils", "base",
+      "base", "base", "base",
+      "Rcpp", "Rcpp", "Rcpp", "inline"
+    ),
+    args = c(
+      "1", "1,2", "1", "1",
+      "1", "1",
+      "2", "2", "2", "2",
+      "2", "2", "2",
+      "1", "1", "1", "1", "1",
+      "1", "1", "1", "2",
+      "1", "1", "1",
+      "1", "1", "1", "1"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
+qy_sanitizers <- function() {
+  data.frame(
+    name = c(
+      "shQuote", "dbQuoteString", "dbQuoteIdentifier",
+      "basename", "normalizePath", "path_sanitize", "match.arg"
+    ),
+    pkg = c("base", "DBI", "DBI", "base", "base", "fs", "base"),
+    kind = c("command", "sql", "sql", "path", "path", "path", "all"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Calls whose result carries the taint of their arguments.
+qy_propagators <- function() {
+  c(
+    "paste", "paste0", "sprintf", "file.path", "gsub", "sub", "trimws",
+    "tolower", "toupper", "c", "list", "unlist", "as.character", "format",
+    "enc2utf8", "strsplit", "ifelse", "switch", "identity", "rev",
+    "unique", "sort", "rep", "substr", "substring", "glue", "glue_sql",
+    "str_c", "str_glue"
+  )
+}
+
+# Shiny and Plumber put untrusted input behind `$` on these objects.
+qy_request_objects <- c("input", "req", "request", "session")
+
+qy_matches <- function(name, pkg, want_name, want_pkg) {
+  if (!identical(name, want_name)) {
+    return(FALSE)
+  }
+  is.na(want_pkg) || is.na(pkg) || identical(pkg, want_pkg)
+}

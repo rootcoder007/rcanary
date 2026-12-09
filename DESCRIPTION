@@ -1,0 +1,35 @@
+Package: quarry
+Title: Semantic Code Analysis and Taint Tracking for R
+Version: 0.1.0
+Authors@R:
+    person("Vansh Singh", "Ruhela", , "vsruhela@proton.me",
+           role = c("aut", "cre"))
+Description: Extracts a positioned syntax tree from R source, resolves
+    names and propagates taint from untrusted inputs to dangerous sinks,
+    then reports findings as SARIF 2.1.0 for GitHub code scanning, as a
+    GitLab SAST report, or as plain text. Rules cover command injection,
+    eval/parse injection, SQL injection, path traversal, unsafe
+    deserialization, hardcoded secrets, weak hashing, and package hygiene
+    problems that break 'R CMD check'. It reads R, R Markdown, Quarto and
+    Sweave sources and has no runtime dependencies beyond base R.
+License: file LICENSE
+URL: https://github.com/rootcoder007/quarry,
+    https://rootcoder007.github.io/quarry/
+BugReports: https://github.com/rootcoder007/quarry/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
+    stats,
+    utils
+Suggests:
+    jsonlite,
+    knitr,
+    rmarkdown,
+    srr,
+    testthat (>= 3.0.0)
+VignetteBuilder:
+    knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-US
+RoxygenNote: 7.3.3

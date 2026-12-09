@@ -1,0 +1,39 @@
+name: goodpractice
+
+on:
+  push:
+    branches: [main, release/**]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  goodpractice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::goodpractice, local::.
+          needs: check
+
+      # gp() prints failures before the workflow filter; the verdict is
+      # failed_checks(), which is what this job gates on.
+      - name: Check
+        run: |
+          report <- goodpractice::gp(".", quiet = TRUE)
+          bad <- goodpractice::failed_checks(report)
+          if (length(bad) > 0L) {
+            print(bad)
+            quit(status = 1L)
+          }
+          cat("goodpractice: clean\n")
+        shell: Rscript {0}

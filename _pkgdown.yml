@@ -1,0 +1,30 @@
+url: https://rootcoder007.github.io/quarry/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Scan
+    desc: Run the analyser.
+    contents:
+      - quarry_scan
+  - title: Rules and reports
+    desc: The catalogue and the output formats.
+    contents:
+      - quarry_rules
+      - quarry_sarif
+      - quarry_gitlab
+  - title: Syntax tree
+    desc: Parse R into a positioned tree.
+    contents:
+      - quarry_parse
+  - title: Command line
+    desc: The CLI entry points.
+    contents:
+      - quarry_main
+      - quarry_cli
+
+articles:
+  - title: Articles
+    contents:
+      - quarry
