@@ -29,6 +29,12 @@ install.packages(".", repos = NULL, type = "source")
 | RC1006 | CWE-798 | error | Credential literals assigned to `password`, `token`, `api_key` |
 | RC1007 | CWE-327 | warning | MD5, SHA-1 and CRC32 |
 | RC1008 | CWE-94 | error | [`Rcpp::sourceCpp()`](https://rdrr.io/pkg/Rcpp/man/sourceCpp.html), `cppFunction()`, `evalCpp()` and `inline::cfunction()` on untrusted code |
+| RC3001 | CWE-242 | error | `gets()` |
+| RC3002 | CWE-120 | warning | `strcpy()` / `strcat()` |
+| RC3003 | CWE-120 | warning | [`sprintf()`](https://rdrr.io/r/base/sprintf.html) into a fixed buffer |
+| RC3004 | CWE-134 | error | `printf()`/`Rprintf()` with a non-literal format |
+| RC3005 | CWE-78 | error | [`system()`](https://rdrr.io/r/base/system.html)/`popen()` with a non-literal command |
+| RC3006 | CWE-377 | warning | `mktemp()` / `tmpnam()` |
 | RC2001 | CWE-668 | note | [`setwd()`](https://rdrr.io/r/base/getwd.html) in package code |
 | RC2002 | CWE-710 | note | [`library()`](https://rdrr.io/r/base/library.html) / [`require()`](https://rdrr.io/r/base/library.html) in package code |
 | RC2003 | CWE-710 | warning | [`attach()`](https://rdrr.io/r/base/attach.html) in package code |

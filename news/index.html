@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,13 @@
       <small>Source: <a href="https://github.com/rootcoder007/rcanary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="rcanary-020">rcanary 0.2.0<a class="anchor" aria-label="anchor" href="#rcanary-020"></a></h2>
+<ul><li>C/C++ extractor for <code>src/</code> and <code>inst/include/</code>: <code>gets()</code> (RC3001), unbounded <code>strcpy()</code>/<code>strcat()</code> (RC3002), unbounded <code><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf()</a></code> (RC3003), non-literal <code>printf()</code>/<code>Rprintf()</code> format strings (RC3004), non-literal <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>/<code>popen()</code> commands (RC3005), and <code>mktemp()</code>/<code>tmpnam()</code> (RC3006).</li>
+<li>The extractor blanks comments and string contents before matching, so a sink named inside a comment or a literal is not a finding.</li>
+<li>
+<code><a href="../reference/rcanary_scan.html">rcanary_scan()</a></code> now scans R and C/C++ sources in one pass and returns both in <code>$files</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="rcanary-011">rcanary 0.1.1<a class="anchor" aria-label="anchor" href="#rcanary-011"></a></h2>
 <ul><li>Renamed the package, CLI and GitHub repository from quarry to rcanary; <code>quarry</code> is taken on PyPI, npm and crates.io. Exported functions are now <code>rcanary_*()</code>, rule ids are <code>RC1001</code>…<code>RC2004</code>, and suppression comments read <code># rcanary: ignore</code>.</li>

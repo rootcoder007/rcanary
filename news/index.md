@@ -1,5 +1,19 @@
 # Changelog
 
+## rcanary 0.2.0
+
+- C/C++ extractor for `src/` and `inst/include/`: `gets()` (RC3001),
+  unbounded `strcpy()`/`strcat()` (RC3002), unbounded
+  [`sprintf()`](https://rdrr.io/r/base/sprintf.html) (RC3003),
+  non-literal `printf()`/`Rprintf()` format strings (RC3004),
+  non-literal [`system()`](https://rdrr.io/r/base/system.html)/`popen()`
+  commands (RC3005), and `mktemp()`/`tmpnam()` (RC3006).
+- The extractor blanks comments and string contents before matching, so
+  a sink named inside a comment or a literal is not a finding.
+- [`rcanary_scan()`](https://rootcoder007.github.io/rcanary/reference/rcanary_scan.md)
+  now scans R and C/C++ sources in one pass and returns both in
+  `$files`.
+
 ## rcanary 0.1.1
 
 - Renamed the package, CLI and GitHub repository from quarry to rcanary;

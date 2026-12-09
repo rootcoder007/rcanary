@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,6 +126,49 @@
 <td>error</td>
 <td>
 <code><a href="https://rdrr.io/pkg/Rcpp/man/sourceCpp.html" class="external-link">Rcpp::sourceCpp()</a></code>, <code>cppFunction()</code>, <code>evalCpp()</code> and <code>inline::cfunction()</code> on untrusted code</td>
+</tr>
+<tr>
+<td>RC3001</td>
+<td>CWE-242</td>
+<td>error</td>
+<td><code>gets()</code></td>
+</tr>
+<tr>
+<td>RC3002</td>
+<td>CWE-120</td>
+<td>warning</td>
+<td>
+<code>strcpy()</code> / <code>strcat()</code>
+</td>
+</tr>
+<tr>
+<td>RC3003</td>
+<td>CWE-120</td>
+<td>warning</td>
+<td>
+<code><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf()</a></code> into a fixed buffer</td>
+</tr>
+<tr>
+<td>RC3004</td>
+<td>CWE-134</td>
+<td>error</td>
+<td>
+<code>printf()</code>/<code>Rprintf()</code> with a non-literal format</td>
+</tr>
+<tr>
+<td>RC3005</td>
+<td>CWE-78</td>
+<td>error</td>
+<td>
+<code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>/<code>popen()</code> with a non-literal command</td>
+</tr>
+<tr>
+<td>RC3006</td>
+<td>CWE-377</td>
+<td>warning</td>
+<td>
+<code>mktemp()</code> / <code>tmpnam()</code>
+</td>
 </tr>
 <tr>
 <td>RC2001</td>

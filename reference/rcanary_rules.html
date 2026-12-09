@@ -11,7 +11,7 @@ between releases."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,13 +59,16 @@ between releases.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu">rcanary_rules</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rules</span><span class="op">[</span><span class="va">rules</span><span class="op">$</span><span class="va">level</span> <span class="op">==</span> <span class="st">"error"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"slug"</span>, <span class="st">"cwe"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       id                    slug     cwe</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 RC1001       command-injection  CWE-78</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 RC1002          eval-injection  CWE-95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 RC1003           sql-injection  CWE-89</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 RC1005  unsafe-deserialization CWE-502</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 RC1006        hardcoded-secret CWE-798</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 RC1008 dynamic-cpp-compilation  CWE-94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        id                    slug     cwe</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  RC1001       command-injection  CWE-78</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  RC1002          eval-injection  CWE-95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  RC1003           sql-injection  CWE-89</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  RC1005  unsafe-deserialization CWE-502</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  RC1006        hardcoded-secret CWE-798</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  RC1008 dynamic-cpp-compilation  CWE-94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 RC3001                    gets CWE-242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16 RC3004           format-string CWE-134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 RC3005     c-command-injection  CWE-78</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
