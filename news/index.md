@@ -1,5 +1,25 @@
 # Changelog
 
+## rcanary 0.6.0
+
+- The SCA check reads Python pins as well: `requirements.txt` (`==`
+  only; a range is not a release), `poetry.lock`, `uv.lock` and
+  `Pipfile.lock`. Each package is queried against OSV with its own
+  ecosystem (CRAN or PyPI), which is the mcp/wcmatch class of pinned
+  transitive dependency.
+
+## rcanary 0.5.0
+
+- [`rcanary_sca()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sca.md)
+  checks declared dependencies against the OSV database: `DESCRIPTION`
+  constraints and `renv.lock` pins, one row per advisory with the OSV
+  id, summary, severity and fixed versions. Opt-in, needs `jsonlite` and
+  network; every failure path returns an empty frame.
+- `rcanary sca [PATH]` exposes the same check on the command line and
+  exits 1 when an advisory is reported.
+- A test now fails if `Imports` grows beyond `stats` and `utils`, so the
+  package cannot acquire a pinned transitive dependency.
+
 ## rcanary 0.4.0
 
 - Eight more R rules: zip-slip in

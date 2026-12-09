@@ -73,6 +73,18 @@ Slice a finding back to the statements that produce it:
 Rscript -e 'rcanary::rcanary_main()' slice R/run.R:42
 ```
 
+Known CVEs in declared dependencies (opt-in, OSV; R and Python
+lockfiles):
+
+``` sh
+Rscript -e 'rcanary::rcanary_main()' sca .
+```
+
+``` r
+
+rcanary_sca(".")   # package, version, OSV id, summary, severity, fixed
+```
+
 From R:
 
 ``` r
@@ -220,6 +232,15 @@ C/C++ in the same pass.
 
 Where rcanary is behind: language breadth (Semgrep), dataflow depth and
 slicing maturity (FlowR), and their years of test corpus.
+
+## Dependency surface
+
+The runtime dependency surface is `stats` and `utils`, with no
+`Remotes`, and the test suite fails if `Imports` grows. That is
+deliberate: a tool that pins a transitive dependency can hold a CVE open
+upstream, which is the `mcp`/`wcmatch` class of Dependabot alert.
+`jsonlite` is suggested only for the optional OSV check; tests and docs
+use the other suggested packages.
 
 ## Development
 
