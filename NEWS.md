@@ -6,6 +6,8 @@
   and network; every failure path returns an empty frame.
 * `rcanary sca [PATH]` exposes the same check on the command line and exits
   1 when an advisory is reported.
+* A test now fails if `Imports` grows beyond `stats` and `utils`, so the
+  package cannot acquire a pinned transitive dependency.
 
 # rcanary 0.4.0
 

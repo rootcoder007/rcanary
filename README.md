@@ -214,6 +214,14 @@ zero-dependency R package and covers C/C++ in the same pass.
 Where rcanary is behind: language breadth (Semgrep), dataflow depth and slicing
 maturity (FlowR), and their years of test corpus.
 
+## Dependency surface
+
+The runtime dependency surface is `stats` and `utils`, with no `Remotes`, and
+the test suite fails if `Imports` grows. That is deliberate: a tool that pins
+a transitive dependency can hold a CVE open upstream, which is the
+`mcp`/`wcmatch` class of Dependabot alert. `jsonlite` is suggested only for the
+optional OSV check; tests and docs use the other suggested packages.
+
 ## Development
 
 ```sh
