@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,13 @@
       <small>Source: <a href="https://github.com/rootcoder007/rcanary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="rcanary-050">rcanary 0.5.0<a class="anchor" aria-label="anchor" href="#rcanary-050"></a></h2>
+<ul><li>
+<code><a href="../reference/rcanary_sca.html">rcanary_sca()</a></code> checks declared dependencies against the OSV database: <code>DESCRIPTION</code> constraints and <code>renv.lock</code> pins, one row per advisory with the OSV id, summary, severity and fixed versions. Opt-in, needs <code>jsonlite</code> and network; every failure path returns an empty frame.</li>
+<li>
+<code>rcanary sca [PATH]</code> exposes the same check on the command line and exits 1 when an advisory is reported.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="rcanary-040">rcanary 0.4.0<a class="anchor" aria-label="anchor" href="#rcanary-040"></a></h2>
 <ul><li>Eight more R rules: zip-slip in <code><a href="https://rdrr.io/r/utils/untar.html" class="external-link">untar()</a></code>/<code><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip()</a></code> (RC1009), disabled TLS verification (RC1010), a predictable RNG building a secret (RC1011), a shared temporary directory (RC1012), a world-writable mode (RC1013), request data rendered as HTML (RC1014), request data controlling an outbound URL (RC1015), and request data controlling a regex (RC1016).</li>
