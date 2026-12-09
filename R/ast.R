@@ -8,12 +8,12 @@
 #'
 #' @param text A character vector of source lines, or one string.
 #' @param file File name recorded on the tree and used in reports.
-#' @return A `quarry_ast` object.
+#' @return A `rcanary_ast` object.
 #' @examples
-#' ast <- quarry_parse("f <- function(x) system(x)", file = "demo.R")
+#' ast <- rcanary_parse("f <- function(x) system(x)", file = "demo.R")
 #' ast$file
 #' @export
-quarry_parse <- function(text, file = "<text>") {
+rcanary_parse <- function(text, file = "<text>") {
   if (length(text) > 1L) {
     text <- paste(text, collapse = "\n")
   }
@@ -58,87 +58,87 @@ quarry_parse <- function(text, file = "<text>") {
     ast$line1[as.character(ast$roots)],
     ast$col1[as.character(ast$roots)]
   )]
-  class(ast) <- "quarry_ast"
+  class(ast) <- "rcanary_ast"
   ast
 }
 
 #' @export
-print.quarry_ast <- function(x, ...) {
-  cat("<quarry_ast>", x$file, "-", length(x$roots), "top-level expressions\n")
+print.rcanary_ast <- function(x, ...) {
+  cat("<rcanary_ast>", x$file, "-", length(x$roots), "top-level expressions\n")
   invisible(x)
 }
 
-qy_kids <- function(ast, id) {
+rc_kids <- function(ast, id) {
   out <- ast$kids[[as.character(id)]]
   if (is.null(out)) integer() else out
 }
 
-qy_tok <- function(ast, id) {
+rc_tok <- function(ast, id) {
   unname(ast$token[as.character(id)])
 }
 
-qy_txt <- function(ast, id) {
+rc_txt <- function(ast, id) {
   unname(ast$text[as.character(id)])
 }
 
-qy_line <- function(ast, id) {
+rc_line <- function(ast, id) {
   unname(ast$line1[as.character(id)])
 }
 
-qy_col <- function(ast, id) {
+rc_col <- function(ast, id) {
   unname(ast$col1[as.character(id)])
 }
 
-qy_end_line <- function(ast, id) {
+rc_end_line <- function(ast, id) {
   unname(ast$line2[as.character(id)])
 }
 
-qy_end_col <- function(ast, id) {
+rc_end_col <- function(ast, id) {
   unname(ast$col2[as.character(id)])
 }
 
-qy_is_function <- function(ast, id) {
-  kids <- qy_kids(ast, id)
+rc_is_function <- function(ast, id) {
+  kids <- rc_kids(ast, id)
   if (!length(kids)) {
     return(FALSE)
   }
   first <- kids[[1L]]
-  identical(qy_tok(ast, first), "FUNCTION") || identical(qy_txt(ast, first), "\\")
+  identical(rc_tok(ast, first), "FUNCTION") || identical(rc_txt(ast, first), "\\")
 }
 
-qy_is_call <- function(ast, id) {
-  kids <- qy_kids(ast, id)
-  if (length(kids) < 2L || !identical(qy_tok(ast, kids[[1L]]), "expr")) {
+rc_is_call <- function(ast, id) {
+  kids <- rc_kids(ast, id)
+  if (length(kids) < 2L || !identical(rc_tok(ast, kids[[1L]]), "expr")) {
     return(FALSE)
   }
-  toks <- qy_tok(ast, kids)
+  toks <- rc_tok(ast, kids)
   any(toks == "'('") && any(toks == "')'")
 }
 
 # The callee is the first child of a call node: a symbol, a namespace
 # reference, or a `$` method.
-qy_callee <- function(ast, call_id) {
-  kids <- qy_kids(ast, call_id)
+rc_callee <- function(ast, call_id) {
+  kids <- rc_kids(ast, call_id)
   if (!length(kids)) {
     return(NULL)
   }
   callee <- kids[[1L]]
-  if (!identical(qy_tok(ast, callee), "expr")) {
+  if (!identical(rc_tok(ast, callee), "expr")) {
     return(NULL)
   }
-  inner <- qy_kids(ast, callee)
-  inner_toks <- qy_tok(ast, inner)
+  inner <- rc_kids(ast, callee)
+  inner_toks <- rc_tok(ast, inner)
   pkg <- NA_character_
   if ("NS_GET" %in% inner_toks) {
     hit <- inner[inner_toks == "SYMBOL_PACKAGE"]
     if (length(hit)) {
-      pkg <- qy_txt(ast, hit[[1L]])
+      pkg <- rc_txt(ast, hit[[1L]])
     }
   }
   fns <- inner[inner_toks == "SYMBOL_FUNCTION_CALL"]
   if (length(fns)) {
     return(list(
-      name = qy_txt(ast, fns[[1L]]),
+      name = rc_txt(ast, fns[[1L]]),
       pkg = pkg,
       method = "'$'" %in% inner_toks,
       callee = callee
@@ -146,16 +146,16 @@ qy_callee <- function(ast, call_id) {
   }
   syms <- inner[inner_toks == "SYMBOL"]
   if (length(syms) == 1L && length(inner) == 1L) {
-    return(list(name = qy_txt(ast, syms), pkg = NA_character_,
+    return(list(name = rc_txt(ast, syms), pkg = NA_character_,
                 method = FALSE, callee = callee))
   }
   NULL
 }
 
 # Arguments of a call, in source order, with names when supplied.
-qy_args <- function(ast, call_id) {
-  kids <- qy_kids(ast, call_id)
-  toks <- qy_tok(ast, kids)
+rc_args <- function(ast, call_id) {
+  kids <- rc_kids(ast, call_id)
+  toks <- rc_tok(ast, kids)
   lp <- which(toks == "'('")
   rp <- which(toks == "')'")
   if (!length(lp) || !length(rp)) {
@@ -171,12 +171,12 @@ qy_args <- function(ast, call_id) {
   name <- ""
   pos <- 0L
   for (kid in inner) {
-    tok <- qy_tok(ast, kid)
+    tok <- rc_tok(ast, kid)
     if (tok == "','") {
       next
     }
     if (tok == "SYMBOL_SUB") {
-      name <- qy_txt(ast, kid)
+      name <- rc_txt(ast, kid)
       next
     }
     if (tok == "EQ_SUB") {
@@ -189,7 +189,7 @@ qy_args <- function(ast, call_id) {
   out
 }
 
-qy_arg <- function(args, pos = NULL, name = NULL) {
+rc_arg <- function(args, pos = NULL, name = NULL) {
   if (!is.null(name)) {
     for (arg in args) {
       if (identical(arg$name, name)) {
@@ -203,47 +203,47 @@ qy_arg <- function(args, pos = NULL, name = NULL) {
 
 # Root symbol of an assignment target: `x`, `x$y` and `names(x)` all
 # bind `x` for this analysis.
-qy_target <- function(ast, id) {
-  if (identical(qy_tok(ast, id), "SYMBOL")) {
-    return(qy_txt(ast, id))
+rc_target <- function(ast, id) {
+  if (identical(rc_tok(ast, id), "SYMBOL")) {
+    return(rc_txt(ast, id))
   }
-  kids <- qy_kids(ast, id)
+  kids <- rc_kids(ast, id)
   if (!length(kids)) {
     return(NA_character_)
   }
   # Replacement form: names(x) <- v binds x, not names().
-  if (qy_is_call(ast, id)) {
-    args <- qy_args(ast, id)
+  if (rc_is_call(ast, id)) {
+    args <- rc_args(ast, id)
     if (length(args)) {
-      return(qy_target(ast, args[[1L]]$id))
+      return(rc_target(ast, args[[1L]]$id))
     }
     return(NA_character_)
   }
   # x$y, x[[i]] and x@y bind the object, which is the leftmost child.
   for (kid in kids) {
-    tok <- qy_tok(ast, kid)
+    tok <- rc_tok(ast, kid)
     if (tok == "expr") {
-      return(qy_target(ast, kid))
+      return(rc_target(ast, kid))
     }
     if (tok == "SYMBOL") {
-      return(qy_txt(ast, kid))
+      return(rc_txt(ast, kid))
     }
   }
   NA_character_
 }
 
 # Literal string value of a node, or NA when it is not a literal.
-qy_string <- function(ast, id) {
+rc_string <- function(ast, id) {
   if (is.null(id)) {
     return(NA_character_)
   }
-  if (identical(qy_tok(ast, id), "STR_CONST")) {
-    value <- parse(text = qy_txt(ast, id))[[1L]]
+  if (identical(rc_tok(ast, id), "STR_CONST")) {
+    value <- parse(text = rc_txt(ast, id))[[1L]]
     return(as.character(value))
   }
-  kids <- qy_kids(ast, id)
-  if (length(kids) == 1L && identical(qy_tok(ast, kids[[1L]]), "STR_CONST")) {
-    return(qy_string(ast, kids[[1L]]))
+  kids <- rc_kids(ast, id)
+  if (length(kids) == 1L && identical(rc_tok(ast, kids[[1L]]), "STR_CONST")) {
+    return(rc_string(ast, kids[[1L]]))
   }
   NA_character_
 }

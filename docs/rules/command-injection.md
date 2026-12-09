@@ -1,6 +1,6 @@
-# RQ1001: Untrusted input reaches a shell command
+# RC1001: Untrusted input reaches a shell command
 
-- **Rule:** `RQ1001`
+- **Rule:** `RC1001`
 - **Slug:** `command-injection`
 - **CWE:** CWE-78
 - **Severity:** error
@@ -13,12 +13,12 @@ A value derived from commandArgs(), an environment variable or console input is 
 ## Suppress it
 
 ```r
-# quarry: ignore RQ1001
+# rcanary: ignore RC1001
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

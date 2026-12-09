@@ -1,6 +1,6 @@
-Package: quarry
+Package: rcanary
 Title: Semantic Code Analysis and Taint Tracking for R
-Version: 0.1.0
+Version: 0.1.1
 Authors@R:
     person("Vansh Singh", "Ruhela", , "vsruhela@proton.me",
            role = c("aut", "cre"))
@@ -13,8 +13,8 @@ Description: Extracts a positioned syntax tree from R source, resolves
     problems that break 'R CMD check'. It reads R, R Markdown, Quarto and
     Sweave sources and has no runtime dependencies beyond base R.
 License: file LICENSE
-URL: https://github.com/rootcoder007/quarry
-BugReports: https://github.com/rootcoder007/quarry/issues
+URL: https://github.com/rootcoder007/rcanary
+BugReports: https://github.com/rootcoder007/rcanary/issues
 Depends:
     R (>= 4.1.0)
 Imports:

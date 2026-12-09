@@ -1,6 +1,6 @@
-# RQ2002: library() or require() used inside a package
+# RC2002: library() or require() used inside a package
 
-- **Rule:** `RQ2002`
+- **Rule:** `RC2002`
 - **Slug:** `library-in-package`
 - **CWE:** CWE-710
 - **Severity:** note
@@ -13,12 +13,12 @@ library() or require() inside package code attaches a package that DESCRIPTION d
 ## Suppress it
 
 ```r
-# quarry: ignore RQ2002
+# rcanary: ignore RC2002
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

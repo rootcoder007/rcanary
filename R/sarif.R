@@ -5,16 +5,16 @@
 #' The output is the format GitHub code scanning and most SARIF viewers
 #' consume. Upload it with `github/codeql-action/upload-sarif`.
 #'
-#' @param result A \code{quarry_result} from \code{\link{quarry_scan}}.
+#' @param result A \code{rcanary_result} from \code{\link{rcanary_scan}}.
 #' @return A SARIF document as an R list.
 #' @examples
 #' dir <- tempfile()
 #' dir.create(dir)
 #' writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
-#' sarif <- quarry_sarif(quarry_scan(dir, quiet = TRUE))
+#' sarif <- rcanary_sarif(rcanary_scan(dir, quiet = TRUE))
 #' sarif$version
 #' @export
-quarry_sarif <- function(result) {
+rcanary_sarif <- function(result) {
   findings <- result$findings
   rules <- result$rules
   index <- stats::setNames(seq_len(nrow(rules)) - 1L, rules$id)
@@ -28,7 +28,7 @@ quarry_sarif <- function(result) {
       fullDescription = list(text = rule$description),
       help = list(text = paste(rule$description, rule$cwe)),
       helpUri = sprintf(
-        "https://github.com/rootcoder007/quarry/blob/main/docs/rules/%s.md",
+        "https://github.com/rootcoder007/rcanary/blob/main/docs/rules/%s.md",
         rule$slug
       ),
       defaultConfiguration = list(level = rule$level),
@@ -73,12 +73,12 @@ quarry_sarif <- function(result) {
     version = "2.1.0",
     runs = list(list(
       tool = list(driver = list(
-        name = "quarry",
+        name = "rcanary",
         version = result$version,
-        informationUri = "https://github.com/rootcoder007/quarry",
+        informationUri = "https://github.com/rootcoder007/rcanary",
         rules = rule_objects
       )),
-      automationDetails = list(id = "quarry/"),
+      automationDetails = list(id = "rcanary/"),
       invocations = list(list(
         executionSuccessful = nrow(result$errors) == 0L,
         toolExecutionNotifications = lapply(seq_len(nrow(result$errors)), function(i) {
@@ -101,25 +101,25 @@ quarry_sarif <- function(result) {
 #'
 #' GitLab reads this report through `artifacts:reports:sast`.
 #'
-#' @param result A `quarry_result`.
+#' @param result A `rcanary_result`.
 #' @return A list shaped like a GitLab SAST report.
 #' @examples
-#' result <- quarry_scan(tempdir(), quiet = TRUE)
-#' quarry_gitlab(result)$version
+#' result <- rcanary_scan(tempdir(), quiet = TRUE)
+#' rcanary_gitlab(result)$version
 #' @export
-quarry_gitlab <- function(result) {
+rcanary_gitlab <- function(result) {
   findings <- result$findings
   vulnerabilities <- lapply(seq_len(nrow(findings)), function(i) {
     finding <- findings[i, , drop = FALSE]
     cwe <- sub("^CWE-", "", finding$cwe)
     list(
-      id = paste0("quarry-", finding$fingerprint),
+      id = paste0("rcanary-", finding$fingerprint),
       category = "sast",
       name = finding$title,
       message = finding$message,
       description = finding$message,
       severity = switch(finding$level, error = "High", warning = "Medium", "Low"),
-      scanner = list(id = "quarry", name = "quarry"),
+      scanner = list(id = "rcanary", name = "rcanary"),
       location = list(
         file = finding$file,
         start_line = finding$line,
@@ -138,11 +138,11 @@ quarry_gitlab <- function(result) {
     vulnerabilities = vulnerabilities,
     scan = list(
       scanner = list(
-        id = "quarry", name = "quarry",
+        id = "rcanary", name = "rcanary",
         version = result$version, vendor = "rootcoder007"
       ),
       analyzer = list(
-        id = "quarry", name = "quarry",
+        id = "rcanary", name = "rcanary",
         version = result$version, vendor = "rootcoder007"
       ),
       type = "sast",
@@ -152,10 +152,10 @@ quarry_gitlab <- function(result) {
 }
 
 # Text and GitHub Actions output.
-quarry_text <- function(result) {
+rcanary_text <- function(result) {
   findings <- result$findings
   if (!nrow(findings)) {
-    return(sprintf("quarry: no findings in %d file(s)\n", length(result$files)))
+    return(sprintf("rcanary: no findings in %d file(s)\n", length(result$files)))
   }
   lines <- sprintf(
     "%s:%d:%d: %s %s %s",
@@ -165,7 +165,7 @@ quarry_text <- function(result) {
   paste0(paste(lines, collapse = "\n"), "\n")
 }
 
-quarry_annotations <- function(result) {
+rcanary_annotations <- function(result) {
   findings <- result$findings
   if (!nrow(findings)) {
     return("")
@@ -176,24 +176,24 @@ quarry_annotations <- function(result) {
   lines <- sprintf(
     "::%s file=%s,line=%d,col=%d,endLine=%d,endColumn=%d,title=%s::%s",
     level,
-    qy_command_escape(findings$file),
+    rc_command_escape(findings$file),
     findings$line, findings$col,
     pmax(findings$end_line, findings$line),
     pmax(findings$end_col, findings$col + 1L),
-    qy_command_escape(paste0(findings$rule, " ", findings$title)),
-    qy_command_escape(findings$message)
+    rc_command_escape(paste0(findings$rule, " ", findings$title)),
+    rc_command_escape(findings$message)
   )
   paste0(paste(lines, collapse = "\n"), "\n")
 }
 
-qy_command_escape <- function(x) {
+rc_command_escape <- function(x) {
   x <- gsub("%", "%25", x, fixed = TRUE)
   x <- gsub("\r", "%0D", x, fixed = TRUE)
   x <- gsub("\n", "%0A", x, fixed = TRUE)
   gsub(":", "%3A", x, fixed = TRUE)
 }
 
-qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
+rc_to_json <- function(x, indent = 0L, pretty = TRUE) {
   pad <- if (pretty) strrep("  ", indent) else ""
   pad_in <- if (pretty) strrep("  ", indent + 1L) else ""
   sep <- if (pretty) ",\n" else ","
@@ -209,13 +209,13 @@ qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
     return(if (is.na(x)) "null" else format(x, scientific = FALSE, trim = TRUE))
   }
   if (is.character(x) && length(x) == 1L) {
-    return(qy_json_string(x))
+    return(rc_json_string(x))
   }
   if (is.atomic(x) && length(x) != 1L) {
     if (!length(x)) {
       return("[]")
     }
-    items <- vapply(as.list(x), qy_to_json, character(1),
+    items <- vapply(as.list(x), rc_to_json, character(1),
                     indent = indent + 1L, pretty = pretty)
     if (!pretty) {
       return(paste0("[", paste(items, collapse = ","), "]"))
@@ -230,13 +230,13 @@ qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
     }
     if (named) {
       items <- vapply(seq_along(x), function(i) {
-        paste0(qy_json_string(nms[[i]]), colon,
-               qy_to_json(x[[i]], indent + 1L, pretty))
+        paste0(rc_json_string(nms[[i]]), colon,
+               rc_to_json(x[[i]], indent + 1L, pretty))
       }, character(1))
       open <- "{"
       close <- "}"
     } else {
-      items <- vapply(x, qy_to_json, character(1), indent = indent + 1L, pretty = pretty)
+      items <- vapply(x, rc_to_json, character(1), indent = indent + 1L, pretty = pretty)
       open <- "["
       close <- "]"
     }
@@ -246,10 +246,10 @@ qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
     return(paste0(open, "\n", pad_in, paste(items, collapse = sep),
                   "\n", pad, close))
   }
-  qy_json_string(as.character(x))
+  rc_json_string(as.character(x))
 }
 
-qy_json_string <- function(x) {
+rc_json_string <- function(x) {
   x <- enc2utf8(as.character(x))
   x <- gsub("\\", "\\\\", x, fixed = TRUE)
   x <- gsub("\"", "\\\"", x, fixed = TRUE)

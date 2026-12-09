@@ -1,10 +1,10 @@
-# quarry handoff
+# rcanary handoff
 
 ## Where
 
-- Local: `/Volumes/VSR/rootcoderfiles/quarry`
-- Public: <https://github.com/rootcoder007/quarry>
-- Package name: `quarry` (CLI `quarry`; R functions `quarry_scan()`, `quarry_rules()`, `quarry_sarif()`, `quarry_gitlab()`, `quarry_parse()`, `quarry_main()` / `quarry_cli()`)
+- Local: `/Volumes/VSR/rootcoderfiles/rcanary`
+- Public: <https://github.com/rootcoder007/rcanary>
+- Package name: `rcanary` (CLI `rcanary`; R functions `rcanary_scan()`, `rcanary_rules()`, `rcanary_sarif()`, `rcanary_gitlab()`, `rcanary_parse()`, `rcanary_main()` / `rcanary_cli()`)
 - Licence: proprietary, all rights reserved (`License: file LICENSE`). CRAN cannot accept it while this is the licence.
 
 ## State
@@ -13,17 +13,17 @@ Version 0.1.0 on `main`, commit `866106f`.
 
 Built and tested locally:
 
-- 12 rules: RQ1001 command injection, RQ1002 eval injection, RQ1003 SQL
-  injection, RQ1004 path traversal, RQ1005 unsafe deserialization, RQ1006
-  hardcoded secret, RQ1007 weak hash, RQ1008 dynamic C++ compilation,
-  RQ2001 setwd, RQ2002 library/require, RQ2003 attach, RQ2004 `<<-`.
+- 12 rules: RC1001 command injection, RC1002 eval injection, RC1003 SQL
+  injection, RC1004 path traversal, RC1005 unsafe deserialization, RC1006
+  hardcoded secret, RC1007 weak hash, RC1008 dynamic C++ compilation,
+  RC2001 setwd, RC2002 library/require, RC2003 attach, RC2004 `<<-`.
 - Parser on `utils::getParseData()`, sibling order by source position,
   comments kept off-tree, Rmd/Quarto/Sweave chunk extraction with original
   line numbers.
 - Flow-insensitive taint per scope, sanitizer-aware unions, inter-procedural
   summaries across files in the same package, depth cap 10, recursion guard.
 - SARIF 2.1.0, GitLab SAST 15.0.0, GitHub annotations, JSON, text.
-- `# quarry: ignore [RULES]` (own line or next line) and `ignore-file`.
+- `# rcanary: ignore [RULES]` (own line or next line) and `ignore-file`.
 - Test suite green locally (`testthat::test_local()`); R CMD check reaches
   0 errors / 0 warnings once testthat is present (the local check library
   lacked it) with notes only for the non-FOSS licence and the not-yet-live
@@ -63,7 +63,7 @@ Built and tested locally:
 Rscript -e 'testthat::test_local()'
 Rscript -e 'lintr::lint_package()'
 Rscript -e 'goodpractice::gp(".")'   # failed_checks() is the verdict
-Rscript -e 'quarry::quarry_main()' scan R tests --min-level error
+Rscript -e 'rcanary::rcanary_main()' scan R tests --min-level error
 ```
 
-CI: <https://github.com/rootcoder007/quarry/actions>
+CI: <https://github.com/rootcoder007/rcanary/actions>

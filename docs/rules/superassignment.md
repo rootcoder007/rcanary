@@ -1,6 +1,6 @@
-# RQ2004: <<- assigns outside the current scope
+# RC2004: <<- assigns outside the current scope
 
-- **Rule:** `RQ2004`
+- **Rule:** `RC2004`
 - **Slug:** `superassignment`
 - **CWE:** CWE-710
 - **Severity:** note
@@ -13,12 +13,12 @@
 ## Suppress it
 
 ```r
-# quarry: ignore RQ2004
+# rcanary: ignore RC2004
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

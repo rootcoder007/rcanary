@@ -3,35 +3,35 @@
 #' Command-line entry point
 #'
 #' Runs \code{scan}, \code{rules} or \code{version} from \code{commandArgs()}. The installed
-#' `exec/quarry` wrapper calls this function, and so does
-#' `Rscript -e 'quarry::quarry_main()' scan .`.
+#' `exec/rcanary` wrapper calls this function, and so does
+#' `Rscript -e 'rcanary::rcanary_main()' scan .`.
 #'
 #' @param args Character vector of arguments, as Rscript passes them.
-#' @return `quarry_main()` exits with a status; `quarry_cli()` returns the
+#' @return `rcanary_main()` exits with a status; `rcanary_cli()` returns the
 #'   status as an integer so it can be tested.
 #' @examples
-#' quarry_cli("--version")
+#' rcanary_cli("--version")
 #' @export
-quarry_main <- function(args = commandArgs(trailingOnly = TRUE)) {
-  quit(save = "no", status = quarry_cli(args))
+rcanary_main <- function(args = commandArgs(trailingOnly = TRUE)) {
+  quit(save = "no", status = rcanary_cli(args))
 }
 
-#' @rdname quarry_main
+#' @rdname rcanary_main
 #' @export
-quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
+rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   if (length(args) && identical(args[[1L]], "--args")) {
     args <- args[-1L]
   }
   if (!length(args) || args[[1L]] %in% c("-h", "--help", "help")) {
-    cat(qy_usage())
+    cat(rc_usage())
     return(0L)
   }
   if (args[[1L]] %in% c("-v", "--version", "version")) {
-    cat("quarry 0.1.0\n")
+    cat("rcanary 0.1.0\n")
     return(0L)
   }
   if (identical(args[[1L]], "rules")) {
-    print(quarry_rules()[, c("id", "slug", "level", "cwe")], row.names = FALSE)
+    print(rcanary_rules()[, c("id", "slug", "level", "cwe")], row.names = FALSE)
     return(0L)
   }
   if (identical(args[[1L]], "scan")) {
@@ -51,7 +51,7 @@ quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
                      "--min-level", "--exclude-path")
     if (arg %in% value_flags) {
       if (i == length(args)) {
-        return(qy_fail(paste(arg, "needs a value")))
+        return(rc_fail(paste(arg, "needs a value")))
       }
       value <- args[[i + 1L]]
       key <- switch(arg,
@@ -74,7 +74,7 @@ quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
       opts$quiet <- TRUE
       i <- i + 1L
     } else if (startsWith(arg, "-")) {
-      return(qy_fail(paste("unknown option", arg)))
+      return(rc_fail(paste("unknown option", arg)))
     } else {
       paths <- c(paths, arg)
       i <- i + 1L
@@ -85,17 +85,17 @@ quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   }
   formats <- c("text", "sarif", "json", "github", "gitlab")
   if (!opts$format %in% formats) {
-    return(qy_fail(paste("unknown format", opts$format)))
+    return(rc_fail(paste("unknown format", opts$format)))
   }
   if (!opts$min_level %in% c("note", "warning", "error")) {
-    return(qy_fail(paste("unknown level", opts$min_level)))
+    return(rc_fail(paste("unknown level", opts$min_level)))
   }
 
   result <- tryCatch(
-    quarry_scan(
+    rcanary_scan(
       paths,
-      include = qy_split(opts$include),
-      exclude = qy_split(opts$exclude),
+      include = rc_split(opts$include),
+      exclude = rc_split(opts$exclude),
       min_level = opts$min_level,
       ignore = opts$ignore,
       exclude_path = opts$exclude_path,
@@ -104,20 +104,20 @@ quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     error = function(e) e
   )
   if (inherits(result, "error")) {
-    return(qy_fail(conditionMessage(result)))
+    return(rc_fail(conditionMessage(result)))
   }
 
   text <- switch(opts$format,
-    sarif = qy_to_json(quarry_sarif(result)),
-    json = qy_to_json(list(
+    sarif = rc_to_json(rcanary_sarif(result)),
+    json = rc_to_json(list(
       version = result$version,
       files = as.list(result$files),
-      findings = qy_rows(result$findings),
-      errors = qy_rows(result$errors)
+      findings = rc_rows(result$findings),
+      errors = rc_rows(result$errors)
     )),
-    github = quarry_annotations(result),
-    gitlab = qy_to_json(quarry_gitlab(result)),
-    text = quarry_text(result)
+    github = rcanary_annotations(result),
+    gitlab = rc_to_json(rcanary_gitlab(result)),
+    text = rcanary_text(result)
   )
 
   if (is.null(opts$output)) {
@@ -132,35 +132,35 @@ quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   }
 }
 
-qy_fail <- function(message) {
-  cat("quarry:", message, "\n\n", qy_usage(), sep = "")
+rc_fail <- function(message) {
+  cat("rcanary:", message, "\n\n", rc_usage(), sep = "")
   2L
 }
 
-qy_split <- function(x) {
+rc_split <- function(x) {
   if (is.null(x)) {
     return(NULL)
   }
   trimws(strsplit(x, ",", fixed = TRUE)[[1L]])
 }
 
-qy_rows <- function(df) {
+rc_rows <- function(df) {
   lapply(seq_len(nrow(df)), function(i) as.list(df[i, , drop = FALSE]))
 }
 
-qy_usage <- function() {
+rc_usage <- function() {
   paste0(
-    "usage: quarry scan [PATH...] [options]\n",
-    "       quarry rules\n",
-    "       quarry --version\n\n",
+    "usage: rcanary scan [PATH...] [options]\n",
+    "       rcanary rules\n",
+    "       rcanary --version\n\n",
     "options:\n",
     "  --format text|sarif|json|github|gitlab  output format (default: text)\n",
     "  --output FILE                           write the report to FILE\n",
-    "  --include RQ1001,RQ1002                 report only these rules\n",
-    "  --exclude RQ1004                        drop these rules\n",
+    "  --include RC1001,RC1002                 report only these rules\n",
+    "  --exclude RC1004                        drop these rules\n",
     "  --min-level note|warning|error          minimum severity (default: note)\n",
     "  --exclude-path REGEX                    skip paths matching REGEX\n",
-    "  --no-ignore                             ignore '# quarry: ignore' comments\n",
+    "  --no-ignore                             ignore '# rcanary: ignore' comments\n",
     "  --exit-zero                             exit 0 even with findings\n",
     "  --verbose                               print progress\n\n",
     "exit status: 0 clean, 1 findings, 2 usage error\n"

@@ -1,4 +1,4 @@
-url: https://rootcoder007.github.io/quarry/
+url: https://rootcoder007.github.io/rcanary/
 
 template:
   bootstrap: 5
@@ -7,24 +7,24 @@ reference:
   - title: Scan
     desc: Run the analyser.
     contents:
-      - quarry_scan
+      - rcanary_scan
   - title: Rules and reports
     desc: The catalogue and the output formats.
     contents:
-      - quarry_rules
-      - quarry_sarif
-      - quarry_gitlab
+      - rcanary_rules
+      - rcanary_sarif
+      - rcanary_gitlab
   - title: Syntax tree
     desc: Parse R into a positioned tree.
     contents:
-      - quarry_parse
+      - rcanary_parse
   - title: Command line
     desc: The CLI entry points.
     contents:
-      - quarry_main
-      - quarry_cli
+      - rcanary_main
+      - rcanary_cli
 
 articles:
   - title: Articles
     contents:
-      - quarry
+      - rcanary

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
 library(testthat)
-library(quarry)
+library(rcanary)
 
-test_check("quarry")
+test_check("rcanary")

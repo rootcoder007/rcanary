@@ -1,6 +1,6 @@
-# RQ1005: Untrusted input is deserialized
+# RC1005: Untrusted input is deserialized
 
-- **Rule:** `RQ1005`
+- **Rule:** `RC1005`
 - **Slug:** `unsafe-deserialization`
 - **CWE:** CWE-502
 - **Severity:** error
@@ -13,12 +13,12 @@ readRDS(), load() or unserialize() is called on a path derived from untrusted in
 ## Suppress it
 
 ```r
-# quarry: ignore RQ1005
+# rcanary: ignore RC1005
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

@@ -80,7 +80,7 @@ NULL
 
 #' NA_standards
 #'
-#' Standards tagged `@srrstatsNA` are not applicable because quarry does not
+#' Standards tagged `@srrstatsNA` are not applicable because rcanary does not
 #' implement a statistical model: it has no tabular input, no missing-data
 #' handling, no covariance, no random component and no published numerical
 #' results. The general software standards it does meet (documentation,

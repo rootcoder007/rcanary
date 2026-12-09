@@ -11,7 +11,7 @@ permissions:
   security-events: write
 
 jobs:
-  quarry:
+  rcanary:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,20 +25,20 @@ jobs:
           extra-packages: any::remotes
           needs: check
 
-      - name: Install quarry
+      - name: Install rcanary
         run: Rscript -e 'remotes::install_local(".", upgrade = "never", force = TRUE)'
 
       - name: Scan the analyser with the analyser
         run: |
-          Rscript -e 'quarry::quarry_main()' \
-            scan R tests --format sarif --output quarry.sarif --exit-zero
+          Rscript -e 'rcanary::rcanary_main()' \
+            scan R tests --format sarif --output rcanary.sarif --exit-zero
 
       - name: Upload SARIF
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: quarry.sarif
-          category: quarry
+          sarif_file: rcanary.sarif
+          category: rcanary
 
       - name: Gate on errors
         run: |
-          Rscript -e 'quarry::quarry_main()' scan R tests --min-level error
+          Rscript -e 'rcanary::rcanary_main()' scan R tests --min-level error

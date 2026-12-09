@@ -1,15 +1,22 @@
-# quarry 0.1.0
+# rcanary 0.1.1
+
+* Renamed the package, CLI and GitHub repository from quarry to rcanary;
+  `quarry` is taken on PyPI, npm and crates.io. Exported functions are now
+  `rcanary_*()`, rule ids are `RC1001`...`RC2004`, and suppression comments
+  read `# rcanary: ignore`.
+
+# rcanary 0.1.0
 
 First release.
 
-* `quarry_scan()` parses R, R Markdown, Quarto and Sweave sources and reports
+* `rcanary_scan()` parses R, R Markdown, Quarto and Sweave sources and reports
   findings from eleven rules covering command injection, eval injection, SQL
   injection, path traversal, unsafe deserialization, hardcoded credentials,
   weak hashing, and four R package hygiene problems.
 * Taint is tracked through assignments, pipes, member access, local function
   calls and across files in the same package.
-* `quarry_sarif()` emits SARIF 2.1.0 that GitHub code scanning accepts;
-  `quarry_gitlab()` emits a GitLab SAST report; `quarry_cli()` also writes
+* `rcanary_sarif()` emits SARIF 2.1.0 that GitHub code scanning accepts;
+  `rcanary_gitlab()` emits a GitLab SAST report; `rcanary_cli()` also writes
   plain text and GitHub workflow annotations.
-* `# quarry: ignore` and `# quarry: ignore-file` suppress findings by rule.
+* `# rcanary: ignore` and `# rcanary: ignore-file` suppress findings by rule.
 * No runtime dependencies beyond base R.

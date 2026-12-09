@@ -8,6 +8,6 @@ docs/*
 !docs/rules/**
 *.tar.gz
 *.Rcheck/
-quarry.sarif
+rcanary.sarif
 gl-sast-report.json
 cobertura.xmlsite/

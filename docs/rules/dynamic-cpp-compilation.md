@@ -1,6 +1,6 @@
-# RQ1008: Untrusted code is compiled at run time
+# RC1008: Untrusted code is compiled at run time
 
-- **Rule:** `RQ1008`
+- **Rule:** `RC1008`
 - **Slug:** `dynamic-cpp-compilation`
 - **CWE:** CWE-94
 - **Severity:** error
@@ -13,12 +13,12 @@ A value derived from an untrusted source is passed to Rcpp::sourceCpp(), Rcpp::c
 ## Suppress it
 
 ```r
-# quarry: ignore RQ1008
+# rcanary: ignore RC1008
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

@@ -2,20 +2,20 @@
 
 #' Rule catalogue
 #'
-#' The rules Quarry applies, their CWE mapping and their default severity.
+#' The rules RCanary applies, their CWE mapping and their default severity.
 #' Rule identifiers are stable: suppressions name them, so they do not change
 #' between releases.
 #'
 #' @return A data frame with one row per rule.
 #' @examples
-#' rules <- quarry_rules()
+#' rules <- rcanary_rules()
 #' rules[rules$level == "error", c("id", "slug", "cwe")]
 #' @export
-quarry_rules <- function() {
+rcanary_rules <- function() {
   data.frame(
     id = c(
-      "RQ1001", "RQ1002", "RQ1003", "RQ1004", "RQ1005",
-      "RQ1006", "RQ1007", "RQ1008", "RQ2001", "RQ2002", "RQ2003", "RQ2004"
+      "RC1001", "RC1002", "RC1003", "RC1004", "RC1005",
+      "RC1006", "RC1007", "RC1008", "RC2001", "RC2002", "RC2003", "RC2004"
     ),
     slug = c(
       "command-injection", "eval-injection", "sql-injection",
@@ -97,14 +97,14 @@ quarry_rules <- function() {
 }
 
 # rule id -> taint kind used by sinks and sanitizers
-qy_rule_kind <- function() {
+rc_rule_kind <- function() {
   c(
-    RQ1001 = "command", RQ1002 = "eval", RQ1003 = "sql",
-    RQ1004 = "path", RQ1005 = "deser", RQ1008 = "eval"
+    RC1001 = "command", RC1002 = "eval", RC1003 = "sql",
+    RC1004 = "path", RC1005 = "deser", RC1008 = "eval"
   )
 }
 
-qy_sources <- function() {
+rc_sources <- function() {
   data.frame(
     name = c(
       "commandArgs", "Sys.getenv", "readline", "scan", "menu",
@@ -117,17 +117,17 @@ qy_sources <- function() {
 }
 
 # name, package, kind, positions of the argument that carries the payload
-qy_sinks <- function() {
+rc_sinks <- function() {
   data.frame(
     rule = c(
-      "RQ1001", "RQ1001", "RQ1001", "RQ1001",
-      "RQ1002", "RQ1002",
-      "RQ1003", "RQ1003", "RQ1003", "RQ1003",
-      "RQ1003", "RQ1003", "RQ1003",
-      "RQ1004", "RQ1004", "RQ1004", "RQ1004", "RQ1004",
-      "RQ1004", "RQ1004", "RQ1004", "RQ1004",
-      "RQ1005", "RQ1005", "RQ1005",
-      "RQ1008", "RQ1008", "RQ1008", "RQ1008"
+      "RC1001", "RC1001", "RC1001", "RC1001",
+      "RC1002", "RC1002",
+      "RC1003", "RC1003", "RC1003", "RC1003",
+      "RC1003", "RC1003", "RC1003",
+      "RC1004", "RC1004", "RC1004", "RC1004", "RC1004",
+      "RC1004", "RC1004", "RC1004", "RC1004",
+      "RC1005", "RC1005", "RC1005",
+      "RC1008", "RC1008", "RC1008", "RC1008"
     ),
     name = c(
       "system", "system2", "shell", "pipe",
@@ -163,7 +163,7 @@ qy_sinks <- function() {
   )
 }
 
-qy_sanitizers <- function() {
+rc_sanitizers <- function() {
   data.frame(
     name = c(
       "shQuote", "dbQuoteString", "dbQuoteIdentifier",
@@ -176,7 +176,7 @@ qy_sanitizers <- function() {
 }
 
 # Calls whose result carries the taint of their arguments.
-qy_propagators <- function() {
+rc_propagators <- function() {
   c(
     "paste", "paste0", "sprintf", "file.path", "gsub", "sub", "trimws",
     "tolower", "toupper", "c", "list", "unlist", "as.character", "format",
@@ -187,9 +187,9 @@ qy_propagators <- function() {
 }
 
 # Shiny and Plumber put untrusted input behind `$` on these objects.
-qy_request_objects <- c("input", "req", "request", "session")
+rc_request_objects <- c("input", "req", "request", "session")
 
-qy_matches <- function(name, pkg, want_name, want_pkg) {
+rc_matches <- function(name, pkg, want_name, want_pkg) {
   if (!identical(name, want_name)) {
     return(FALSE)
   }

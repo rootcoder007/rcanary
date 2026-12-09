@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
 source("R/rules.R")
-rules <- quarry_rules()
+rules <- rcanary_rules()
 dir.create("docs/rules", recursive = TRUE, showWarnings = FALSE)
 for (i in seq_len(nrow(rules))) {
   rule <- rules[i, ]
@@ -21,12 +21,12 @@ for (i in seq_len(nrow(rules))) {
     "## Suppress it",
     "",
     "```r",
-    paste0("# quarry: ignore ", rule$id),
+    paste0("# rcanary: ignore ", rule$id),
     "...",
     "```",
     "",
     "```r",
-    "... # quarry: ignore",
+    "... # rcanary: ignore",
     "```",
     "",
     "Prefer a sanitizer or a validation call over a suppression.",

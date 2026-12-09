@@ -4,15 +4,15 @@
 # already cleared. `cleared` survives a union only when every tainted
 # input cleared that kind, which is what keeps
 # system(paste(x, shQuote(y))) a finding while system(shQuote(x)) is not.
-qy_taint <- function(ids = integer(), cleared = character()) {
+rc_taint <- function(ids = integer(), cleared = character()) {
   list(ids = sort(unique(as.integer(ids))), cleared = sort(unique(cleared)))
 }
 
-qy_no_taint <- function() {
+rc_no_taint <- function() {
   list(ids = integer(), cleared = character())
 }
 
-qy_taint_union <- function(a, b) {
+rc_taint_union <- function(a, b) {
   if (!length(a$ids)) {
     return(b)
   }
@@ -22,15 +22,15 @@ qy_taint_union <- function(a, b) {
   list(ids = sort(unique(c(a$ids, b$ids))), cleared = intersect(a$cleared, b$cleared))
 }
 
-qy_taint_union_all <- function(parts) {
-  out <- qy_no_taint()
+rc_taint_union_all <- function(parts) {
+  out <- rc_no_taint()
   for (part in parts) {
-    out <- qy_taint_union(out, part)
+    out <- rc_taint_union(out, part)
   }
   out
 }
 
-qy_taint_clear <- function(t, kind) {
+rc_taint_clear <- function(t, kind) {
   if (!length(t$ids)) {
     return(t)
   }
@@ -38,7 +38,7 @@ qy_taint_clear <- function(t, kind) {
   t
 }
 
-qy_is_tainted <- function(t, kind = NULL) {
+rc_is_tainted <- function(t, kind = NULL) {
   if (!length(t$ids)) {
     return(FALSE)
   }
@@ -46,12 +46,12 @@ qy_is_tainted <- function(t, kind = NULL) {
 }
 
 # One assignment, in source order.
-qy_assign_info <- function(ast, id) {
-  kids <- qy_kids(ast, id)
+rc_assign_info <- function(ast, id) {
+  kids <- rc_kids(ast, id)
   if (!length(kids)) {
     return(NULL)
   }
-  toks <- qy_tok(ast, kids)
+  toks <- rc_tok(ast, kids)
   ops <- which(toks %in% c("LEFT_ASSIGN", "EQ_ASSIGN", "RIGHT_ASSIGN"))
   if (!length(ops)) {
     return(NULL)
@@ -68,22 +68,22 @@ qy_assign_info <- function(ast, id) {
     return(NULL)
   }
   list(
-    var = qy_target(ast, target),
+    var = rc_target(ast, target),
     value = value,
-    op = qy_txt(ast, kids[[op]])
+    op = rc_txt(ast, kids[[op]])
   )
 }
 
 # Calls that bind by name: assign("x", value).
-qy_assign_call <- function(ast, id, info) {
+rc_assign_call <- function(ast, id, info) {
   if (is.null(info) || !identical(info$name, "assign")) {
     return(NULL)
   }
-  args <- qy_args(ast, id)
+  args <- rc_args(ast, id)
   if (length(args) < 2L) {
     return(NULL)
   }
-  var <- qy_string(ast, args[[1L]]$id)
+  var <- rc_string(ast, args[[1L]]$id)
   if (is.na(var)) {
     return(NULL)
   }
@@ -91,9 +91,9 @@ qy_assign_call <- function(ast, id, info) {
 }
 
 # Loop variables are reassigned by the loop, so they carry the sequence's taint.
-qy_loop_info <- function(ast, id) {
-  kids <- qy_kids(ast, id)
-  toks <- qy_tok(ast, kids)
+rc_loop_info <- function(ast, id) {
+  kids <- rc_kids(ast, id)
+  toks <- rc_tok(ast, kids)
   if (!"FOR" %in% toks) {
     return(NULL)
   }
@@ -102,19 +102,19 @@ qy_loop_info <- function(ast, id) {
     return(NULL)
   }
   exprs <- kids[toks == "expr"]
-  list(var = qy_txt(ast, sym[[1L]]), value = exprs[[1L]])
+  list(var = rc_txt(ast, sym[[1L]]), value = exprs[[1L]])
 }
 
-qy_fn_info <- function(ast, id, name) {
-  kids <- qy_kids(ast, id)
-  toks <- qy_tok(ast, kids)
+rc_fn_info <- function(ast, id, name) {
+  kids <- rc_kids(ast, id)
+  toks <- rc_tok(ast, kids)
   idx <- which(toks == "SYMBOL_FORMALS")
-  formals <- qy_txt(ast, kids[idx])
+  formals <- rc_txt(ast, kids[idx])
   defaults <- vector("list", length(idx))
   names(defaults) <- formals
   for (j in seq_along(idx)) {
     k <- idx[[j]]
-    if (k + 2L <= length(kids) && identical(qy_tok(ast, kids[[k + 1L]]), "EQ_FORMALS")) {
+    if (k + 2L <= length(kids) && identical(rc_tok(ast, kids[[k + 1L]]), "EQ_FORMALS")) {
       defaults[[j]] <- kids[[k + 2L]]
     }
   }
@@ -132,61 +132,61 @@ qy_fn_info <- function(ast, id, name) {
 
 # Walk the tree. When `functions` is FALSE the walker does not descend
 # into function bodies, which is how one scope stays one scope.
-qy_walk <- function(ast, id, fn, functions = FALSE) {
+rc_walk <- function(ast, id, fn, functions = FALSE) {
   fn(ast, id)
-  if (!functions && qy_is_function(ast, id)) {
+  if (!functions && rc_is_function(ast, id)) {
     return(invisible(NULL))
   }
-  for (kid in qy_kids(ast, id)) {
-    qy_walk(ast, kid, fn, functions = functions)
+  for (kid in rc_kids(ast, id)) {
+    rc_walk(ast, kid, fn, functions = functions)
   }
   invisible(NULL)
 }
 
-qy_collect_defs <- function(ast, scope) {
+rc_collect_defs <- function(ast, scope) {
   out <- list()
   stack <- scope
   while (length(stack)) {
     id <- stack[[1L]]
     stack <- stack[-1L]
-    if (qy_is_function(ast, id)) {
+    if (rc_is_function(ast, id)) {
       next
     }
-    def <- qy_assign_info(ast, id)
+    def <- rc_assign_info(ast, id)
     if (!is.null(def) && !is.na(def$var) && nzchar(def$var)) {
       out[[length(out) + 1L]] <- def
     } else {
-      info <- if (qy_is_call(ast, id)) qy_callee(ast, id) else NULL
-      def <- qy_assign_call(ast, id, info)
+      info <- if (rc_is_call(ast, id)) rc_callee(ast, id) else NULL
+      def <- rc_assign_call(ast, id, info)
       if (!is.null(def)) {
         out[[length(out) + 1L]] <- def
       } else {
-        loop <- qy_loop_info(ast, id)
+        loop <- rc_loop_info(ast, id)
         if (!is.null(loop)) {
           out[[length(out) + 1L]] <- list(var = loop$var, value = loop$value,
                                           op = "for")
         }
       }
     }
-    stack <- c(qy_kids(ast, id), stack)
+    stack <- c(rc_kids(ast, id), stack)
   }
   out
 }
 
 # Index every named function definition, including nested helpers.
-qy_index_functions <- function(ast, ctx) {
+rc_index_functions <- function(ast, ctx) {
   for (root in ast$roots) {
-    qy_walk(ast, root, function(ast, id) {
-      def <- qy_assign_info(ast, id)
+    rc_walk(ast, root, function(ast, id) {
+      def <- rc_assign_info(ast, id)
       if (is.null(def) || is.na(def$var)) {
         return(invisible(NULL))
       }
       value <- def$value
-      while (identical(qy_tok(ast, value), "expr") && length(qy_kids(ast, value)) == 1L) {
-        value <- qy_kids(ast, value)[[1L]]
+      while (identical(rc_tok(ast, value), "expr") && length(rc_kids(ast, value)) == 1L) {
+        value <- rc_kids(ast, value)[[1L]]
       }
-      if (qy_is_function(ast, value)) {
-        entry <- qy_fn_info(ast, value, def$var)
+      if (rc_is_function(ast, value)) {
+        entry <- rc_fn_info(ast, value, def$var)
         ctx$functions[[def$var]] <- c(ctx$functions[[def$var]], list(entry))
       }
       invisible(NULL)
@@ -195,7 +195,7 @@ qy_index_functions <- function(ast, ctx) {
   invisible(NULL)
 }
 
-qy_find_function <- function(ctx, name, ast) {
+rc_find_function <- function(ctx, name, ast) {
   candidates <- ctx$functions[[name]]
   if (!length(candidates)) {
     return(NULL)
@@ -209,126 +209,126 @@ qy_find_function <- function(ctx, name, ast) {
 }
 
 # Evaluate the taint of an expression under `env`.
-qy_eval <- function(ast, id, env, ctx, depth = 0L) {
+rc_eval <- function(ast, id, env, ctx, depth = 0L) {
   if (is.null(id) || depth > 10L) {
-    return(qy_no_taint())
+    return(rc_no_taint())
   }
-  tok <- qy_tok(ast, id)
+  tok <- rc_tok(ast, id)
   if (tok %in% c("STR_CONST", "NUM_CONST", "NULL_CONST", "TRUE_CONST", "FALSE_CONST")) {
-    return(qy_no_taint())
+    return(rc_no_taint())
   }
   if (identical(tok, "SYMBOL")) {
-    value <- env[[qy_txt(ast, id)]]
-    return(if (is.null(value)) qy_no_taint() else value)
+    value <- env[[rc_txt(ast, id)]]
+    return(if (is.null(value)) rc_no_taint() else value)
   }
   if (!identical(tok, "expr")) {
-    return(qy_no_taint())
+    return(rc_no_taint())
   }
-  if (qy_is_function(ast, id)) {
-    return(qy_no_taint())
+  if (rc_is_function(ast, id)) {
+    return(rc_no_taint())
   }
-  kids <- qy_kids(ast, id)
-  toks <- qy_tok(ast, kids)
+  kids <- rc_kids(ast, id)
+  toks <- rc_tok(ast, kids)
 
-  if (qy_is_call(ast, id)) {
-    return(qy_eval_call(ast, id, env, ctx, depth))
+  if (rc_is_call(ast, id)) {
+    return(rc_eval_call(ast, id, env, ctx, depth))
   }
 
   if ("'$'" %in% toks || "LBB" %in% toks || "'@'" %in% toks) {
-    return(qy_eval_access(ast, id, env, ctx, depth))
+    return(rc_eval_access(ast, id, env, ctx, depth))
   }
 
   if ("IF" %in% toks) {
     rp <- which(toks == "')'")
     branches <- if (length(rp)) kids[seq.int(rp[[length(rp)]] + 1L, length(kids))] else integer()
-    branches <- branches[qy_tok(ast, branches) == "expr"]
-    return(qy_taint_union_all(lapply(
-      branches, function(x) qy_eval(ast, x, env, ctx, depth + 1L)
+    branches <- branches[rc_tok(ast, branches) == "expr"]
+    return(rc_taint_union_all(lapply(
+      branches, function(x) rc_eval(ast, x, env, ctx, depth + 1L)
     )))
   }
 
   if (any(toks %in% c("FOR", "WHILE", "REPEAT"))) {
     exprs <- kids[toks == "expr"]
     return(if (length(exprs)) {
-      qy_eval(ast, exprs[[length(exprs)]], env, ctx, depth + 1L)
+      rc_eval(ast, exprs[[length(exprs)]], env, ctx, depth + 1L)
     } else {
-      qy_no_taint()
+      rc_no_taint()
     })
   }
 
   if ("'{'" %in% toks) {
     exprs <- kids[toks == "expr"]
     return(if (length(exprs)) {
-      qy_eval(ast, exprs[[length(exprs)]], env, ctx, depth + 1L)
+      rc_eval(ast, exprs[[length(exprs)]], env, ctx, depth + 1L)
     } else {
-      qy_no_taint()
+      rc_no_taint()
     })
   }
 
-  def <- qy_assign_info(ast, id)
+  def <- rc_assign_info(ast, id)
   if (!is.null(def)) {
-    return(qy_eval(ast, def$value, env, ctx, depth + 1L))
+    return(rc_eval(ast, def$value, env, ctx, depth + 1L))
   }
 
   if (length(kids) == 1L) {
-    return(qy_eval(ast, kids[[1L]], env, ctx, depth + 1L))
+    return(rc_eval(ast, kids[[1L]], env, ctx, depth + 1L))
   }
   exprs <- kids[toks == "expr"]
   if (length(exprs) == 1L) {
-    return(qy_eval(ast, exprs[[1L]], env, ctx, depth + 1L))
+    return(rc_eval(ast, exprs[[1L]], env, ctx, depth + 1L))
   }
-  qy_taint_union_all(lapply(
-    exprs, function(x) qy_eval(ast, x, env, ctx, depth + 1L)
+  rc_taint_union_all(lapply(
+    exprs, function(x) rc_eval(ast, x, env, ctx, depth + 1L)
   ))
 }
 
 # x$y, x[[i]] and x@y. A field on a request object is a source.
-qy_eval_access <- function(ast, id, env, ctx, depth) {
-  kids <- qy_kids(ast, id)
-  toks <- qy_tok(ast, kids)
+rc_eval_access <- function(ast, id, env, ctx, depth) {
+  kids <- rc_kids(ast, id)
+  toks <- rc_tok(ast, kids)
   exprs <- kids[toks == "expr"]
   if (!length(exprs)) {
-    return(qy_no_taint())
+    return(rc_no_taint())
   }
   receiver <- exprs[[1L]]
-  root <- qy_target(ast, receiver)
-  if (!is.na(root) && root %in% qy_request_objects) {
-    return(qy_taint(ids = id))
+  root <- rc_target(ast, receiver)
+  if (!is.na(root) && root %in% rc_request_objects) {
+    return(rc_taint(ids = id))
   }
-  out <- qy_eval(ast, receiver, env, ctx, depth + 1L)
+  out <- rc_eval(ast, receiver, env, ctx, depth + 1L)
   for (index in exprs[-1L]) {
-    out <- qy_taint_union(out, qy_eval(ast, index, env, ctx, depth + 1L))
+    out <- rc_taint_union(out, rc_eval(ast, index, env, ctx, depth + 1L))
   }
   out
 }
 
-qy_eval_call <- function(ast, id, env, ctx, depth) {
-  info <- qy_callee(ast, id)
-  args <- qy_args(ast, id)
+rc_eval_call <- function(ast, id, env, ctx, depth) {
+  info <- rc_callee(ast, id)
+  args <- rc_args(ast, id)
   eval_args <- function() {
-    qy_taint_union_all(lapply(
-      args, function(arg) qy_eval(ast, arg$id, env, ctx, depth + 1L)
+    rc_taint_union_all(lapply(
+      args, function(arg) rc_eval(ast, arg$id, env, ctx, depth + 1L)
     ))
   }
   if (is.null(info)) {
     return(eval_args())
   }
 
-  source_row <- qy_find_source(ctx, info)
+  source_row <- rc_find_source(ctx, info)
   if (!is.null(source_row)) {
     if (identical(source_row$only, "stdin")) {
-      con <- qy_arg(args, 1L)
-      literal <- qy_string(ast, con)
+      con <- rc_arg(args, 1L)
+      literal <- rc_string(ast, con)
       if (!is.null(con) && !is.na(literal) && !identical(literal, "stdin")) {
         source_row <- NULL
       }
     }
     if (!is.null(source_row)) {
-      return(qy_taint(ids = id))
+      return(rc_taint(ids = id))
     }
   }
 
-  sanitizer <- qy_find_sanitizer(ctx, info)
+  sanitizer <- rc_find_sanitizer(ctx, info)
   if (!is.null(sanitizer)) {
     out <- eval_args()
     kinds <- if (identical(sanitizer$kind, "all")) {
@@ -337,7 +337,7 @@ qy_eval_call <- function(ast, id, env, ctx, depth) {
       sanitizer$kind
     }
     for (kind in kinds) {
-      out <- qy_taint_clear(out, kind)
+      out <- rc_taint_clear(out, kind)
     }
     return(out)
   }
@@ -346,34 +346,34 @@ qy_eval_call <- function(ast, id, env, ctx, depth) {
     return(eval_args())
   }
 
-  fn <- if (isTRUE(info$method)) NULL else qy_find_function(ctx, info$name, ast)
+  fn <- if (isTRUE(info$method)) NULL else rc_find_function(ctx, info$name, ast)
   if (!is.null(fn)) {
-    return(qy_call_function(ast, fn, args, env, ctx, depth))
+    return(rc_call_function(ast, fn, args, env, ctx, depth))
   }
 
-  qy_no_taint()
+  rc_no_taint()
 }
 
-qy_find_source <- function(ctx, info) {
+rc_find_source <- function(ctx, info) {
   if (isTRUE(info$method)) {
     return(NULL)
   }
   for (i in seq_len(nrow(ctx$sources))) {
     row <- ctx$sources[i, , drop = FALSE]
-    if (qy_matches(info$name, info$pkg, row$name, row$pkg)) {
+    if (rc_matches(info$name, info$pkg, row$name, row$pkg)) {
       return(list(only = row$only))
     }
   }
   NULL
 }
 
-qy_find_sanitizer <- function(ctx, info) {
+rc_find_sanitizer <- function(ctx, info) {
   if (isTRUE(info$method)) {
     return(NULL)
   }
   for (i in seq_len(nrow(ctx$sanitizers))) {
     row <- ctx$sanitizers[i, , drop = FALSE]
-    if (qy_matches(info$name, info$pkg, row$name, row$pkg)) {
+    if (rc_matches(info$name, info$pkg, row$name, row$pkg)) {
       return(list(kind = row$kind))
     }
   }
@@ -382,9 +382,9 @@ qy_find_sanitizer <- function(ctx, info) {
 
 # Bind arguments to formals, analyse the callee with them, and return the
 # taint of its last expression.
-qy_call_function <- function(ast, fn, args, env, ctx, depth) {
+rc_call_function <- function(ast, fn, args, env, ctx, depth) {
   if (depth > 10L || fn$key %in% ctx$stack) {
-    return(qy_no_taint())
+    return(rc_no_taint())
   }
   bound <- list()
   used <- logical(length(args))
@@ -407,11 +407,11 @@ qy_call_function <- function(ast, fn, args, env, ctx, depth) {
     }
     if (!is.na(hit)) {
       used[[hit]] <- TRUE
-      bound[[formal]] <- qy_eval(ast, args[[hit]]$id, env, ctx, depth + 1L)
+      bound[[formal]] <- rc_eval(ast, args[[hit]]$id, env, ctx, depth + 1L)
     } else if (!is.null(fn$defaults[[formal]])) {
-      bound[[formal]] <- qy_eval(ast, fn$defaults[[formal]], env, ctx, depth + 1L)
+      bound[[formal]] <- rc_eval(ast, fn$defaults[[formal]], env, ctx, depth + 1L)
     } else {
-      bound[[formal]] <- qy_no_taint()
+      bound[[formal]] <- rc_no_taint()
     }
   }
 
@@ -429,11 +429,11 @@ qy_call_function <- function(ast, fn, args, env, ctx, depth) {
 
   base <- env
   for (name in names(bound)) {
-    base[[name]] <- qy_taint_union(if (is.null(base[[name]])) qy_no_taint() else base[[name]],
+    base[[name]] <- rc_taint_union(if (is.null(base[[name]])) rc_no_taint() else base[[name]],
                                    bound[[name]])
   }
   ctx$stack <- c(ctx$stack, fn$key)
-  result <- qy_analyse_scope(fn$ast, fn$body, base, ctx, depth + 1L)
+  result <- rc_analyse_scope(fn$ast, fn$body, base, ctx, depth + 1L)
   ctx$stack <- setdiff(ctx$stack, fn$key)
   assign(signature, result$ret, envir = ctx$memo)
   result$ret
@@ -441,19 +441,19 @@ qy_call_function <- function(ast, fn, args, env, ctx, depth) {
 
 # Flow-insensitive fixpoint over one scope, then a sink walk with the
 # resulting environment.
-qy_analyse_scope <- function(ast, body, base, ctx, depth) {
+rc_analyse_scope <- function(ast, body, base, ctx, depth) {
   env <- base
-  defs <- qy_collect_defs(ast, body)
+  defs <- rc_collect_defs(ast, body)
   if (length(defs)) {
     for (pass in seq_len(8L)) {
       changed <- FALSE
       for (def in defs) {
-        value <- qy_eval(ast, def$value, env, ctx, depth + 1L)
+        value <- rc_eval(ast, def$value, env, ctx, depth + 1L)
         if (!length(value$ids)) {
           next
         }
         old <- env[[def$var]]
-        new <- if (is.null(old)) value else qy_taint_union(old, value)
+        new <- if (is.null(old)) value else rc_taint_union(old, value)
         if (is.null(old) || !identical(old, new)) {
           env[[def$var]] <- new
           changed <- TRUE
@@ -464,62 +464,62 @@ qy_analyse_scope <- function(ast, body, base, ctx, depth) {
       }
     }
   }
-  qy_walk(ast, body, function(ast, id) qy_check_node(ast, id, env, ctx, depth),
+  rc_walk(ast, body, function(ast, id) rc_check_node(ast, id, env, ctx, depth),
           functions = FALSE)
-  list(env = env, ret = qy_eval(ast, body, env, ctx, depth))
+  list(env = env, ret = rc_eval(ast, body, env, ctx, depth))
 }
 
 # Sinks, package hygiene and secret literals are all per-node checks.
-qy_check_node <- function(ast, id, env, ctx, depth) {
-  if (!identical(qy_tok(ast, id), "expr")) {
+rc_check_node <- function(ast, id, env, ctx, depth) {
+  if (!identical(rc_tok(ast, id), "expr")) {
     return(invisible(NULL))
   }
-  qy_check_assignment(ast, id, ctx)
-  if (!qy_is_call(ast, id)) {
+  rc_check_assignment(ast, id, ctx)
+  if (!rc_is_call(ast, id)) {
     return(invisible(NULL))
   }
-  info <- qy_callee(ast, id)
+  info <- rc_callee(ast, id)
   if (is.null(info)) {
     return(invisible(NULL))
   }
-  args <- qy_args(ast, id)
+  args <- rc_args(ast, id)
 
-  qy_check_hygiene(ast, id, info, ctx)
-  qy_check_secret_call(ast, id, info, args, ctx)
-  qy_check_weak_hash(ast, id, info, args, ctx)
+  rc_check_hygiene(ast, id, info, ctx)
+  rc_check_secret_call(ast, id, info, args, ctx)
+  rc_check_weak_hash(ast, id, info, args, ctx)
 
   for (i in seq_len(nrow(ctx$sinks))) {
     sink <- ctx$sinks[i, , drop = FALSE]
-    if (!qy_matches(info$name, info$pkg, sink$name, sink$pkg)) {
+    if (!rc_matches(info$name, info$pkg, sink$name, sink$pkg)) {
       next
     }
-    kind <- unname(qy_rule_kind()[sink$rule])
+    kind <- unname(rc_rule_kind()[sink$rule])
     positions <- as.integer(strsplit(sink$args, ",", fixed = TRUE)[[1L]])
     hit <- NULL
     for (pos in positions) {
-      arg <- qy_arg(args, pos)
+      arg <- rc_arg(args, pos)
       if (is.null(arg)) {
         next
       }
-      taint <- qy_eval(ast, arg, env, ctx, depth + 1L)
-      if (qy_is_tainted(taint, kind)) {
+      taint <- rc_eval(ast, arg, env, ctx, depth + 1L)
+      if (rc_is_tainted(taint, kind)) {
         hit <- list(taint = taint, arg = arg)
         break
       }
     }
-    if (identical(sink$rule, "RQ1002") && is.null(hit)) {
+    if (identical(sink$rule, "RC1002") && is.null(hit)) {
       for (arg in args) {
-        inner <- qy_callee(ast, arg$id)
+        inner <- rc_callee(ast, arg$id)
         if (!is.null(inner) && identical(inner$name, "parse")) {
-          hit <- list(taint = qy_taint(ids = arg$id), arg = arg)
+          hit <- list(taint = rc_taint(ids = arg$id), arg = arg)
           break
         }
       }
     }
     if (!is.null(hit)) {
-      qy_add_finding(
+      rc_add_finding(
         ast, ctx, sink$rule, id,
-        sprintf("%s reaches %s()", qy_rule_label(sink$rule), sink$name),
+        sprintf("%s reaches %s()", rc_rule_label(sink$rule), sink$name),
         source = if (length(hit$taint$ids)) hit$taint$ids[[1L]] else NA_integer_
       )
     }
@@ -527,98 +527,98 @@ qy_check_node <- function(ast, id, env, ctx, depth) {
   invisible(NULL)
 }
 
-qy_rule_label <- function(rule) {
+rc_rule_label <- function(rule) {
   switch(rule,
-    RQ1001 = "Untrusted input",
-    RQ1002 = "Untrusted input",
-    RQ1003 = "Untrusted input",
-    RQ1004 = "Untrusted path",
-    RQ1005 = "Untrusted serialized data",
+    RC1001 = "Untrusted input",
+    RC1002 = "Untrusted input",
+    RC1003 = "Untrusted input",
+    RC1004 = "Untrusted path",
+    RC1005 = "Untrusted serialized data",
     rule
   )
 }
 
-qy_check_hygiene <- function(ast, id, info, ctx) {
-  if (!qy_package_code(ctx, ast$file) || isTRUE(info$method)) {
+rc_check_hygiene <- function(ast, id, info, ctx) {
+  if (!rc_package_code(ctx, ast$file) || isTRUE(info$method)) {
     return(invisible(NULL))
   }
   rule <- NULL
-  if (qy_matches(info$name, info$pkg, "setwd", "base")) {
-    rule <- "RQ2001"
-  } else if (qy_matches(info$name, info$pkg, "library", "base") ||
-               qy_matches(info$name, info$pkg, "require", "base")) {
-    rule <- "RQ2002"
-  } else if (qy_matches(info$name, info$pkg, "attach", "base")) {
-    rule <- "RQ2003"
+  if (rc_matches(info$name, info$pkg, "setwd", "base")) {
+    rule <- "RC2001"
+  } else if (rc_matches(info$name, info$pkg, "library", "base") ||
+               rc_matches(info$name, info$pkg, "require", "base")) {
+    rule <- "RC2002"
+  } else if (rc_matches(info$name, info$pkg, "attach", "base")) {
+    rule <- "RC2003"
   }
   if (!is.null(rule)) {
-    qy_add_finding(ast, ctx, rule, id, sprintf("%s() in package code", info$name))
+    rc_add_finding(ast, ctx, rule, id, sprintf("%s() in package code", info$name))
   }
   invisible(NULL)
 }
 
-qy_check_weak_hash <- function(ast, id, info, args, ctx) {
+rc_check_weak_hash <- function(ast, id, info, args, ctx) {
   if (isTRUE(info$method)) {
     return(invisible(NULL))
   }
   weak <- c("md5", "sha1", "crc32")
-  hit <- qy_matches(info$name, info$pkg, "md5sum", "tools") ||
-    qy_matches(info$name, info$pkg, "md5", "openssl") ||
-    qy_matches(info$name, info$pkg, "sha1", "openssl")
-  if (!hit && qy_matches(info$name, info$pkg, "digest", NA)) {
-    algo <- tolower(qy_string(ast, qy_arg(args, 2L, "algo")))
+  hit <- rc_matches(info$name, info$pkg, "md5sum", "tools") ||
+    rc_matches(info$name, info$pkg, "md5", "openssl") ||
+    rc_matches(info$name, info$pkg, "sha1", "openssl")
+  if (!hit && rc_matches(info$name, info$pkg, "digest", NA)) {
+    algo <- tolower(rc_string(ast, rc_arg(args, 2L, "algo")))
     hit <- !is.na(algo) && algo %in% weak
   }
   if (hit) {
-    qy_add_finding(ast, ctx, "RQ1007", id,
+    rc_add_finding(ast, ctx, "RC1007", id,
                    sprintf("%s() uses a broken hash algorithm", info$name))
   }
   invisible(NULL)
 }
 
-qy_check_secret_call <- function(ast, id, info, args, ctx) {
+rc_check_secret_call <- function(ast, id, info, args, ctx) {
   if (!identical(info$name, "Sys.setenv") || isTRUE(info$method)) {
     return(invisible(NULL))
   }
   for (arg in args) {
-    if (!nzchar(arg$name) || !qy_secret_name(arg$name)) {
+    if (!nzchar(arg$name) || !rc_secret_name(arg$name)) {
       next
     }
-    value <- qy_string(ast, arg$id)
-    if (!is.na(value) && qy_secret_value(value)) {
-      qy_add_finding(ast, ctx, "RQ1006", id,
+    value <- rc_string(ast, arg$id)
+    if (!is.na(value) && rc_secret_value(value)) {
+      rc_add_finding(ast, ctx, "RC1006", id,
                      sprintf("Credential literal assigned to %s", arg$name))
     }
   }
   invisible(NULL)
 }
 
-qy_secret_name <- function(name) {
+rc_secret_name <- function(name) {
   grepl("(password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|auth)",
         name, ignore.case = TRUE)
 }
 
-qy_secret_value <- function(value) {
+rc_secret_value <- function(value) {
   pattern <- "^(x+|<.*>|\\$\\{.*\\}|change|replace|example|dummy|test|your|placeholder)"
   nchar(value) >= 8L && !grepl(pattern, value, ignore.case = TRUE)
 }
 
 # Secret literals assigned outside Sys.setenv(), and <<- hygiene.
-qy_check_assignment <- function(ast, id, ctx) {
-  def <- qy_assign_info(ast, id)
+rc_check_assignment <- function(ast, id, ctx) {
+  def <- rc_assign_info(ast, id)
   if (is.null(def) || is.na(def$var)) {
     return(invisible(NULL))
   }
-  if (identical(def$op, "<<-") && qy_package_code(ctx, ast$file)) {
-    qy_add_finding(ast, ctx, "RQ2004", id,
+  if (identical(def$op, "<<-") && rc_package_code(ctx, ast$file)) {
+    rc_add_finding(ast, ctx, "RC2004", id,
                    sprintf("<<- assigns %s in an enclosing environment", def$var))
   }
-  if (!qy_secret_name(def$var)) {
+  if (!rc_secret_name(def$var)) {
     return(invisible(NULL))
   }
-  value <- qy_string(ast, def$value)
-  if (!is.na(value) && qy_secret_value(value)) {
-    qy_add_finding(ast, ctx, "RQ1006", id,
+  value <- rc_string(ast, def$value)
+  if (!is.na(value) && rc_secret_value(value)) {
+    rc_add_finding(ast, ctx, "RC1006", id,
                    sprintf("Credential literal assigned to %s", def$var))
   }
   invisible(NULL)

@@ -1,6 +1,6 @@
-# RQ1004: Untrusted input is used as a file path
+# RC1004: Untrusted input is used as a file path
 
-- **Rule:** `RQ1004`
+- **Rule:** `RC1004`
 - **Slug:** `path-traversal`
 - **CWE:** CWE-22
 - **Severity:** warning
@@ -13,12 +13,12 @@ A value derived from an untrusted source is used as a path by a file function, a
 ## Suppress it
 
 ```r
-# quarry: ignore RQ1004
+# rcanary: ignore RC1004
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

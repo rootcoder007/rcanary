@@ -1,6 +1,6 @@
-# RQ1003: Untrusted input is interpolated into SQL
+# RC1003: Untrusted input is interpolated into SQL
 
-- **Rule:** `RQ1003`
+- **Rule:** `RC1003`
 - **Slug:** `sql-injection`
 - **CWE:** CWE-89
 - **Severity:** error
@@ -13,12 +13,12 @@ A value derived from an untrusted source is concatenated into a statement passed
 ## Suppress it
 
 ```r
-# quarry: ignore RQ1003
+# rcanary: ignore RC1003
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.

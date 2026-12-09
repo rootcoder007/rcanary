@@ -1,6 +1,6 @@
-# RQ2001: setwd() changes global state
+# RC2001: setwd() changes global state
 
-- **Rule:** `RQ2001`
+- **Rule:** `RC2001`
 - **Slug:** `setwd-in-package`
 - **CWE:** CWE-668
 - **Severity:** note
@@ -13,12 +13,12 @@ setwd() inside package code changes the process working directory and breaks oth
 ## Suppress it
 
 ```r
-# quarry: ignore RQ2001
+# rcanary: ignore RC2001
 ...
 ```
 
 ```r
-... # quarry: ignore
+... # rcanary: ignore
 ```
 
 Prefer a sanitizer or a validation call over a suppression.
