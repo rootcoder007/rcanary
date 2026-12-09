@@ -282,6 +282,15 @@ Known CVEs in declared dependencies, through OSV.
 - [`rcanary_sca()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sca.md)
   : Check declared dependencies for known vulnerabilities
 
+## Query the facts
+
+Search the parsed nodes without writing a rule.
+
+- [`rcanary_facts()`](https://rootcoder007.github.io/rcanary/reference/rcanary_facts.md)
+  : Collect the facts of an R file
+- [`rcanary_query()`](https://rootcoder007.github.io/rcanary/reference/rcanary_query.md)
+  : Query the facts of an R file
+
 ## Syntax tree and slices
 
 Parse R into a positioned tree, and slice a position back to its

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,13 @@
       <small>Source: <a href="https://github.com/rootcoder007/rcanary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="rcanary-070">rcanary 0.7.0<a class="anchor" aria-label="anchor" href="#rcanary-070"></a></h2>
+<ul><li>
+<code><a href="../reference/rcanary_slice.html">rcanary_slice()</a></code> gains <code>control = TRUE</code>: it now carries the <code>if</code> conditions and loop headers that guard the target, as a conservative backward walk of the CFG. <code>control = FALSE</code> returns the previous data-only slice.</li>
+<li>
+<code><a href="../reference/rcanary_facts.html">rcanary_facts()</a></code> and <code><a href="../reference/rcanary_query.html">rcanary_query()</a></code> expose the parsed facts as a table (call, assignment, function, symbol) so code can be searched without writing a rule.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="rcanary-060">rcanary 0.6.0<a class="anchor" aria-label="anchor" href="#rcanary-060"></a></h2>
 <ul><li>The SCA check reads Python pins as well: <code>requirements.txt</code> (<code>==</code> only; a range is not a release), <code>poetry.lock</code>, <code>uv.lock</code> and <code>Pipfile.lock</code>. Each package is queried against OSV with its own ecosystem (CRAN or PyPI), which is the mcp/wcmatch class of pinned transitive dependency.</li>

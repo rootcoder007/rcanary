@@ -1,5 +1,17 @@
 # Changelog
 
+## rcanary 0.7.0
+
+- [`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)
+  gains `control = TRUE`: it now carries the `if` conditions and loop
+  headers that guard the target, as a conservative backward walk of the
+  CFG. `control = FALSE` returns the previous data-only slice.
+- [`rcanary_facts()`](https://rootcoder007.github.io/rcanary/reference/rcanary_facts.md)
+  and
+  [`rcanary_query()`](https://rootcoder007.github.io/rcanary/reference/rcanary_query.md)
+  expose the parsed facts as a table (call, assignment, function,
+  symbol) so code can be searched without writing a rule.
+
 ## rcanary 0.6.0
 
 - The SCA check reads Python pins as well: `requirements.txt` (`==`

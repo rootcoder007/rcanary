@@ -2,13 +2,14 @@
 
 Builds the control-flow graph of the enclosing function and returns the
 statements whose definitions reach the expression at \`line\` and
-\`col\`. This is a data slice: control dependencies are not included
-yet.
+\`col\`. With \`control = TRUE\` the slice also carries the conditions
+and loop headers that guard the target, using a conservative backward
+walk of the CFG, so it over-approximates control dependence.
 
 ## Usage
 
 ``` r
-rcanary_slice(path, line, col = 1L)
+rcanary_slice(path, line, col = 1L, control = TRUE)
 ```
 
 ## Arguments
@@ -24,6 +25,11 @@ rcanary_slice(path, line, col = 1L)
 - col:
 
   Column number. The first expression covering the position is used.
+
+- control:
+
+  Include the predicates that guard the target. Set to \`FALSE\` for the
+  data slice only.
 
 ## Value
 
