@@ -8,8 +8,9 @@
 # def-use slice and keeps the graph readable.
 #
 # Ceiling: intra-procedural only. A call is one node; the callee's slice is
-# available separately through its own CFG. Control dependence is not part of
-# the slice yet, so the result is the data slice, not FlowR's full slice.
+# available separately through its own CFG. Control dependence on request is a
+# conservative over-approximation (see rc_control_nodes), so the result is
+# still narrower than FlowR's full slice.
 
 rc_entry_node <- -1L
 rc_exit_node <- -2L
@@ -324,6 +325,53 @@ rc_slice_nodes <- function(cfg, reaching, target) {
   unique(keep)
 }
 
+# Conservative control dependence: walk the CFG backwards from the target to
+# the entry and collect a predicate for every node with more than one outgoing
+# edge, i.e. an `if` condition or a loop header. This over-approximates a
+# post-dominator test on purpose: any guard that is a backward CFG ancestor of
+# the target is kept even if some path from it bypasses the target, so the
+# slice can be wider than a true control-dependence slice but never narrower.
+# Each entry is list(header, pred): the guarding statement and the predicate
+# (condition or sequence) expression node to report.
+rc_control_nodes <- function(ast, cfg, target) {
+  preds <- split(cfg$edges$from, cfg$edges$to)
+  out_deg <- table(cfg$edges$from)
+  out <- list()
+  queue <- target
+  seen <- integer()
+  while (length(queue)) {
+    n <- queue[[1L]]
+    queue <- queue[-1L]
+    if (n %in% seen || n == rc_entry_node) {
+      next
+    }
+    seen <- c(seen, n)
+    p <- preds[[as.character(n)]]
+    if (length(p)) {
+      queue <- c(queue, p)
+    }
+    deg <- out_deg[as.character(n)]
+    if (!is.null(deg) && !is.na(deg) && deg > 1L) {
+      out[[length(out) + 1L]] <- list(header = rc_branch_header(ast, cfg, n),
+                                      pred = rc_node_exprs(ast, n))
+    }
+  }
+  out
+}
+
+# The statement that owns a branch node: an `if`'s condition belongs to its
+# `if` node, a loop header is its own.
+rc_branch_header <- function(ast, cfg, n) {
+  parent <- unname(ast$parent[as.character(n)])
+  if (is.null(parent) || is.na(parent) || !(parent %in% cfg$nodes)) {
+    return(n)
+  }
+  if ("IF" %in% rc_tok(ast, rc_kids(ast, parent))) {
+    return(parent)
+  }
+  n
+}
+
 rc_enclosing_scope <- function(ast, id) {
   cur <- id
   while (TRUE) {
@@ -357,12 +405,16 @@ rc_statement_node <- function(ast, cfg, id) {
 #'
 #' Builds the control-flow graph of the enclosing function and returns the
 #' statements whose definitions reach the expression at `line` and `col`.
-#' This is a data slice: control dependencies are not included yet.
+#' With `control = TRUE` the slice also carries the conditions and loop
+#' headers that guard the target, using a conservative backward walk of the
+#' CFG, so it over-approximates control dependence.
 #'
 #' @param path R source file.
 #' @param line Line number inside the file.
 #' @param col Column number. The first expression covering the position is
 #'   used.
+#' @param control Include the predicates that guard the target. Set to `FALSE`
+#'   for the data slice only.
 #' @return A data frame with `line`, `col` and `text`, one row per statement
 #'   in the slice.
 #' @examples
@@ -370,7 +422,7 @@ rc_statement_node <- function(ast, cfg, id) {
 #' writeLines(c("x <- commandArgs(TRUE)", "y <- 1", "system(x)"), file)
 #' rcanary_slice(file, 3)
 #' @export
-rcanary_slice <- function(path, line, col = 1L) {
+rcanary_slice <- function(path, line, col = 1L, control = TRUE) {
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
   ast <- rcanary_parse(paste(lines, collapse = "\n"), file = path)
   target <- rc_node_at(ast, line, col)
@@ -385,6 +437,16 @@ rcanary_slice <- function(path, line, col = 1L) {
   }
   reaching <- rc_reaching(ast, cfg)
   keep <- unique(c(rc_slice_nodes(cfg, reaching, node), node))
+  if (isTRUE(control)) {
+    for (ctrl in rc_control_nodes(ast, cfg, node)) {
+      # A guard already in the slice as a statement node carries its own text,
+      # so only add the predicate when its header is missing.
+      if (!(ctrl$header %in% keep)) {
+        keep <- c(keep, ctrl$pred)
+      }
+    }
+  }
+  keep <- unique(keep)
   keep <- keep[order(
     vapply(keep, function(n) rc_line(ast, n), integer(1)),
     vapply(keep, function(n) rc_col(ast, n), integer(1))
