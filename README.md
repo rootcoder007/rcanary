@@ -56,11 +56,18 @@ Rscript -e 'rcanary::rcanary_main()' scan . --min-level error
 Rscript -e 'rcanary::rcanary_main()' scan . --format json --output rcanary.json
 ```
 
+Slice a finding back to the statements that produce it:
+
+```sh
+Rscript -e 'rcanary::rcanary_main()' slice R/run.R:42
+```
+
 From R:
 
 ```r
 result <- rcanary_scan(".")
 result                      # findings by file and line
+rcanary_slice("R/run.R", 42) # statements that reach line 42
 as.data.frame(result)       # the findings as a data frame
 rcanary_sarif(result)        # the SARIF document
 rcanary_gitlab(result)       # the GitLab SAST document

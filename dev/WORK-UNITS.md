@@ -37,3 +37,8 @@ macOS and Windows and the rule has a line in `docs/CWE-COVERAGE.md`.
       an up-to-date lockfile reports nothing.
 - [ ] U12 Query API over the extracted facts (CodeQL-shaped select/where),
       so a user can write a rule without editing the package.
+- [x] U13 CFG, reaching definitions and a data slice. `rcanary_slice()` and
+      `rcanary slice PATH:LINE`. Acceptance: overwritten definitions are
+      excluded, both branches of an `if` are included, a loop's back edge and
+      loop-variable definition are included, the slice works inside a
+      function, and a position in leading whitespace snaps to the statement.

@@ -1,3 +1,13 @@
+# rcanary 0.3.0
+
+* Control-flow graph for R functions and top-level scripts: sequence, `if`,
+  `for`, `while`, `repeat`, `break`, `next`, `return` and `{ }`.
+* Reaching-definition analysis over the CFG, so a slice distinguishes a
+  variable's live definition from an overwritten one.
+* `rcanary_slice(path, line, col)` and `rcanary slice PATH:LINE[:COL]` return
+  the statements whose definitions reach a position. This is a data slice;
+  control dependence is not included yet.
+
 # rcanary 0.2.0
 
 * C/C++ extractor for `src/` and `inst/include/`: `gets()` (RC3001),

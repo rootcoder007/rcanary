@@ -34,6 +34,26 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     print(rcanary_rules()[, c("id", "slug", "level", "cwe")], row.names = FALSE)
     return(0L)
   }
+  if (identical(args[[1L]], "slice")) {
+    if (length(args) < 2L) {
+      return(rc_fail("slice needs PATH:LINE[:COL]"))
+    }
+    parts <- strsplit(args[[2L]], ":", fixed = TRUE)[[1L]]
+    if (length(parts) < 2L || is.na(suppressWarnings(as.integer(parts[[2L]])))) {
+      return(rc_fail("slice needs PATH:LINE[:COL]"))
+    }
+    line <- as.integer(parts[[2L]])
+    col <- if (length(parts) >= 3L) as.integer(parts[[3L]]) else 1L
+    out <- tryCatch(
+      rcanary_slice(parts[[1L]], line, col),
+      error = function(e) e
+    )
+    if (inherits(out, "error")) {
+      return(rc_fail(conditionMessage(out)))
+    }
+    print(out, row.names = FALSE)
+    return(0L)
+  }
   if (identical(args[[1L]], "scan")) {
     args <- args[-1L]
   }
@@ -151,6 +171,7 @@ rc_rows <- function(df) {
 rc_usage <- function() {
   paste0(
     "usage: rcanary scan [PATH...] [options]\n",
+    "       rcanary slice PATH:LINE[:COL]\n",
     "       rcanary rules\n",
     "       rcanary --version\n\n",
     "options:\n",

@@ -38,7 +38,9 @@ Built and tested locally:
    non-literal `printf`/`Rprintf`, `system`/`popen` and `mktemp` in `src/`
    and `inst/include/` (RC3001-RC3006). Still missing: argument taint from R
    into an exported Rcpp function (U2), types, macros, and function pointers.
-2. Flow-insensitive scopes over-approximate; no CFG/SSA.
+2. Taint is still flow-insensitive; the CFG, reaching definitions and a
+   data slice exist (rcanary_slice), but control dependence is not part of
+   the slice and the taint engine does not yet use the CFG.
 3. CRAN is blocked by the proprietary licence. Options: dual licence
    (AGPL-3.0-or-later for the open core plus a commercial licence) or keep
    proprietary and distribute through GitHub/r-universe only.
