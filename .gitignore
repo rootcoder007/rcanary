@@ -10,4 +10,4 @@ docs/*
 *.Rcheck/
 quarry.sarif
 gl-sast-report.json
-cobertura.xml
+cobertura.xmlsite/

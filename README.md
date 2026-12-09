@@ -38,16 +38,16 @@ install.packages(".", repos = NULL, type = "source")
 
 ```sh
 # whole package
-Rscript -e 'quarry::quarry_main()' --args scan .
+Rscript -e 'quarry::quarry_main()' scan .
 
 # one file, SARIF on stdout
-Rscript -e 'quarry::quarry_main()' --args scan R/run.R --format sarif
+Rscript -e 'quarry::quarry_main()' scan R/run.R --format sarif
 
 # fail the build on errors only
-Rscript -e 'quarry::quarry_main()' --args scan . --min-level error
+Rscript -e 'quarry::quarry_main()' scan . --min-level error
 
 # machine report
-Rscript -e 'quarry::quarry_main()' --args scan . --format json --output quarry.json
+Rscript -e 'quarry::quarry_main()' scan . --format json --output quarry.json
 ```
 
 From R:
@@ -81,7 +81,7 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
       - run: Rscript -e 'install.packages("quarry", repos = "https://cloud.r-project.org")'
       - run: |
-          Rscript -e 'quarry::quarry_main()' --args scan . \
+          Rscript -e 'quarry::quarry_main()' scan . \
             --format sarif --output quarry.sarif --exit-zero
       - uses: github/codeql-action/upload-sarif@v3
         with:
@@ -105,7 +105,7 @@ quarry:
   image: r-base:4.5.3
   script:
     - Rscript -e 'install.packages("quarry")'
-    - Rscript -e 'quarry::quarry_main()' --args scan . --format gitlab --output gl-sast-report.json --exit-zero
+    - Rscript -e 'quarry::quarry_main()' scan . --format gitlab --output gl-sast-report.json --exit-zero
   artifacts:
     reports:
       sast: gl-sast-report.json

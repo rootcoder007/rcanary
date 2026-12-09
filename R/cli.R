@@ -4,10 +4,9 @@
 #'
 #' Runs \code{scan}, \code{rules} or \code{version} from \code{commandArgs()}. The installed
 #' `exec/quarry` wrapper calls this function, and so does
-#' `Rscript -e 'quarry::quarry_main()' --args scan .`.
+#' `Rscript -e 'quarry::quarry_main()' scan .`.
 #'
-#' @param args Character vector of arguments, without the leading
-#'   `--args`.
+#' @param args Character vector of arguments, as Rscript passes them.
 #' @return `quarry_main()` exits with a status; `quarry_cli()` returns the
 #'   status as an integer so it can be tested.
 #' @examples
@@ -20,6 +19,9 @@ quarry_main <- function(args = commandArgs(trailingOnly = TRUE)) {
 #' @rdname quarry_main
 #' @export
 quarry_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
+  if (length(args) && identical(args[[1L]], "--args")) {
+    args <- args[-1L]
+  }
   if (!length(args) || args[[1L]] %in% c("-h", "--help", "help")) {
     cat(qy_usage())
     return(0L)

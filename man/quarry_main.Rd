@@ -10,8 +10,7 @@ quarry_main(args = commandArgs(trailingOnly = TRUE))
 quarry_cli(args = commandArgs(trailingOnly = TRUE))
 }
 \arguments{
-\item{args}{Character vector of arguments, without the leading
-`--args`.}
+\item{args}{Character vector of arguments, as Rscript passes them.}
 }
 \value{
 `quarry_main()` exits with a status; `quarry_cli()` returns the
@@ -20,7 +19,7 @@ quarry_cli(args = commandArgs(trailingOnly = TRUE))
 \description{
 Runs \code{scan}, \code{rules} or \code{version} from \code{commandArgs()}. The installed
 `exec/quarry` wrapper calls this function, and so does
-`Rscript -e 'quarry::quarry_main()' --args scan .`.
+`Rscript -e 'quarry::quarry_main()' scan .`.
 }
 \examples{
 quarry_cli("--version")

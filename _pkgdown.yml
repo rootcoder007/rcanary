@@ -1,4 +1,5 @@
 url: https://rootcoder007.github.io/quarry/
+destination: site
 
 template:
   bootstrap: 5

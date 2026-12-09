@@ -63,7 +63,7 @@ Built and tested locally:
 Rscript -e 'testthat::test_local()'
 Rscript -e 'lintr::lint_package()'
 Rscript -e 'goodpractice::gp(".")'   # failed_checks() is the verdict
-Rscript -e 'quarry::quarry_main()' --args scan R tests --min-level error
+Rscript -e 'quarry::quarry_main()' scan R tests --min-level error
 ```
 
 CI: <https://github.com/rootcoder007/quarry/actions>

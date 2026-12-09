@@ -47,5 +47,5 @@ runs:
     - name: Scan
       shell: bash
       run: |
-        Rscript -e 'quarry::quarry_main()' --args scan "${{ inputs.path }}" \
+        Rscript -e 'quarry::quarry_main()' scan "${{ inputs.path }}" \
           --format sarif --output "${{ inputs.sarif-file }}" ${{ inputs.args }}

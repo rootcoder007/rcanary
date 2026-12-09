@@ -4,5 +4,5 @@ COPY . /pkg
 RUN R CMD INSTALL /pkg && rm -rf /pkg
 
 WORKDIR /src
-ENTRYPOINT ["Rscript", "-e", "quarry::quarry_main()", "--args"]
+ENTRYPOINT ["Rscript", "-e", "quarry::quarry_main()"]
 CMD ["scan", "."]

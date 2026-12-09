@@ -30,7 +30,7 @@ jobs:
 
       - name: Scan the analyser with the analyser
         run: |
-          Rscript -e 'quarry::quarry_main()' --args \
+          Rscript -e 'quarry::quarry_main()' \
             scan R tests --format sarif --output quarry.sarif --exit-zero
 
       - name: Upload SARIF
@@ -41,4 +41,4 @@ jobs:
 
       - name: Gate on errors
         run: |
-          Rscript -e 'quarry::quarry_main()' --args scan R tests --min-level error
+          Rscript -e 'quarry::quarry_main()' scan R tests --min-level error

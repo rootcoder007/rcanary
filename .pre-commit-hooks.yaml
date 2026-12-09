@@ -1,7 +1,7 @@
 - id: quarry
   name: quarry
   description: Semantic code analysis and taint tracking for R
-  entry: Rscript -e 'quarry::quarry_main()' --args scan
+  entry: Rscript -e 'quarry::quarry_main()' scan
   language: system
   files: '\.(R|r|Rmd|rmd|qmd|Qmd|Rnw|rnw)$'
   pass_filenames: true
