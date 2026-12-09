@@ -136,8 +136,8 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
     stringsAsFactors = FALSE
   )
   old <- options(rcanary.osv_query = function(pkgs) {
-      seen$pkgs <- pkgs
-      finding
+    seen$pkgs <- pkgs
+    finding
   })
   on.exit(options(old), add = TRUE)
 
@@ -165,8 +165,8 @@ test_that("the locked version wins over the declared constraint", {
   seen <- new.env(parent = emptyenv())
 
   old <- options(rcanary.osv_query = function(pkgs) {
-      seen$pkgs <- pkgs
-      empty_findings_frame()
+    seen$pkgs <- pkgs
+    empty_findings_frame()
   })
   on.exit(options(old), add = TRUE)
 
@@ -303,8 +303,8 @@ test_that("rcanary_sca queries R and Python packages with their ecosystem", {
   seen <- new.env(parent = emptyenv())
 
   old <- options(rcanary.osv_query = function(pkgs) {
-      seen$pkgs <- pkgs
-      empty_findings_frame()
+    seen$pkgs <- pkgs
+    empty_findings_frame()
   })
   on.exit(options(old), add = TRUE)
 
