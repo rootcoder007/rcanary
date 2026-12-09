@@ -1,5 +1,30 @@
 # Changelog
 
+## rcanary 0.4.0
+
+- Eight more R rules: zip-slip in
+  [`untar()`](https://rdrr.io/r/utils/untar.html)/[`unzip()`](https://rdrr.io/r/utils/unzip.html)
+  (RC1009), disabled TLS verification (RC1010), a predictable RNG
+  building a secret (RC1011), a shared temporary directory (RC1012), a
+  world-writable mode (RC1013), request data rendered as HTML (RC1014),
+  request data controlling an outbound URL (RC1015), and request data
+  controlling a regex (RC1016).
+- [`htmltools::htmlEscape()`](https://rstudio.github.io/htmltools/reference/htmlEscape.html)
+  clears the HTML taint.
+
+## rcanary 0.3.0
+
+- Control-flow graph for R functions and top-level scripts: sequence,
+  `if`, `for`, `while`, `repeat`,
+  [`break`](https://rdrr.io/r/base/Control.html),
+  [`next`](https://rdrr.io/r/base/Control.html), `return` and
+  [`{ }`](https://rdrr.io/r/base/Paren.html).
+- Reaching-definition analysis over the CFG, so a slice distinguishes a
+  variable’s live definition from an overwritten one.
+- `rcanary_slice(path, line, col)` and `rcanary slice PATH:LINE[:COL]`
+  return the statements whose definitions reach a position. This is a
+  data slice; control dependence is not included yet.
+
 ## rcanary 0.2.0
 
 - C/C++ extractor for `src/` and `inst/include/`: `gets()` (RC3001),

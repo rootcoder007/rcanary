@@ -29,4 +29,8 @@ rules[rules$level == "error", c("id", "slug", "cwe")]
 #> 13 RC3001                    gets CWE-242
 #> 16 RC3004           format-string CWE-134
 #> 17 RC3005     c-command-injection  CWE-78
+#> 19 RC1009                zip-slip  CWE-22
+#> 20 RC1010    tls-verification-off CWE-295
+#> 24 RC1014               shiny-xss  CWE-79
+#> 25 RC1015                    ssrf CWE-918
 ```

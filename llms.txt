@@ -29,6 +29,14 @@ install.packages(".", repos = NULL, type = "source")
 | RC1006 | CWE-798 | error | Credential literals assigned to `password`, `token`, `api_key` |
 | RC1007 | CWE-327 | warning | MD5, SHA-1 and CRC32 |
 | RC1008 | CWE-94 | error | [`Rcpp::sourceCpp()`](https://rdrr.io/pkg/Rcpp/man/sourceCpp.html), `cppFunction()`, `evalCpp()` and `inline::cfunction()` on untrusted code |
+| RC1009 | CWE-22 | error | [`untar()`](https://rdrr.io/r/utils/untar.html) / [`unzip()`](https://rdrr.io/r/utils/unzip.html) on a tainted archive |
+| RC1010 | CWE-295 | error | `ssl_verifypeer = 0` in httr/curl |
+| RC1011 | CWE-330 | warning | [`sample()`](https://rdrr.io/r/base/sample.html) / [`runif()`](https://rdrr.io/r/stats/Uniform.html) building a secret |
+| RC1012 | CWE-377 | warning | [`tempfile()`](https://rdrr.io/r/base/tempfile.html) in `/tmp` or a tainted directory |
+| RC1013 | CWE-732 | warning | `Sys.chmod(mode = "0777")` |
+| RC1014 | CWE-79 | error | `HTML()` on request data |
+| RC1015 | CWE-918 | error | `httr`/`curl` URL from request data |
+| RC1016 | CWE-1333 | warning | [`grepl()`](https://rdrr.io/r/base/grep.html) pattern from request data |
 | RC3001 | CWE-242 | error | `gets()` |
 | RC3002 | CWE-120 | warning | `strcpy()` / `strcat()` |
 | RC3003 | CWE-120 | warning | [`sprintf()`](https://rdrr.io/r/base/sprintf.html) into a fixed buffer |
@@ -59,12 +67,19 @@ Rscript -e 'rcanary::rcanary_main()' scan . --min-level error
 Rscript -e 'rcanary::rcanary_main()' scan . --format json --output rcanary.json
 ```
 
+Slice a finding back to the statements that produce it:
+
+``` sh
+Rscript -e 'rcanary::rcanary_main()' slice R/run.R:42
+```
+
 From R:
 
 ``` r
 
 result <- rcanary_scan(".")
 result                      # findings by file and line
+rcanary_slice("R/run.R", 42) # statements that reach line 42
 as.data.frame(result)       # the findings as a data frame
 rcanary_sarif(result)        # the SARIF document
 rcanary_gitlab(result)       # the GitLab SAST document
@@ -214,12 +229,15 @@ The catalogue and the output formats.
 - [`rcanary_gitlab()`](https://rootcoder007.github.io/rcanary/reference/rcanary_gitlab.md)
   : Convert a scan result to GitLab SAST JSON
 
-## Syntax tree
+## Syntax tree and slices
 
-Parse R into a positioned tree.
+Parse R into a positioned tree, and slice a position back to its
+definitions.
 
 - [`rcanary_parse()`](https://rootcoder007.github.io/rcanary/reference/rcanary_parse.md)
   : Parse R source into a positioned syntax tree
+- [`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)
+  : Program slice for a position in an R file
 
 ## Command line
 

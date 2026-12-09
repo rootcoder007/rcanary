@@ -18,12 +18,15 @@ The catalogue and the output formats.
 - [`rcanary_gitlab()`](https://rootcoder007.github.io/rcanary/reference/rcanary_gitlab.md)
   : Convert a scan result to GitLab SAST JSON
 
-## Syntax tree
+## Syntax tree and slices
 
-Parse R into a positioned tree.
+Parse R into a positioned tree, and slice a position back to its
+definitions.
 
 - [`rcanary_parse()`](https://rootcoder007.github.io/rcanary/reference/rcanary_parse.md)
   : Parse R source into a positioned syntax tree
+- [`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)
+  : Program slice for a position in an R file
 
 ## Command line
 

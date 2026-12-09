@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rcanary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,19 @@
       <small>Source: <a href="https://github.com/rootcoder007/rcanary/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="rcanary-040">rcanary 0.4.0<a class="anchor" aria-label="anchor" href="#rcanary-040"></a></h2>
+<ul><li>Eight more R rules: zip-slip in <code><a href="https://rdrr.io/r/utils/untar.html" class="external-link">untar()</a></code>/<code><a href="https://rdrr.io/r/utils/unzip.html" class="external-link">unzip()</a></code> (RC1009), disabled TLS verification (RC1010), a predictable RNG building a secret (RC1011), a shared temporary directory (RC1012), a world-writable mode (RC1013), request data rendered as HTML (RC1014), request data controlling an outbound URL (RC1015), and request data controlling a regex (RC1016).</li>
+<li>
+<code><a href="https://rstudio.github.io/htmltools/reference/htmlEscape.html" class="external-link">htmltools::htmlEscape()</a></code> clears the HTML taint.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="rcanary-030">rcanary 0.3.0<a class="anchor" aria-label="anchor" href="#rcanary-030"></a></h2>
+<ul><li>Control-flow graph for R functions and top-level scripts: sequence, <code>if</code>, <code>for</code>, <code>while</code>, <code>repeat</code>, <code><a href="https://rdrr.io/r/base/Control.html" class="external-link">break</a></code>, <code><a href="https://rdrr.io/r/base/Control.html" class="external-link">next</a></code>, <code>return</code> and <code><a href="https://rdrr.io/r/base/Paren.html" class="external-link">{ }</a></code>.</li>
+<li>Reaching-definition analysis over the CFG, so a slice distinguishes a variable’s live definition from an overwritten one.</li>
+<li>
+<code>rcanary_slice(path, line, col)</code> and <code>rcanary slice PATH:LINE[:COL]</code> return the statements whose definitions reach a position. This is a data slice; control dependence is not included yet.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="rcanary-020">rcanary 0.2.0<a class="anchor" aria-label="anchor" href="#rcanary-020"></a></h2>
 <ul><li>C/C++ extractor for <code>src/</code> and <code>inst/include/</code>: <code>gets()</code> (RC3001), unbounded <code>strcpy()</code>/<code>strcat()</code> (RC3002), unbounded <code><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf()</a></code> (RC3003), non-literal <code>printf()</code>/<code>Rprintf()</code> format strings (RC3004), non-literal <code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>/<code>popen()</code> commands (RC3005), and <code>mktemp()</code>/<code>tmpnam()</code> (RC3006).</li>
