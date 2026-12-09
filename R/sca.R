@@ -336,7 +336,7 @@ rc_osv_fixed <- function(vuln, package) {
   if (!length(fixed)) {
     return(NA_character_)
   }
-  paste(fixed, collapse = ", ")
+  toString(fixed)
 }
 
 # The batch endpoint only returns identifiers, so each advisory is fetched
@@ -345,8 +345,8 @@ rc_osv_fixed <- function(vuln, package) {
 rc_osv_detail <- function(ids) {
   details <- list()
   for (id in ids) {
-    details[[id]] <- rc_osv_request(paste0(
-      rc_osv_url(), "/vulns/", utils::URLencode(id, reserved = TRUE)
+    details[[id]] <- rc_osv_request(sprintf(
+      "%s/vulns/%s", rc_osv_url(), utils::URLencode(id, reserved = TRUE)
     ))
   }
   details
@@ -380,7 +380,7 @@ rc_osv_query <- function(pkgs) {
     query
   })
   body <- jsonlite::toJSON(list(queries = queries), auto_unbox = TRUE, null = "null")
-  parsed <- rc_osv_request(paste0(rc_osv_url(), "/querybatch"), body)
+  parsed <- rc_osv_request(sprintf("%s/querybatch", rc_osv_url()), body)
   if (is.null(parsed) || is.null(parsed$results)) {
     return(empty)
   }

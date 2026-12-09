@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
+internal <- function(name, ...) {
+  getFromNamespace(name, "rcanary")(...)
+}
+
 write_sca_description <- function(dir, lines = NULL) {
   if (is.null(lines)) {
     lines <- c(
@@ -60,10 +64,10 @@ test_that("dependency fields are parsed with their version constraints", {
   dir.create(dir)
   write_sca_description(dir)
 
-  deps <- rcanary:::rc_parse_deps(dir)
+  deps <- internal("rc_parse_deps", dir)
 
   expect_s3_class(deps, "data.frame")
-  expect_identical(names(deps), c("package", "version", "source"))
+  expect_named(deps, c("package", "version", "source"))
   expect_identical(nrow(deps), 6L)
   expect_false("R" %in% deps$package)
   expect_setequal(
@@ -91,18 +95,18 @@ test_that("a path to a DESCRIPTION file is accepted", {
   dir.create(dir)
   file <- write_sca_description(dir)
 
-  expect_identical(rcanary:::rc_parse_deps(file), rcanary:::rc_parse_deps(dir))
+  expect_identical(internal("rc_parse_deps", file), internal("rc_parse_deps", dir))
 })
 
 test_that("a missing DESCRIPTION yields an empty typed frame", {
   dir <- tempfile("rcanary-sca")
   dir.create(dir)
 
-  deps <- rcanary:::rc_parse_deps(dir)
-  expect_identical(names(deps), c("package", "version", "source"))
+  deps <- internal("rc_parse_deps", dir)
+  expect_named(deps, c("package", "version", "source"))
   expect_identical(nrow(deps), 0L)
 
-  expect_identical(nrow(rcanary:::rc_read_renv(dir)), 0L)
+  expect_identical(nrow(internal("rc_read_renv", dir)), 0L)
 })
 
 test_that("renv.lock pins are read as packages with versions", {
@@ -111,9 +115,9 @@ test_that("renv.lock pins are read as packages with versions", {
   dir.create(dir)
   write_sca_lock(dir)
 
-  lock <- rcanary:::rc_read_renv(dir)
+  lock <- internal("rc_read_renv", dir)
 
-  expect_identical(names(lock), c("package", "version", "source"))
+  expect_named(lock, c("package", "version", "source"))
   expect_identical(lock$package, c("cli", "rlang"))
   expect_identical(lock$version, c("3.6.2", "1.1.4"))
   expect_identical(lock$source, c("renv", "renv"))
@@ -144,8 +148,8 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
   findings <- rcanary_sca(dir)
 
   expect_identical(findings, finding)
-  expect_identical(
-    names(findings),
+  expect_named(
+    findings,
     c("package", "version", "id", "summary", "severity", "fixed")
   )
   expect_identical(nrow(seen$pkgs), 6L)
@@ -186,7 +190,7 @@ test_that("a clean project returns no findings", {
   on.exit(options(old), add = TRUE)
 
   findings <- rcanary_sca(dir)
-  expect_identical(names(findings), names(empty_findings_frame()))
+  expect_named(findings, names(empty_findings_frame()))
   expect_identical(nrow(findings), 0L)
 })
 
@@ -195,14 +199,14 @@ test_that("a directory without dependencies is checked without a request", {
   dir.create(dir)
 
   findings <- rcanary_sca(dir)
-  expect_identical(names(findings), names(empty_findings_frame()))
+  expect_named(findings, names(empty_findings_frame()))
   expect_identical(nrow(findings), 0L)
 })
 
 test_that("rc_osv_query returns an empty typed frame without packages", {
   empty <- empty_findings_frame()
-  expect_identical(rcanary:::rc_osv_query(empty[, c("package", "version")]), empty)
-  expect_identical(rcanary:::rc_osv_query(data.frame(package = "cli")), empty)
+  expect_identical(internal("rc_osv_query", empty[, c("package", "version")]), empty)
+  expect_identical(internal("rc_osv_query", data.frame(package = "cli")), empty)
 })
 
 test_that("advisory details are flattened into severity and fixed columns", {
@@ -224,13 +228,13 @@ test_that("advisory details are flattened into severity and fixed columns", {
       )
     )
   )
-  expect_identical(rcanary:::rc_osv_severity(vuln), "HIGH")
-  expect_identical(rcanary:::rc_osv_fixed(vuln, "demo"), "1.2.3")
+  expect_identical(internal("rc_osv_severity", vuln), "HIGH")
+  expect_identical(internal("rc_osv_fixed", vuln, "demo"), "1.2.3")
 
   cvss <- list(severity = list(list(type = "CVSS_V3", score = "CVSS:3.1/AV:N/AC:L")))
-  expect_identical(rcanary:::rc_osv_severity(cvss), "CVSS:3.1/AV:N/AC:L")
-  expect_true(is.na(rcanary:::rc_osv_severity(list())))
-  expect_true(is.na(rcanary:::rc_osv_fixed(list(id = "x"), "demo")))
+  expect_identical(internal("rc_osv_severity", cvss), "CVSS:3.1/AV:N/AC:L")
+  expect_true(is.na(internal("rc_osv_severity", list())))
+  expect_true(is.na(internal("rc_osv_fixed", list(id = "x"), "demo")))
 })
 test_that("requirements.txt pins are read and ranges are skipped", {
   dir <- tempfile("rcanary-sca")
@@ -243,8 +247,8 @@ test_that("requirements.txt pins are read and ranges are skipped", {
     "-r other.txt"
   ), file.path(dir, "requirements.txt"))
 
-  deps <- rcanary:::rc_parse_requirements(dir)
-  expect_identical(names(deps), c("package", "version", "source"))
+  deps <- internal("rc_parse_requirements", dir)
+  expect_named(deps, c("package", "version", "source"))
   expect_identical(deps$package, c("cli", "requests"))
   expect_identical(deps$version, c("3.6.2", "2.31.0"))
   expect_identical(unique(deps$source), "requirements")
@@ -268,11 +272,11 @@ test_that("poetry and uv locks are read from the package blocks", {
     'version = "2.0.7"'
   ), file.path(dir, "uv.lock"))
 
-  poetry <- rcanary:::rc_parse_toml_lock(file.path(dir, "poetry.lock"), "poetry.lock")
+  poetry <- internal("rc_parse_toml_lock", file.path(dir, "poetry.lock"), "poetry.lock")
   expect_identical(poetry$package, c("mcp", "wcmatch"))
   expect_identical(poetry$version, c("1.29.0", "8.5.2"))
 
-  uv <- rcanary:::rc_parse_toml_lock(file.path(dir, "uv.lock"), "uv.lock")
+  uv <- internal("rc_parse_toml_lock", file.path(dir, "uv.lock"), "uv.lock")
   expect_identical(uv$package, "urllib3")
   expect_identical(uv$version, "2.0.7")
 })
@@ -290,7 +294,7 @@ test_that("Pipfile.lock versions are read", {
     "}"
   ), file.path(dir, "Pipfile.lock"))
 
-  deps <- rcanary:::rc_parse_pipfile(dir)
+  deps <- internal("rc_parse_pipfile", dir)
   expect_identical(deps$package, "flask")
   expect_identical(deps$version, "3.0.0")
 })
