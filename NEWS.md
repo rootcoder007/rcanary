@@ -1,3 +1,10 @@
+# rcanary 0.6.0
+
+* The SCA check reads Python pins as well: `requirements.txt` (`==` only; a
+  range is not a release), `poetry.lock`, `uv.lock` and `Pipfile.lock`. Each
+  package is queried against OSV with its own ecosystem (CRAN or PyPI), which
+  is the mcp/wcmatch class of pinned transitive dependency.
+
 # rcanary 0.5.0
 
 * `rcanary_sca()` checks declared dependencies against the OSV database:

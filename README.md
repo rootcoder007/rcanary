@@ -70,7 +70,7 @@ Slice a finding back to the statements that produce it:
 Rscript -e 'rcanary::rcanary_main()' slice R/run.R:42
 ```
 
-Known CVEs in declared dependencies (opt-in, OSV):
+Known CVEs in declared dependencies (opt-in, OSV; R and Python lockfiles):
 
 ```sh
 Rscript -e 'rcanary::rcanary_main()' sca .

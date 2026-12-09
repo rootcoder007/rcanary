@@ -42,3 +42,7 @@ macOS and Windows and the rule has a line in `docs/CWE-COVERAGE.md`.
       excluded, both branches of an `if` are included, a loop's back edge and
       loop-variable definition are included, the slice works inside a
       function, and a position in leading whitespace snaps to the statement.
+- [x] U15 Python lockfile SCA. requirements.txt (== only), poetry.lock,
+      uv.lock and Pipfile.lock are queried with ecosystem PyPI. Acceptance:
+      pinned mcp/wcmatch versions are returned, a range is skipped, and the
+      CRAN path is unchanged.

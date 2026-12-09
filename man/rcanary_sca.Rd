@@ -15,10 +15,11 @@ A data.frame with columns `package`, `version`, `id` (the OSV
   repair the issue, or `NA`). Zero rows when nothing is found.
 }
 \description{
-An opt-in software-composition check: combines the dependencies declared
-in `DESCRIPTION` with the versions pinned in `renv.lock`, then asks the
-OSV database (<https://osv.dev>) for published vulnerabilities affecting
-those CRAN packages. It needs network access, the suggested `jsonlite`
+An opt-in software-composition check. It combines the dependencies declared
+in `DESCRIPTION` and the versions pinned in `renv.lock` with Python pins
+from `requirements.txt`, `poetry.lock`, `uv.lock` and `Pipfile.lock`, then
+asks the OSV database (<https://osv.dev>) for published vulnerabilities
+affecting those CRAN and PyPI packages. It needs network access, the suggested `jsonlite`
 package and the system `curl` binary; without them it returns no rows
 instead of failing.
 }

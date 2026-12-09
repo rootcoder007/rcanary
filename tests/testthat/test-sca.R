@@ -238,3 +238,86 @@ test_that("advisory details are flattened into severity and fixed columns", {
   expect_true(is.na(rcanary:::rc_osv_severity(list())))
   expect_true(is.na(rcanary:::rc_osv_fixed(list(id = "x"), "demo")))
 })
+test_that("requirements.txt pins are read and ranges are skipped", {
+  dir <- tempfile("rcanary-sca")
+  dir.create(dir)
+  writeLines(c(
+    "# comment",
+    "cli==3.6.2",
+    "rlang>=1.0.0",
+    "requests==2.31.0",
+    "-r other.txt"
+  ), file.path(dir, "requirements.txt"))
+
+  deps <- rcanary:::rc_parse_requirements(dir)
+  expect_identical(names(deps), c("package", "version", "source"))
+  expect_identical(deps$package, c("cli", "requests"))
+  expect_identical(deps$version, c("3.6.2", "2.31.0"))
+  expect_identical(unique(deps$source), "requirements")
+})
+
+test_that("poetry and uv locks are read from the package blocks", {
+  dir <- tempfile("rcanary-sca")
+  dir.create(dir)
+  writeLines(c(
+    "[[package]]",
+    'name = "mcp"',
+    'version = "1.29.0"',
+    "",
+    "[[package]]",
+    'name = "wcmatch"',
+    'version = "8.5.2"'
+  ), file.path(dir, "poetry.lock"))
+  writeLines(c(
+    "[[package]]",
+    'name = "urllib3"',
+    'version = "2.0.7"'
+  ), file.path(dir, "uv.lock"))
+
+  poetry <- rcanary:::rc_parse_toml_lock(file.path(dir, "poetry.lock"), "poetry.lock")
+  expect_identical(poetry$package, c("mcp", "wcmatch"))
+  expect_identical(poetry$version, c("1.29.0", "8.5.2"))
+
+  uv <- rcanary:::rc_parse_toml_lock(file.path(dir, "uv.lock"), "uv.lock")
+  expect_identical(uv$package, "urllib3")
+  expect_identical(uv$version, "2.0.7")
+})
+
+test_that("Pipfile.lock versions are read", {
+  skip_if_not_installed("jsonlite")
+  dir <- tempfile("rcanary-sca")
+  dir.create(dir)
+  writeLines(c(
+    "{",
+    '  "default": {',
+    '    "flask": { "version": "==3.0.0" }',
+    "  },",
+    '  "develop": {}',
+    "}"
+  ), file.path(dir, "Pipfile.lock"))
+
+  deps <- rcanary:::rc_parse_pipfile(dir)
+  expect_identical(deps$package, "flask")
+  expect_identical(deps$version, "3.0.0")
+})
+
+test_that("rcanary_sca queries R and Python packages with their ecosystem", {
+  dir <- tempfile("rcanary-sca")
+  dir.create(dir)
+  write_sca_description(dir)
+  writeLines("mcp==1.29.0", file.path(dir, "requirements.txt"))
+  seen <- new.env(parent = emptyenv())
+
+  local_mocked_bindings(
+    rc_osv_query = function(pkgs) {
+      seen$pkgs <- pkgs
+      empty_findings_frame()
+    },
+    .package = "rcanary"
+  )
+
+  rcanary_sca(dir)
+  expect_true(all(c("package", "version", "ecosystem") %in% names(seen$pkgs)))
+  expect_identical(seen$pkgs$ecosystem[seen$pkgs$package == "mcp"], "PyPI")
+  expect_identical(seen$pkgs$ecosystem[seen$pkgs$package == "cli"], "CRAN")
+})

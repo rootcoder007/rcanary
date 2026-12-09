@@ -149,6 +149,107 @@ rc_read_renv <- function(path) {
   deps
 }
 
+# Python lockfiles ------------------------------------------------------
+
+# requirements.txt is read strictly: only "name==version" lines are pinned
+# enough for a version query. Ranges are skipped because a range is not a
+# release, and querying a range as a version returns the wrong advisories.
+rc_parse_requirements <- function(path) {
+  file <- file.path(rc_project_dir(path), "requirements.txt")
+  empty <- rc_empty_deps()
+  if (!file.exists(file)) {
+    return(empty)
+  }
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  lines <- trimws(sub("#.*$", "", lines))
+  lines <- lines[nzchar(lines) & !startsWith(lines, "-")]
+  hit <- grepl("^[A-Za-z0-9_.-]+==", lines)
+  lines <- lines[hit]
+  if (!length(lines)) {
+    return(empty)
+  }
+  parts <- strsplit(lines, "==", fixed = TRUE)
+  data.frame(
+    package = vapply(parts, `[[`, character(1), 1L),
+    version = vapply(parts, `[[`, character(1), 2L),
+    source = "requirements",
+    stringsAsFactors = FALSE
+  )
+}
+
+# Poetry and uv lock files share the [[package]] block shape. Only the two
+# scalar fields are read; TOML nesting is irrelevant for a package/version
+# lookup. Ceiling: a name or version split across lines is missed.
+rc_parse_toml_lock <- function(file, source) {
+  empty <- rc_empty_deps()
+  if (!file.exists(file)) {
+    return(empty)
+  }
+  lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+  starts <- grep("^\\[\\[package\\]\\]", lines)
+  if (!length(starts)) {
+    return(empty)
+  }
+  ends <- c(starts[-1L] - 1L, length(lines))
+  rows <- lapply(seq_along(starts), function(i) {
+    block <- lines[starts[[i]]:ends[[i]]]
+    name_line <- grep("^name[[:space:]]*=", block, value = TRUE)
+    version_line <- grep("^version[[:space:]]*=", block, value = TRUE)
+    if (!length(name_line) || !length(version_line)) {
+      return(NULL)
+    }
+    name <- sub("^name[[:space:]]*=[[:space:]]*\"([^\"]+)\".*$", "\\1", name_line[[1L]])
+    version <- sub("^version[[:space:]]*=[[:space:]]*\"([^\"]+)\".*$", "\\1", version_line[[1L]])
+    data.frame(package = name, version = version, source = source,
+               stringsAsFactors = FALSE)
+  })
+  rows <- Filter(Negate(is.null), rows)
+  if (!length(rows)) {
+    return(empty)
+  }
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# Pipfile.lock is JSON: default and develop maps, each entry with
+# version = "==1.2.3".
+rc_parse_pipfile <- function(path) {
+  file <- file.path(rc_project_dir(path), "Pipfile.lock")
+  empty <- rc_empty_deps()
+  if (!file.exists(file) || !requireNamespace("jsonlite", quietly = TRUE)) {
+    return(empty)
+  }
+  lock <- tryCatch(jsonlite::fromJSON(file, simplifyVector = FALSE),
+                   error = function(e) NULL)
+  if (is.null(lock)) {
+    return(empty)
+  }
+  rows <- list()
+  for (section in c("default", "develop")) {
+    entries <- lock[[section]]
+    if (is.null(entries) || !length(entries)) {
+      next
+    }
+    for (name in names(entries)) {
+      version <- rc_first_chr(entries[[name]]$version)
+      version <- sub("^==", "", version)
+      if (!is.na(version) && nzchar(version)) {
+        rows[[length(rows) + 1L]] <- data.frame(
+          package = name, version = version, source = "Pipfile.lock",
+          stringsAsFactors = FALSE
+        )
+      }
+    }
+  }
+  if (!length(rows)) {
+    return(empty)
+  }
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
 # OSV -------------------------------------------------------------------
 
 rc_osv_url <- function() {
@@ -266,9 +367,10 @@ rc_osv_query <- function(pkgs) {
     return(empty)
   }
 
+  ecosystem <- if ("ecosystem" %in% names(pkgs)) pkgs$ecosystem else rep("CRAN", nrow(pkgs))
   queries <- lapply(seq_len(nrow(pkgs)), function(i) {
     query <- list(package = list(
-      ecosystem = "CRAN",
+      ecosystem = as.character(ecosystem[[i]]),
       name = as.character(pkgs$package[[i]])
     ))
     version <- pkgs$version[[i]]
@@ -337,10 +439,11 @@ rc_osv_query <- function(pkgs) {
 
 #' Check declared dependencies for known vulnerabilities
 #'
-#' An opt-in software-composition check: combines the dependencies declared
-#' in `DESCRIPTION` with the versions pinned in `renv.lock`, then asks the
-#' OSV database (<https://osv.dev>) for published vulnerabilities affecting
-#' those CRAN packages. It needs network access, the suggested `jsonlite`
+#' An opt-in software-composition check. It combines the dependencies declared
+#' in `DESCRIPTION` and the versions pinned in `renv.lock` with Python pins
+#' from `requirements.txt`, `poetry.lock`, `uv.lock` and `Pipfile.lock`, then
+#' asks the OSV database (<https://osv.dev>) for published vulnerabilities
+#' affecting those CRAN and PyPI packages. It needs network access, the suggested `jsonlite`
 #' package and the system `curl` binary; without them it returns no rows
 #' instead of failing.
 #'
@@ -359,14 +462,23 @@ rc_osv_query <- function(pkgs) {
 #' @export
 rcanary_sca <- function(path = ".") {
   stopifnot(is.character(path), length(path) == 1L, !is.na(path))
-  deps <- rc_parse_deps(path)
-  locked <- rc_read_renv(path)
-  pkgs <- if (nrow(locked)) rbind(deps, locked) else deps
+  project <- rc_project_dir(path)
+  cran <- rbind(rc_parse_deps(path), rc_read_renv(path))
+  cran$ecosystem <- rep("CRAN", nrow(cran))
+  python <- rbind(
+    rc_parse_requirements(path),
+    rc_parse_toml_lock(file.path(project, "poetry.lock"), "poetry.lock"),
+    rc_parse_toml_lock(file.path(project, "uv.lock"), "uv.lock"),
+    rc_parse_pipfile(path)
+  )
+  python$ecosystem <- rep("PyPI", nrow(python))
+  pkgs <- rbind(cran, python)
   if (!nrow(pkgs)) {
     return(rc_empty_findings())
   }
-  pkgs <- pkgs[!duplicated(pkgs$package, fromLast = TRUE),
-               c("package", "version"), drop = FALSE]
+  key <- paste(pkgs$package, pkgs$ecosystem, sep = "\u0001")
+  pkgs <- pkgs[!duplicated(key, fromLast = TRUE),
+               c("package", "version", "ecosystem"), drop = FALSE]
   rownames(pkgs) <- NULL
   rc_osv_query(pkgs)
 }
