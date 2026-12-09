@@ -19,37 +19,17 @@ install.packages(".", repos = NULL, type = "source")
 
 ## What it finds
 
-| Rule | CWE | Severity | What it catches |
-|----|----|----|----|
-| RC1001 | CWE-78 | error | [`commandArgs()`](https://rdrr.io/r/base/commandArgs.html), [`Sys.getenv()`](https://rdrr.io/r/base/Sys.getenv.html), Shiny/Plumber input reaching [`system()`](https://rdrr.io/r/base/system.html), [`system2()`](https://rdrr.io/r/base/system2.html), `shell()`, [`pipe()`](https://rdrr.io/r/base/connections.html) |
-| RC1002 | CWE-95 | error | Untrusted input, or `eval(parse())`, evaluated as R code |
-| RC1003 | CWE-89 | error | Concatenated input reaching `DBI::dbGetQuery()`, `dbExecute()`, `dbSendQuery()` |
-| RC1004 | CWE-22 | warning | Untrusted paths reaching [`read.csv()`](https://rdrr.io/r/utils/read.table.html), [`source()`](https://rdrr.io/r/base/source.html), [`unlink()`](https://rdrr.io/r/base/unlink.html), [`download.file()`](https://rdrr.io/r/utils/download.file.html) |
-| RC1005 | CWE-502 | error | [`readRDS()`](https://rdrr.io/r/base/readRDS.html), [`load()`](https://rdrr.io/r/base/load.html), [`unserialize()`](https://rdrr.io/r/base/serialize.html) on untrusted data |
-| RC1006 | CWE-798 | error | Credential literals assigned to `password`, `token`, `api_key` |
-| RC1007 | CWE-327 | warning | MD5, SHA-1 and CRC32 |
-| RC1008 | CWE-94 | error | [`Rcpp::sourceCpp()`](https://rdrr.io/pkg/Rcpp/man/sourceCpp.html), `cppFunction()`, `evalCpp()` and `inline::cfunction()` on untrusted code |
-| RC1009 | CWE-22 | error | [`untar()`](https://rdrr.io/r/utils/untar.html) / [`unzip()`](https://rdrr.io/r/utils/unzip.html) on a tainted archive |
-| RC1010 | CWE-295 | error | `ssl_verifypeer = 0` in httr/curl |
-| RC1011 | CWE-330 | warning | [`sample()`](https://rdrr.io/r/base/sample.html) / [`runif()`](https://rdrr.io/r/stats/Uniform.html) building a secret |
-| RC1012 | CWE-377 | warning | [`tempfile()`](https://rdrr.io/r/base/tempfile.html) in `/tmp` or a tainted directory |
-| RC1013 | CWE-732 | warning | `Sys.chmod(mode = "0777")` |
-| RC1014 | CWE-79 | error | `HTML()` on request data |
-| RC1015 | CWE-918 | error | `httr`/`curl` URL from request data |
-| RC1016 | CWE-1333 | warning | [`grepl()`](https://rdrr.io/r/base/grep.html) pattern from request data |
-| RC3001 | CWE-242 | error | `gets()` |
-| RC3002 | CWE-120 | warning | `strcpy()` / `strcat()` |
-| RC3003 | CWE-120 | warning | [`sprintf()`](https://rdrr.io/r/base/sprintf.html) into a fixed buffer |
-| RC3004 | CWE-134 | error | `printf()`/`Rprintf()` with a non-literal format |
-| RC3005 | CWE-78 | error | [`system()`](https://rdrr.io/r/base/system.html)/`popen()` with a non-literal command |
-| RC3006 | CWE-377 | warning | `mktemp()` / `tmpnam()` |
-| RC2001 | CWE-668 | note | [`setwd()`](https://rdrr.io/r/base/getwd.html) in package code |
-| RC2002 | CWE-710 | note | [`library()`](https://rdrr.io/r/base/library.html) / [`require()`](https://rdrr.io/r/base/library.html) in package code |
-| RC2003 | CWE-710 | warning | [`attach()`](https://rdrr.io/r/base/attach.html) in package code |
-| RC2004 | CWE-710 | note | `<<-` in package code |
+Twenty-six rules across R and C/C++, each mapped to a CWE: injection
+(command, eval, SQL, Rcpp), path traversal and zip-slip, unsafe
+deserialization, hardcoded credentials, broken hashes, disabled TLS,
+weak RNG, temporary files and permissions, Shiny XSS, SSRF, ReDoS, the C
+memory and format-string sinks, and four R package-hygiene checks.
 
+The catalogue is data, not prose:
 [`rcanary_rules()`](https://rootcoder007.github.io/rcanary/reference/rcanary_rules.md)
-returns the same table with full descriptions.
+returns every rule with its CWE, severity and description, and
+`docs/CWE-COVERAGE.md` is the coverage ledger. The table is deliberately
+not duplicated here.
 
 ## Use it
 
