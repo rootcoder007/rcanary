@@ -480,5 +480,6 @@ rcanary_sca <- function(path = ".") {
   pkgs <- pkgs[!duplicated(key, fromLast = TRUE),
                c("package", "version", "ecosystem"), drop = FALSE]
   rownames(pkgs) <- NULL
-  rc_osv_query(pkgs)
+  query <- getOption("rcanary.osv_query", rc_osv_query)
+  query(pkgs)
 }

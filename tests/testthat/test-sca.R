@@ -135,13 +135,11 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
     fixed = "3.6.3",
     stringsAsFactors = FALSE
   )
-  local_mocked_bindings(
-    rc_osv_query = function(pkgs) {
+  old <- options(rcanary.osv_query = function(pkgs) {
       seen$pkgs <- pkgs
       finding
-    },
-    .package = "rcanary"
-  )
+  })
+  on.exit(options(old), add = TRUE)
 
   findings <- rcanary_sca(dir)
 
@@ -166,13 +164,11 @@ test_that("the locked version wins over the declared constraint", {
   write_sca_lock(dir)
   seen <- new.env(parent = emptyenv())
 
-  local_mocked_bindings(
-    rc_osv_query = function(pkgs) {
+  old <- options(rcanary.osv_query = function(pkgs) {
       seen$pkgs <- pkgs
       empty_findings_frame()
-    },
-    .package = "rcanary"
-  )
+  })
+  on.exit(options(old), add = TRUE)
 
   expect_identical(nrow(rcanary_sca(dir)), 0L)
   cli <- seen$pkgs[seen$pkgs$package == "cli", , drop = FALSE]
@@ -186,10 +182,8 @@ test_that("a clean project returns no findings", {
   dir.create(dir)
   write_sca_description(dir)
 
-  local_mocked_bindings(
-    rc_osv_query = function(pkgs) empty_findings_frame(),
-    .package = "rcanary"
-  )
+  old <- options(rcanary.osv_query = function(pkgs) empty_findings_frame())
+  on.exit(options(old), add = TRUE)
 
   findings <- rcanary_sca(dir)
   expect_identical(names(findings), names(empty_findings_frame()))
@@ -308,13 +302,11 @@ test_that("rcanary_sca queries R and Python packages with their ecosystem", {
   writeLines("mcp==1.29.0", file.path(dir, "requirements.txt"))
   seen <- new.env(parent = emptyenv())
 
-  local_mocked_bindings(
-    rc_osv_query = function(pkgs) {
+  old <- options(rcanary.osv_query = function(pkgs) {
       seen$pkgs <- pkgs
       empty_findings_frame()
-    },
-    .package = "rcanary"
-  )
+  })
+  on.exit(options(old), add = TRUE)
 
   rcanary_sca(dir)
   expect_true(all(c("package", "version", "ecosystem") %in% names(seen$pkgs)))
