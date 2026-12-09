@@ -1,15 +1,5 @@
 # Changelog
 
-## rcanary 0.5.0
-
-- [`rcanary_sca()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sca.md)
-  checks declared dependencies against the OSV database: `DESCRIPTION`
-  constraints and `renv.lock` pins, one row per advisory with the OSV
-  id, summary, severity and fixed versions. Opt-in, needs `jsonlite` and
-  network; every failure path returns an empty frame.
-- `rcanary sca [PATH]` exposes the same check on the command line and
-  exits 1 when an advisory is reported.
-
 ## rcanary 0.4.0
 
 - Eight more R rules: zip-slip in

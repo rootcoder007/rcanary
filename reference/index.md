@@ -18,13 +18,6 @@ The catalogue and the output formats.
 - [`rcanary_gitlab()`](https://rootcoder007.github.io/rcanary/reference/rcanary_gitlab.md)
   : Convert a scan result to GitLab SAST JSON
 
-## Dependencies
-
-Known CVEs in declared dependencies, through OSV.
-
-- [`rcanary_sca()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sca.md)
-  : Check declared dependencies for known vulnerabilities
-
 ## Syntax tree and slices
 
 Parse R into a positioned tree, and slice a position back to its

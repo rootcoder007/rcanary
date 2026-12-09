@@ -73,17 +73,6 @@ Slice a finding back to the statements that produce it:
 Rscript -e 'rcanary::rcanary_main()' slice R/run.R:42
 ```
 
-Known CVEs in declared dependencies (opt-in, OSV):
-
-``` sh
-Rscript -e 'rcanary::rcanary_main()' sca .
-```
-
-``` r
-
-rcanary_sca(".")   # package, version, OSV id, summary, severity, fixed
-```
-
 From R:
 
 ``` r
