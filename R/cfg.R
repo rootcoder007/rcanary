@@ -252,7 +252,7 @@ rc_reaching <- function(ast, cfg) {
   }
   n_defs <- length(def_nodes)
   if (!n_defs) {
-    return(list(defs = defs, in_defs = setNames(rep(list(list()), length(nodes)),
+    return(list(defs = defs, in_defs = stats::setNames(rep(list(list()), length(nodes)),
                                                 as.character(nodes))))
   }
   gen <- vector("list", length(nodes))
