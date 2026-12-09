@@ -539,7 +539,7 @@ qy_check_hygiene <- function(ast, id, info, ctx) {
   if (qy_matches(info$name, info$pkg, "setwd", "base")) {
     rule <- "RQ2001"
   } else if (qy_matches(info$name, info$pkg, "library", "base") ||
-             qy_matches(info$name, info$pkg, "require", "base")) {
+               qy_matches(info$name, info$pkg, "require", "base")) {
     rule <- "RQ2002"
   } else if (qy_matches(info$name, info$pkg, "attach", "base")) {
     rule <- "RQ2003"
@@ -592,8 +592,8 @@ qy_secret_name <- function(name) {
 }
 
 qy_secret_value <- function(value) {
-  nchar(value) >= 8L && !grepl("^(x+|<.*>|\\$\\{.*\\}|change|replace|example|dummy|test|your|placeholder)",
-                               value, ignore.case = TRUE)
+  pattern <- "^(x+|<.*>|\\$\\{.*\\}|change|replace|example|dummy|test|your|placeholder)"
+  nchar(value) >= 8L && !grepl(pattern, value, ignore.case = TRUE)
 }
 
 # Secret literals assigned outside Sys.setenv(), and <<- hygiene.

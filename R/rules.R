@@ -54,18 +54,43 @@ quarry_rules <- function() {
       "medium", "high", "high", "high", "high", "high", "high"
     ),
     description = c(
-      "A value derived from commandArgs(), an environment variable or console input is passed to system(), system2(), shell() or pipe().",
-      "A value derived from an untrusted source is passed to eval() or evalq(), allowing arbitrary code execution.",
-      "A value derived from an untrusted source is concatenated into a statement passed to a DBI query function.",
-      "A value derived from an untrusted source is used as a path by a file function, allowing reads or writes outside the intended directory.",
+      paste0(
+        "A value derived from commandArgs(), an environment variable or ",
+        "console input is passed to system(), system2(), shell() or pipe()."
+      ),
+      paste0(
+        "A value derived from an untrusted source is passed to eval() or ",
+        "evalq(), allowing arbitrary code execution."
+      ),
+      paste0(
+        "A value derived from an untrusted source is concatenated into a ",
+        "statement passed to a DBI query function."
+      ),
+      paste0(
+        "A value derived from an untrusted source is used as a path by a ",
+        "file function, allowing reads or writes outside the intended directory."
+      ),
       "readRDS(), load() or unserialize() is called on a path derived from untrusted input.",
-      "A string literal that looks like a credential is assigned to a name such as password, token or api_key.",
+      paste0(
+        "A string literal that looks like a credential is assigned to a name ",
+        "such as password, token or api_key."
+      ),
       "digest(), tools::md5sum() or OpenSSL is used with MD5 or SHA-1.",
-      "A value derived from an untrusted source is passed to Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or inline::cfunction(), which compiles and runs arbitrary C++.",
+      paste0(
+        "A value derived from an untrusted source is passed to ",
+        "Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or ",
+        "inline::cfunction(), which compiles and runs arbitrary C++."
+      ),
       "setwd() inside package code changes the process working directory and breaks other code.",
-      "library() or require() inside package code attaches a package that DESCRIPTION does not declare.",
+      paste0(
+        "library() or require() inside package code attaches a package that ",
+        "DESCRIPTION does not declare."
+      ),
       "attach() puts a data frame or environment on the search path and shadows names.",
-      "<<- writes to a variable in an enclosing environment, which makes behaviour depend on call order."
+      paste0(
+        "<<- writes to a variable in an enclosing environment, which makes ",
+        "behaviour depend on call order."
+      )
     ),
     stringsAsFactors = FALSE
   )

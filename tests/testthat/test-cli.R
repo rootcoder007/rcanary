@@ -52,8 +52,10 @@ test_that("github format emits workflow annotations", {
 })
 
 test_that("multiple paths are accepted", {
-  a <- tempfile("quarry"); dir.create(a)
-  b <- tempfile("quarry"); dir.create(b)
+  a <- tempfile("quarry")
+  dir.create(a)
+  b <- tempfile("quarry")
+  dir.create(b)
   writeLines("system(commandArgs(TRUE))", file.path(a, "a.R"))
   writeLines("eval(parse(text = '1'))", file.path(b, "b.R"))
   out <- tempfile(fileext = ".json")

@@ -234,10 +234,12 @@ qy_to_json <- function(x, indent = 0L, pretty = TRUE) {
         paste0(qy_json_string(nms[[i]]), colon,
                qy_to_json(x[[i]], indent + 1L, pretty))
       }, character(1))
-      open <- "{"; close <- "}"
+      open <- "{"
+      close <- "}"
     } else {
       items <- vapply(x, qy_to_json, character(1), indent = indent + 1L, pretty = pretty)
-      open <- "["; close <- "]"
+      open <- "["
+      close <- "]"
     }
     if (!pretty) {
       return(paste0(open, paste(items, collapse = ","), close))
