@@ -15,13 +15,16 @@ rcanary_rules <- function() {
   data.frame(
     id = c(
       "RC1001", "RC1002", "RC1003", "RC1004", "RC1005",
-      "RC1006", "RC1007", "RC1008", "RC2001", "RC2002", "RC2003", "RC2004"
+      "RC1006", "RC1007", "RC1008", "RC2001", "RC2002", "RC2003", "RC2004",
+      "RC3001", "RC3002", "RC3003", "RC3004", "RC3005", "RC3006"
     ),
     slug = c(
       "command-injection", "eval-injection", "sql-injection",
       "path-traversal", "unsafe-deserialization", "hardcoded-secret",
       "weak-hash", "dynamic-cpp-compilation", "setwd-in-package",
-      "library-in-package", "attach-in-package", "superassignment"
+      "library-in-package", "attach-in-package", "superassignment",
+      "gets", "unbounded-copy", "unbounded-sprintf", "format-string",
+      "c-command-injection", "predictable-temp-name"
     ),
     title = c(
       "Untrusted input reaches a shell command",
@@ -35,23 +38,33 @@ rcanary_rules <- function() {
       "setwd() changes global state",
       "library() or require() used inside a package",
       "attach() modifies the search path",
-      "<<- assigns outside the current scope"
+      "<<- assigns outside the current scope",
+      "gets() reads without a bound",
+      "strcpy() or strcat() writes without a bound",
+      "sprintf() writes without a bound",
+      "printf() uses a non-literal format string",
+      "system() runs a non-literal command",
+      "mktemp() creates a predictable temporary name"
     ),
     level = c(
       "error", "error", "error", "warning", "error",
-      "error", "warning", "error", "note", "note", "warning", "note"
+      "error", "warning", "error", "note", "note", "warning", "note",
+      "error", "warning", "warning", "error", "error", "warning"
     ),
     cwe = c(
       "CWE-78", "CWE-95", "CWE-89", "CWE-22", "CWE-502",
-      "CWE-798", "CWE-327", "CWE-94", "CWE-668", "CWE-710", "CWE-710", "CWE-710"
+      "CWE-798", "CWE-327", "CWE-94", "CWE-668", "CWE-710", "CWE-710", "CWE-710",
+      "CWE-242", "CWE-120", "CWE-120", "CWE-134", "CWE-78", "CWE-377"
     ),
     severity = c(
       9.8, 9.3, 9.8, 7.5, 8.8,
-      8.0, 5.3, 9.3, 3.0, 2.0, 3.0, 2.0
+      8.0, 5.3, 9.3, 3.0, 2.0, 3.0, 2.0,
+      9.8, 7.5, 7.5, 9.0, 9.8, 5.0
     ),
     precision = c(
       "high", "high", "high", "medium", "medium",
-      "medium", "high", "high", "high", "high", "high", "high"
+      "medium", "high", "high", "high", "high", "high", "high",
+      "high", "medium", "medium", "medium", "medium", "high"
     ),
     description = c(
       paste0(
@@ -90,6 +103,27 @@ rcanary_rules <- function() {
       paste0(
         "<<- writes to a variable in an enclosing environment, which makes ",
         "behaviour depend on call order."
+      ),
+      "gets() has no bound and was removed from C11; it cannot be used safely.",
+      paste0(
+        "strcpy() and strcat() write without a bound; a longer source ",
+        "overflows the destination buffer."
+      ),
+      paste0(
+        "sprintf() writes without a bound; a longer formatted result ",
+        "overflows the destination buffer. Use snprintf()."
+      ),
+      paste0(
+        "printf() or Rprintf() is called with a format string that is not a ",
+        "literal, so format specifiers from the data are interpreted."
+      ),
+      paste0(
+        "system() or popen() is called with a command that is not a literal, ",
+        "so the data reaches a shell."
+      ),
+      paste0(
+        "mktemp() or tmpnam() returns a predictable name; use mkstemp() ",
+        "or a platform temporary file API."
       )
     ),
     stringsAsFactors = FALSE

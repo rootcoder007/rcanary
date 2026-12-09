@@ -34,10 +34,10 @@ Built and tested locally:
 
 ## Known gaps
 
-1. C/C++/Rcpp: only the R-side compilation sinks (`Rcpp::sourceCpp`,
-   `cppFunction`, `evalCpp`, `inline::cfunction`) are modelled. There is no
-   C/C++ extractor yet, so `strcpy`/`sprintf`/format-string defects in
-   `src/*.cpp` are not analysed.
+1. C/C++/Rcpp: the lexer covers `gets`, `strcpy`/`strcat`, `sprintf`,
+   non-literal `printf`/`Rprintf`, `system`/`popen` and `mktemp` in `src/`
+   and `inst/include/` (RC3001-RC3006). Still missing: argument taint from R
+   into an exported Rcpp function (U2), types, macros, and function pointers.
 2. Flow-insensitive scopes over-approximate; no CFG/SSA.
 3. CRAN is blocked by the proprietary licence. Options: dual licence
    (AGPL-3.0-or-later for the open core plus a commercial licence) or keep

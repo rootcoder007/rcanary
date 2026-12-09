@@ -37,12 +37,13 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   min_level <- match.arg(min_level, c("note", "warning", "error"))
   level_rank <- c(note = 1L, warning = 2L, error = 3L)
 
+  root <- rc_root(path)
   files <- rc_discover(path, exclude_path)
+  c_files <- rc_discover_c(path, exclude_path)
   if (!quiet) {
-    message("rcanary: scanning ", length(files), " file(s)")
+    message("rcanary: scanning ", length(files) + length(c_files), " file(s)")
   }
 
-  root <- rc_root(path)
   ctx <- rc_new_context()
   asts <- list()
   errors <- list()
@@ -86,6 +87,22 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
     }
   }
 
+  c_rels <- character()
+  for (file in c_files) {
+    rel <- rc_relative(file, root)
+    analysed <- tryCatch(
+      rc_analyse_c(file, rel, ctx),
+      error = function(e) e
+    )
+    if (inherits(analysed, "error")) {
+      errors[[length(errors) + 1L]] <- data.frame(
+        file = rel, message = conditionMessage(analysed), stringsAsFactors = FALSE
+      )
+      next
+    }
+    c_rels <- c(c_rels, rel)
+  }
+
   findings <- rc_bind_findings(ctx)
   if (!is.null(include)) {
     findings <- findings[findings$rule %in% include, , drop = FALSE]
@@ -108,7 +125,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   structure(
     list(
       findings = findings,
-      files = names(asts),
+      files = c(names(asts), c_rels),
       errors = errors,
       rules = rules,
       version = "0.1.0"
@@ -217,6 +234,34 @@ rc_add_finding <- function(ast, ctx, rule, id, message, source = NA_integer_) {
     cwe = if (nrow(row)) row$cwe else NA_character_,
     title = if (nrow(row)) row$title else rule,
     source_line = if (is.na(source)) NA_integer_ else rc_line(ast, source)
+  )
+  invisible(NULL)
+}
+
+# Findings that do not come from an R AST (the C/C++ extractor) share the
+# same shape and dedupe key.
+rc_record_finding <- function(ctx, rule, file, line, col, end_line, end_col,
+                              message, snippet) {
+  key <- paste(file, line, col, rule, sep = "|")
+  if (exists(key, envir = ctx$seen, inherits = FALSE)) {
+    return(invisible(NULL))
+  }
+  assign(key, TRUE, envir = ctx$seen)
+  row <- ctx$rules[ctx$rules$id == rule, , drop = FALSE]
+  ctx$findings[[length(ctx$findings) + 1L]] <- list(
+    rule = rule,
+    level = if (nrow(row)) row$level else "warning",
+    file = file,
+    line = line,
+    col = col,
+    end_line = end_line,
+    end_col = end_col,
+    message = message,
+    snippet = snippet,
+    fingerprint = rc_hash(paste(rule, snippet, sep = "\u0001")),
+    cwe = if (nrow(row)) row$cwe else NA_character_,
+    title = if (nrow(row)) row$title else rule,
+    source_line = NA_integer_
   )
   invisible(NULL)
 }

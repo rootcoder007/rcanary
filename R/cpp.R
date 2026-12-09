@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+# C and C++ extractor. It is a lexer, not a compiler: comments and string
+# contents are blanked, then call sites are matched and their argument lists
+# balanced. That finds the libc and R-API defects that matter in Rcpp code
+# without a compiler dependency. Ceiling: no types, no macros, no overload
+# resolution; a call through a function pointer is invisible.
+
+rc_c_suffixes <- c("c", "cc", "cpp", "cxx", "h", "hh", "hpp")
+
+rc_c_mask <- function(text) {
+  pattern <- paste0(
+    "(?s)/\\*.*?\\*/|//[^\n]*|",
+    "\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'"
+  )
+  hits <- gregexpr(pattern, text, perl = TRUE)
+  spans <- regmatches(text, hits)[[1L]]
+  if (!length(spans) || identical(spans, character(0))) {
+    return(text)
+  }
+  blank <- gsub("[^\n]", " ", spans)
+  regmatches(text, hits) <- list(blank)
+  text
+}
+
+rc_c_calls <- function(masked) {
+  pattern <- "([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\\("
+  hits <- gregexpr(pattern, masked, perl = TRUE)[[1L]]
+  if (length(hits) == 1L && hits[[1L]] == -1L) {
+    return(data.frame(
+      name = character(), start = integer(), open = integer(),
+      stringsAsFactors = FALSE
+    ))
+  }
+  matched <- regmatches(masked, gregexpr(pattern, masked, perl = TRUE))[[1L]]
+  name <- sub("[[:space:]]*\\($", "", matched)
+  data.frame(
+    name = name,
+    start = as.integer(hits),
+    open = as.integer(hits + nchar(matched) - 1L),
+    stringsAsFactors = FALSE
+  )
+}
+
+rc_c_newlines <- function(text) {
+  which(strsplit(text, "", fixed = TRUE)[[1L]] == "\n")
+}
+
+rc_c_line_col <- function(newlines, offset) {
+  line <- findInterval(offset, newlines) + 1L
+  start <- if (line == 1L) 1L else newlines[[line - 1L]] + 1L
+  c(line = line, col = offset - start + 1L)
+}
+
+rc_c_close <- function(masked, open) {
+  chars <- strsplit(substr(masked, open, nchar(masked)), "", fixed = TRUE)[[1L]]
+  depth <- 0L
+  for (i in seq_along(chars)) {
+    if (chars[[i]] == "(") {
+      depth <- depth + 1L
+    } else if (chars[[i]] == ")") {
+      depth <- depth - 1L
+      if (depth == 0L) {
+        return(open + i - 1L)
+      }
+    }
+  }
+  NA_integer_
+}
+
+# First non-space character of an argument list, in original coordinates.
+rc_c_first_arg <- function(original, open, close) {
+  if (is.na(close) || close <= open + 1L) {
+    return(NA_integer_)
+  }
+  args <- substr(original, open + 1L, close - 1L)
+  hit <- regexpr("[^[:space:]]", args)
+  if (hit[[1L]] == -1L) {
+    return(NA_integer_)
+  }
+  open + hit[[1L]]
+}
+
+rc_c_rule <- function(name) {
+  switch(name,
+    gets = "RC3001",
+    strcpy = "RC3002", strcat = "RC3002",
+    sprintf = "RC3003",
+    printf = "RC3004", fprintf = "RC3004", Rprintf = "RC3004",
+    REprintf = "RC3004", Rvprintf = "RC3004",
+    system = "RC3005", popen = "RC3005",
+    mktemp = "RC3006", tmpnam = "RC3006",
+    NULL
+  )
+}
+
+rc_c_message <- function(rule, name) {
+  switch(rule,
+    RC3001 = "gets() has no bound and cannot be used safely",
+    RC3002 = sprintf("%s() does not bound the destination", name),
+    RC3003 = "sprintf() does not bound the destination",
+    RC3004 = sprintf("%s() formats a non-literal string", name),
+    RC3005 = sprintf("%s() runs a non-literal command", name),
+    RC3006 = sprintf("%s() creates a predictable temporary name", name),
+    sprintf("%s() is unsafe", name)
+  )
+}
+
+# Rules that only fire when the first argument is not a string literal.
+rc_c_needs_literal <- c("RC3004", "RC3005")
+
+rc_parse_c_ignores <- function(lines) {
+  empty <- data.frame(line = integer(), rules = I(list()), standalone = logical())
+  hit <- grepl("(//|/\\*)\\s*rcanary:\\s*ignore(?!-file)", lines, perl = TRUE)
+  if (!any(hit)) {
+    return(empty)
+  }
+  rules <- lapply(lines[hit], function(text) {
+    rest <- sub("^.*?rcanary:\\s*ignore\\b\\s*", "", text)
+    ids <- regmatches(rest, gregexpr("RC[0-9]+", rest))[[1L]]
+    if (identical(ids, character(0))) character() else ids
+  })
+  standalone <- vapply(which(hit), function(i) {
+    marker <- regexpr("(//|/\\*)", lines[[i]])[[1L]]
+    prefix <- substr(lines[[i]], 1L, max(marker - 1L, 0L))
+    !nzchar(trimws(prefix))
+  }, logical(1))
+  data.frame(line = which(hit), rules = I(rules), standalone = standalone)
+}
+
+rc_c_ignore_file <- function(lines) {
+  any(grepl("(//|/\\*)\\s*rcanary:\\s*ignore-file", lines, perl = TRUE))
+}
+
+rc_analyse_c <- function(path, rel, ctx) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  if (!length(lines)) {
+    return(invisible(NULL))
+  }
+  original <- paste(lines, collapse = "\n")
+  masked <- rc_c_mask(original)
+  calls <- rc_c_calls(masked)
+  if (!nrow(calls)) {
+    return(invisible(NULL))
+  }
+  ignores <- rc_parse_c_ignores(lines)
+  ignore_file <- rc_c_ignore_file(lines)
+  newlines <- rc_c_newlines(original)
+
+  for (i in seq_len(nrow(calls))) {
+    call <- calls[i, , drop = FALSE]
+    rule <- rc_c_rule(call$name)
+    if (is.null(rule)) {
+      next
+    }
+    close <- rc_c_close(masked, call$open)
+    if (rule %in% rc_c_needs_literal) {
+      arg <- rc_c_first_arg(original, call$open, close)
+      # A literal is the safe case for format and command strings.
+      if (!is.na(arg) && substr(original, arg, arg) %in% c("\"", "'")) {
+        next
+      }
+    }
+    pos <- rc_c_line_col(newlines, call$start)
+    if (ignore_file || rc_is_ignored(ignores, rule, pos[["line"]])) {
+      next
+    }
+    end <- rc_c_line_col(newlines, call$start + nchar(call$name) - 1L)
+    snippet <- if (pos[["line"]] <= length(lines)) trimws(lines[[pos[["line"]]]]) else ""
+    rc_record_finding(
+      ctx, rule, rel, pos[["line"]], pos[["col"]],
+      end[["line"]], end[["col"]],
+      rc_c_message(rule, call$name), snippet
+    )
+  }
+  invisible(NULL)
+}
+
+rc_discover_c <- function(path, exclude_path = NULL) {
+  out <- character()
+  for (entry in path) {
+    if (dir.exists(entry)) {
+      found <- list.files(
+        entry, recursive = TRUE, full.names = TRUE,
+        pattern = paste0("\\.(", paste(rc_c_suffixes, collapse = "|"), ")$")
+      )
+      out <- c(out, found)
+    } else if (file.exists(entry) && tolower(tools::file_ext(entry)) %in% rc_c_suffixes) {
+      out <- c(out, entry)
+    }
+  }
+  out <- unique(normalizePath(out, winslash = "/", mustWork = FALSE))
+  keep <- !grepl(
+    "(^|/)(\\.git|\\.Rcheck|renv|packrat|node_modules|revdep|build|dist|docs|man)(/|$)",
+    out
+  )
+  out <- out[keep]
+  # In a package, only compiled sources and Rcpp headers are in scope;
+  # vendored third-party trees are not the maintainer's code.
+  if (length(path) && dir.exists(path[[1L]]) &&
+        file.exists(file.path(path[[1L]], "DESCRIPTION"))) {
+    out <- out[grepl("(^|/)(src|inst/include)/", out)]
+  }
+  if (!is.null(exclude_path)) {
+    out <- out[!grepl(exclude_path, out)]
+  }
+  sort(out)
+}
