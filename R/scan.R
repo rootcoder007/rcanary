@@ -308,7 +308,7 @@ rc_discover <- function(path, exclude_path = NULL) {
       out <- c(out, entry)
     }
   }
-  out <- unique(normalizePath(out, mustWork = FALSE))
+  out <- unique(normalizePath(out, winslash = "/", mustWork = FALSE))
   keep <- !grepl(
     "(^|/)(\\.git|\\.Rcheck|renv|packrat|node_modules|revdep|docs|man|build|dist)(/|$)",
     out
@@ -322,21 +322,19 @@ rc_discover <- function(path, exclude_path = NULL) {
 
 rc_root <- function(path) {
   first <- path[[1L]]
-  if (dir.exists(first)) {
-    normalizePath(first, mustWork = FALSE)
-  } else {
-    normalizePath(dirname(first), mustWork = FALSE)
-  }
+  root <- if (dir.exists(first)) first else dirname(first)
+  normalizePath(root, winslash = "/", mustWork = FALSE)
 }
 
 rc_relative <- function(path, root) {
-  path <- normalizePath(path, mustWork = FALSE)
-  rel <- sub(paste0("^", rc_escape(root), "/?"), "", path)
-  chartr("\\", "/", rel)
-}
-
-rc_escape <- function(x) {
-  gsub("([][{}()*+?.^$|\\\\])", "\\\\\\1", x)
+  path <- normalizePath(path, winslash = "/", mustWork = FALSE)
+  root <- normalizePath(root, winslash = "/", mustWork = FALSE)
+  prefix <- paste0(root, "/")
+  hit <- startsWith(path, prefix)
+  if (.Platform$OS.type == "windows") {
+    hit <- startsWith(tolower(path), tolower(prefix))
+  }
+  if (hit) substring(path, nchar(prefix) + 1L) else path
 }
 
 rc_read_ast <- function(path, rel) {
