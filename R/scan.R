@@ -14,8 +14,10 @@
 #' @param ignore Honour `# rcanary: ignore` comments. Defaults to `TRUE`.
 #' @param exclude_path Regular expression of paths to skip.
 #' @param quiet Suppress progress messages.
-#' @return A `rcanary_result`: a list with `findings`, `files`, `errors` and
-#'   `rules`. `as.data.frame()` returns the findings.
+#' @return A `rcanary_result`: a list with `findings`, `files`, `errors`,
+#'   `rules` and `checklist`. `checklist` lists the weaknesses no static
+#'   check can decide; they need confirmation by a person and are never
+#'   reported as passed. `as.data.frame()` returns the findings.
 #' @examples
 #' dir <- tempfile()
 #' dir.create(dir)
@@ -103,7 +105,8 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
     c_rels <- c(c_rels, rel)
   }
 
-  ran <- rc_run_rules(path, root, exclude_path, ctx, errors, quiet)
+  ran <- rc_run_rules(path, root, exclude_path, ctx, errors, quiet,
+                      rules = include)
   errors <- ran$errors
 
   findings <- rc_bind_findings(ctx)
@@ -131,6 +134,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
       files = unique(c(names(asts), c_rels, ran$files)),
       errors = errors,
       rules = rules,
+      checklist = rc_checklist(),
       version = rc_version()
     ),
     class = "rcanary_result"
@@ -151,6 +155,10 @@ print.rcanary_result <- function(x, ...) {
   }
   if (nrow(x$errors)) {
     cat(sprintf("%d file(s) could not be parsed\n", nrow(x$errors)))
+  }
+  if (length(x$checklist) && nrow(x$checklist)) {
+    cat(sprintf("%d weakness(es) need confirmation (not checked by code): %s\n",
+                nrow(x$checklist), paste(x$checklist$cwe, collapse = ", ")))
   }
   invisible(x)
 }

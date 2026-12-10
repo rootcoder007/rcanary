@@ -2,7 +2,7 @@
 
 Id: RC1001
 Slug: command-injection
-CWE: CWE-78
+CWE: CWE-78, CWE-76, CWE-77, CWE-141, CWE-146
 Title: Untrusted input reaches a shell command
 Level: error
 Severity: 9.8
@@ -22,7 +22,7 @@ Good: system2("echo", shQuote(commandArgs(TRUE)[1]))
 
 Id: RC1002
 Slug: eval-injection
-CWE: CWE-95
+CWE: CWE-95, CWE-94
 Title: Untrusted input is evaluated as R code
 Level: error
 Severity: 9.3
@@ -44,7 +44,7 @@ Good: eval(quote(1 + 1))
 
 Id: RC1003
 Slug: sql-injection
-CWE: CWE-89
+CWE: CWE-89, CWE-149, CWE-151
 Title: Untrusted input is interpolated into SQL
 Level: error
 Severity: 9.8
@@ -67,7 +67,7 @@ Good: DBI::dbGetQuery(con, "SELECT * FROM t WHERE id = ?", params = list(Sys.get
 
 Id: RC1004
 Slug: path-traversal
-CWE: CWE-22
+CWE: CWE-22, CWE-23, CWE-24, CWE-25, CWE-26, CWE-27, CWE-28, CWE-29, CWE-30, CWE-31, CWE-36, CWE-37, CWE-38, CWE-39, CWE-40, CWE-66, CWE-67, CWE-73, CWE-99
 Title: Untrusted input is used as a file path
 Level: warning
 Severity: 7.5
@@ -111,7 +111,7 @@ Good: readRDS("model.rds")
 
 Id: RC1006
 Slug: hardcoded-secret
-CWE: CWE-798
+CWE: CWE-798, CWE-259, CWE-318, CWE-531, CWE-540, CWE-541
 Title: A credential is hardcoded
 Level: error
 Severity: 8.0
@@ -126,7 +126,7 @@ Good: password <- Sys.getenv("APP_PASSWORD")
 
 Id: RC1007
 Slug: weak-hash
-CWE: CWE-327
+CWE: CWE-327, CWE-328
 Title: A broken hash algorithm is used
 Level: warning
 Severity: 5.3
@@ -235,7 +235,7 @@ Good: void f(void) { char b[8]; fgets(b, sizeof b, stdin); }
 
 Id: RC3002
 Slug: unbounded-copy
-CWE: CWE-120
+CWE: CWE-120, CWE-119
 Title: strcpy() or strcat() writes without a bound
 Level: warning
 Severity: 7.5
@@ -329,7 +329,7 @@ Good: untar("data.tar", exdir = tempdir())
 
 Id: RC1010
 Slug: tls-verification-off
-CWE: CWE-295
+CWE: CWE-295, CWE-297, CWE-599
 Title: TLS certificate verification is disabled
 Level: error
 Severity: 7.4
@@ -344,7 +344,7 @@ Good: httr::config(ssl_verifypeer = 1)
 
 Id: RC1011
 Slug: weak-rng
-CWE: CWE-330
+CWE: CWE-330, CWE-338
 Title: A non-cryptographic RNG builds a secret
 Level: warning
 Severity: 5.9
@@ -360,7 +360,7 @@ Good: token <- openssl::rand_bytes(16)
 
 Id: RC1012
 Slug: insecure-tempfile
-CWE: CWE-377
+CWE: CWE-377, CWE-379
 Title: A temporary file is created in a shared directory
 Level: warning
 Severity: 5.0
@@ -377,7 +377,7 @@ Good: tempfile()
 
 Id: RC1013
 Slug: world-writable
-CWE: CWE-732
+CWE: CWE-732, CWE-276
 Title: A file is made world-writable
 Level: warning
 Severity: 6.5
@@ -391,7 +391,7 @@ Good: Sys.chmod("x", mode = "0600")
 
 Id: RC1014
 Slug: shiny-xss
-CWE: CWE-79
+CWE: CWE-79, CWE-80, CWE-81, CWE-85, CWE-86, CWE-87
 Title: Request data is rendered as HTML
 Level: error
 Severity: 6.1

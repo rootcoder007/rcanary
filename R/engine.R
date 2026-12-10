@@ -144,7 +144,7 @@ rc_discover_all <- function(path, exclude_path = NULL) {
 rc_rule_cache <- new.env(parent = emptyenv())
 
 rc_rule_files <- function() {
-  dir <- system.file("rules", package = "rcanary")
+  dir <- getOption("rcanary.rules_dir", system.file("rules", package = "rcanary"))
   if (!nzchar(dir)) {
     return(character())
   }

@@ -79,6 +79,9 @@ rcanary_sarif <- function(result) {
         rules = rule_objects
       )),
       automationDetails = list(id = "rcanary/"),
+      properties = list(needsConfirmation = lapply(seq_len(NROW(result$checklist)), function(i) {
+        list(cwe = result$checklist$cwe[[i]], question = result$checklist$question[[i]])
+      })),
       invocations = list(list(
         executionSuccessful = nrow(result$errors) == 0L,
         toolExecutionNotifications = lapply(seq_len(nrow(result$errors)), function(i) {
@@ -154,15 +157,31 @@ rcanary_gitlab <- function(result) {
 # Text and GitHub Actions output.
 rcanary_text <- function(result) {
   findings <- result$findings
-  if (!nrow(findings)) {
-    return(sprintf("rcanary: no findings in %d file(s)\n", length(result$files)))
+  out <- if (!nrow(findings)) {
+    sprintf("rcanary: no findings in %d file(s)\n", length(result$files))
+  } else {
+    lines <- sprintf(
+      "%s:%d:%d: %s %s %s",
+      findings$file, findings$line, findings$col,
+      findings$level, findings$rule, findings$message
+    )
+    paste0(paste(lines, collapse = "\n"), "\n")
   }
-  lines <- sprintf(
-    "%s:%d:%d: %s %s %s",
-    findings$file, findings$line, findings$col,
-    findings$level, findings$rule, findings$message
+  paste0(out, rc_checklist_text(result))
+}
+
+# Weaknesses no rule can decide are listed after every text report, so a
+# clean scan never reads as a pass for them.
+rc_checklist_text <- function(result) {
+  cl <- result$checklist
+  if (is.null(cl) || !nrow(cl)) {
+    return("")
+  }
+  paste0(
+    sprintf("rcanary: %d weakness(es) need confirmation by a person:\n", nrow(cl)),
+    paste(sprintf("  %s %s: %s", cl$cwe, cl$name, cl$question), collapse = "\n"),
+    "\n"
   )
-  paste0(paste(lines, collapse = "\n"), "\n")
 }
 
 rcanary_annotations <- function(result) {

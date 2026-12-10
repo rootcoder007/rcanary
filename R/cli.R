@@ -155,7 +155,8 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
       version = result$version,
       files = as.list(result$files),
       findings = rc_rows(result$findings),
-      errors = rc_rows(result$errors)
+      errors = rc_rows(result$errors),
+      needs_confirmation = rc_rows(result$checklist)
     )),
     github = rcanary_annotations(result),
     gitlab = rc_to_json(rcanary_gitlab(result)),
