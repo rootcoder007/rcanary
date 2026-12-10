@@ -229,7 +229,10 @@ rc_analyse_c <- function(path, rel, ctx) {
       # A literal, a translated literal (_("..."), N_("...")) or a
       # parameter declaration in a prototype is the safe case.
       head <- if (is.na(arg)) "" else substr(original, arg, arg + 40L)
-      if (is.na(arg) || substr(head, 1L, 1L) %in% c("\"", "'") ||
+      forwards <- call$name %in% c("vsnprintf", "vprintf", "vfprintf", "Rvprintf")
+      macro <- grepl("^(__VA_ARGS__|[A-Z][A-Z0-9]*_[A-Z0-9_]*)\\s*[,)]", head)
+      if (is.na(arg) || forwards || macro ||
+            substr(head, 1L, 1L) %in% c("\"", "'") ||
             grepl(paste0("^(N?_|gettext|dgettext)\\s*\\(\\s*\"|",
                          "^(const|char|unsigned|signed|int|void|struct|",
                          "size_t|wchar_t)\\b"), head)) {

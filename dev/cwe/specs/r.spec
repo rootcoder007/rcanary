@@ -669,7 +669,8 @@ bad: f <- function(u) { p <- tempfile(); download.file(u, p); read.csv(p) }
 good: f <- function(u) { p <- tempfile(); on.exit(unlink(p)); download.file(u, p); read.csv(p) }
 
 @ duplicate-list-names also=CWE-694
-r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
+r rc \b(?:list|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
+r rc \bc\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])((?![ixv]\b)[A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
 bad: body <- list(user = id, role = "viewer", role = r)
 good: body <- list(user = id, role = r)
 
@@ -915,7 +916,7 @@ good: shiny::addResourcePath("files", system.file("www", package = "app"))
 @ unreachable-code
 r q (braced_expression (call function: (identifier) @f (#any-of? @f "return" "stop")) . (_) @hit (#not-match? @hit "^#"))
 r rc \bif\s*\(\s*FALSE\s*\)
-c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit (#not-match? @hit "^[A-Z_][A-Z0-9_]*;?$"))
 javascript,typescript q (statement_block (return_statement) . [(expression_statement) (lexical_declaration) (variable_declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
 java q (block (return_statement) . (expression_statement) @hit)
 python rc (?m)^(\s+)return\b[^\n]*\n\1(?!return|def|class|elif|else|except|finally)\w

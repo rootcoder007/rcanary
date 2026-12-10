@@ -2001,7 +2001,8 @@ Level: note
 Precision: high
 Languages: r
 Engine: detect
-Detect: r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
+Detect: r rc \b(?:list|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
+ r rc \bc\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])((?![ixv]\b)[A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
 Description: R: call to
  list()/c()/data.frame()/setNames()/structure()/list2env()/httr query=
  list or JSON body list with two literal argument names that are
@@ -2712,7 +2713,7 @@ Languages: r, c, cpp, javascript, typescript, java, python
 Engine: detect
 Detect: r q (braced_expression (call function: (identifier) @f (#any-of? @f "return" "stop")) . (_) @hit (#not-match? @hit "^#"))
  r rc \bif\s*\(\s*FALSE\s*\)
- c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+ c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit (#not-match? @hit "^[A-Z_][A-Z0-9_]*;?$"))
  javascript,typescript q (statement_block (return_statement) . [(expression_statement) (lexical_declaration) (variable_declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
  java q (block (return_statement) . (expression_statement) @hit)
  python rc (?m)^(\s+)return\b[^\n]*\n\1(?!return|def|class|elif|else|except|finally)\w

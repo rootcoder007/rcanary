@@ -96,3 +96,36 @@ test_that("sprintf of a constant string is not unbounded", {
 test_that("minified bundles are not scanned", {
   expect_length(hits("function f(a){return a;a++}", "x.min.js"), 0L)
 })
+
+test_that("a closing macro after return is not unreachable code", {
+  expect_rule(
+    "unreachable-code", "a.cpp",
+    "int f(int a) { return a; a++; }",
+    "SEXP f() {\n  BEGIN_CPP\n  return R_NilValue;\n  END_CPP\n}"
+  )
+})
+
+test_that("freeing on a branch that returns is not a use after release", {
+  expect_rule(
+    "use-after-release", "a.c",
+    "void f(char *p) { free(p); use(p); }",
+    "int f(char *p, int e) { if (e) { free(p); return 1; } use(p); return 0; }"
+  )
+})
+
+test_that("repeated bullet names in cli vectors are not duplicate keys", {
+  expect_rule(
+    "duplicate-list-names", "a.R",
+    "x <- c(a = 1, b = 2, a = 3)",
+    'msg <- c("Failed.", i = "Check the input.", i = "Then retry.")'
+  )
+})
+
+test_that("macro format strings and va_list wrappers are not reported", {
+  r <- "#include <R.h>"
+  expect_false("RC3004" %in% hits(c(r, "void f() { Rf_warning(MSG__RECYCLE); }"), "a.c"))
+  expect_false("RC3004" %in% hits(
+    c(r, "void f(char *b, const char *m, va_list a) { vsnprintf(b, 9, m, a); }"), "a.c"
+  ))
+  expect_true("RC3004" %in% hits(c(r, "void f(char *msg) { Rf_warning(msg); }"), "a.c"))
+})

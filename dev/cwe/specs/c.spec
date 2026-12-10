@@ -421,7 +421,7 @@ python rc (?m)^\s*(\w+)\.acquire\s*\(\s*\)\s*$ !! \.release\s*\(|\bwith\b
 c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*;\s*\{
 
 @ use-after-release
-c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]|\n\}).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
+c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]|\n\}|\b(?:return|goto|break|continue|exit|else|error|Rf_error)\b).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
 r rc (?s)(?<!on\.exit\()(?<!defer\()\bclose\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\b(?!close\b)\w+\s*\(\s*\1\s*[,)]
 
 @ double-release lang=r
