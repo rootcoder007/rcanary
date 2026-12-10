@@ -172,7 +172,7 @@ Precision: high
 Languages: c, cpp
 Engine: detect
 Detect: c,cpp rc \b(?:malloc|R_alloc|Calloc|R_Calloc)\s*\(\s*strlen\s*\([^()]*\)\s*\)
- c,cpp rc (\w+)\s*=\s*\(?[\w\s*]*\)?\s*malloc\s*\(\s*sizeof\s*\(?\s*\1\s*\)?\s*\)
+ c,cpp rc (\w+)\s*=\s*\(?[\w\s*]*\)?\s*malloc\s*\(\s*sizeof\s*(?:\(\s*\1\s*\)|\1\b)\s*\)
 Description: Call to malloc/calloc/realloc/R_alloc/Calloc/R_Calloc/new char[] whose
  size argument is exactly strlen(X) (no + 1), or sizeof applied to a
  pointer variable that is also the destination of the allocation
@@ -1608,4 +1608,1621 @@ Description: Pointer assignment or initialisation from a cast of a non-zero inte
 Test-File: test.c
 Bad: int *p = (int *)0x7fff0000;
 Good: int *p = R_alloc(n, sizeof(int));
+
+Id: RC5087
+Slug: struct-cast-nonstruct
+CWE: CWE-588
+Title: Attempt to Access Child of a Non-structure Pointer
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:double|int|char)\s*\*\s*(\w+)\s*=\s*(?:REAL|INTEGER|RAW)\s*\([^;]*;.{0,200}?\(\s*struct\s+\w+\s*\*\s*\)\s*\1\b
+Description: Cast to a struct/class pointer ((struct S *)x, reinterpret_cast<S*>(x))
+ where x is declared in the same function as a scalar pointer/array
+ (int *, char[], double *, REAL()/INTEGER() results) and the cast
+ result is dereferenced with -> or .member. Checked here: c, cpp.
+Test-File: test.c
+Bad: double *v = REAL(x); struct pt *p = (struct pt *)v; p->y = 0;
+Good: struct pt *p = (struct pt *)R_ExternalPtrAddr(xp); p->y = 0;
+
+Id: RC5088
+Slug: non-portable-api
+CWE: CWE-589
+Title: Call to Non-ubiquitous API
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:fork|getpwuid|strsep|memmem|timegm|_beginthread|CreateProcess[AW]?|GetModuleFileName[AW]?)\s*\( !! #\s*if(?:def|ndef)?\b[^\n]*(?:_WIN32|__unix__|__linux__|__APPLE__|_POSIX)
+Description: C/C++: calls to platform-specific functions (fork, sigaction, mmap,
+ dlopen, getpwuid, strsep, strndup, memmem, timegm, getline, alloca,
+ _beginthread, CreateProcess, GetModuleFileName) not enclosed by
+ #ifdef/#if guarding _WIN32/__unix__/__APPLE__/HAVE_*; R: shell(),
+ shell.exec(), readRegistry(), Sys.junction(), system("ls"...) without
+ a .Platform$OS.type / Sys.info()["sysname"] check; DESCRIPTION OS_type
+ absent. Checked here: c, cpp.
+Test-File: test.c
+Bad: pid_t p = fork();
+Good: #ifndef _WIN32
+ pid_t p = fork();
+ #endif
+
+Id: RC5089
+Slug: free-non-heap
+CWE: CWE-590
+Title: Free of Memory not on the Heap
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:REAL|INTEGER|LOGICAL|RAW|CHAR|DATAPTR|R_alloc|alloca|Rf_allocVector)\s*\([^;]*;.{0,300}?\b(?:free|R_Free|Free)\s*\(\s*\1\s*\)
+ c,cpp rc \bfree\s*\(\s*(?:&\s*\w+|"\s*")\s*\)
+Description: free()/delete/Free()/R_Free() on: &var, a local array name, a string
+ literal, or a pointer assigned in the same function from R_alloc,
+ REAL/INTEGER/LOGICAL/RAW/CHAR/DATAPTR, Rf_allocVector, alloca, a stack
+ array, or a C++ new-ed pointer (delete/free mismatch); new[] freed
+ with delete. Checked here: c, cpp.
+Test-File: test.c
+Bad: double *x = REAL(v); free(x);
+Good: double *x = (double *) R_Calloc(n, double); R_Free(x);
+
+Id: RC5090
+Slug: unlocked-secret-memory
+CWE: CWE-591
+Title: Sensitive Data Storage in Improperly Locked Memory
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:unsigned\s+char|char|uint8_t)\s+\w*(?i:key|secret|password|seed|priv)\w*\s*\[\s*\d+\s*\]\s*; !! \b(?:mlock|VirtualLock|sodium_malloc|sodium_mlock|OPENSSL_secure_malloc)\s*\(
+Description: Buffers whose names match key|secret|password|seed|priv allocated with
+ malloc/new/stack arrays in files that never call
+ mlock/VirtualLock/sodium_malloc/sodium_mlock/OPENSSL_secure_malloc; or
+ an mlock() whose return value is ignored. R: secret raw vectors kept
+ in package-level environments (no locking possible in R) flagged note.
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: unsigned char key[32]; RAND_bytes(key, 32);
+Good: unsigned char *key = sodium_malloc(32); randombytes_buf(key, 32);
+
+Id: RC5091
+Slug: ssl-ctx-after-ssl-new
+CWE: CWE-593
+Title: Authentication Bypass: OpenSSL CTX Object Modified after SSL Objects are Created
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bSSL_new\s*\(\s*(\w+)\s*\).{0,400}?\bSSL_CTX_(?:set|use|load)_\w*\s*\(\s*\1\b
+Description: In one function (or one file, by order), SSL_CTX_set_* / SSL_CTX_use_*
+ / SSL_CTX_load_verify_locations calls on ctx after SSL_new(ctx).
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: ssl = SSL_new(ctx); SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);
+Good: SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL); ssl = SSL_new(ctx);
+
+Id: RC5092
+Slug: string-literal-pointer-compare
+CWE: CWE-597
+Title: Use of Wrong Operator in String Comparison
+Level: error
+Precision: medium
+Languages: c, java, python
+Engine: detect
+Detect: c rc (?:\bCHAR\s*\((?:[^()]|\([^()]*\))*\)|\bargv\s*\[[^\]]*\]|\b\w+)\s*[!=]=\s*"
+ java rc \b\w+\s*[!=]=\s*"(?!\s*"\s*\+) && \bString\b
+ java rc "\s*"\s*[!=]=\s*\w+
+ python rc \b\w+\s+is\s+(?:not\s+)?["']
+Description: C/C++: == or != where one operand is a string literal and the other is
+ not a std::string-declared variable (char*, CHAR(x),
+ CHAR(STRING_ELT(...)), argv[i]); Java: == / != with a String literal
+ or two String-typed operands; Python: `is` with a str literal. Checked
+ here: c, java, python.
+Test-File: test.c
+Bad: if (CHAR(STRING_ELT(x, 0)) == "yes") n++;
+Good: if (strcmp(CHAR(STRING_ELT(x, 0)), "yes") == 0) n++;
+
+Id: RC5093
+Slug: socket-reuseport
+CWE: CWE-605
+Title: Multiple Binds to the Same Port
+Level: warning
+Precision: medium
+Languages: c, cpp, python, go
+Engine: detect
+Detect: c,cpp rc \bsetsockopt\s*\([^;]*\bSO_REUSEPORT\b
+ python rc \.setsockopt\s*\([^)]*\bSO_REUSEPORT\b
+ go rc \bSO_REUSEPORT\b
+Description: setsockopt(..., SOL_SOCKET, SO_REUSEPORT, ...) on a listening socket;
+ on Windows SO_REUSEADDR without SO_EXCLUSIVEADDRUSE; Python
+ sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1); Go
+ net.ListenConfig Control setting SO_REUSEPORT Checked here: c, cpp,
+ python, go.
+Test-File: test.c
+Bad: setsockopt(s, SOL_SOCKET, SO_REUSEPORT, &one, sizeof one);
+Good: setsockopt(s, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, &one, sizeof one);
+
+Id: RC5094
+Slug: reachable-assert
+CWE: CWE-617
+Title: Reachable Assertion
+Level: warning
+Precision: medium
+Languages: c, cpp, rust
+Engine: detect
+Detect: c,cpp rc (?s)\bSEXP\s+\w+\s*\([^)]*\)\s*\{[^}]*?\bassert\s*\([^;]*\b(?:asInteger|asReal|asLogical|Rf_as\w+|INTEGER|REAL|LENGTH|XLENGTH)\s*\(
+ rust rc \b\w+\.unwrap\s*\(\s*\) && \b(?:stdin|read_line|from_utf8|parse\s*::|env::args)
+Description: C/C++ in an R package src/: assert() or abort() whose condition depends
+ on a .Call/.External entry-point SEXP argument or on read()/fread()
+ data (kills the R session; NDEBUG off by default); Rust
+ assert!/panic!/unwrap() on input in a function reachable from FFI or
+ request handlers; Python assert used for input validation (stripped
+ under -O) Checked here: c, cpp, rust.
+Test-File: test.c
+Bad: SEXP f(SEXP n) { assert(Rf_asInteger(n) > 0); return n; }
+Good: SEXP f(SEXP n) { if (Rf_asInteger(n) <= 0) Rf_error("n must be positive"); return n; }
+
+Id: RC5095
+Slug: hook-argument-unvalidated
+CWE: CWE-622
+Title: Improper Validation of Function Hook Arguments
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:int|FILE\s*\*|ssize_t)\s*(?:open|fopen|read|write|stat)\s*\(\s*const\s+char\s*\*\s*(\w+)[^)]*\)\s*\{[^}]*\b(?:strlen|strcpy|memcpy)\s*\(\s*\1\b && \b(?:real_\w+|dlsym\s*\(\s*RTLD_NEXT)
+Description: hook installation (DetourAttach, MH_CreateHook, SetWindowsHookEx,
+ dlsym(RTLD_NEXT, ...) interposer defining a libc/syscall symbol,
+ ftrace/kprobe handlers) where the hook function dereferences, copies
+ or length-uses its pointer/size parameters before any NULL/range check
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: static int (*real_open)(const char *, int, ...);
+ int open(const char *p, int f, ...) { log_len(strlen(p)); return real_open(p, f); }
+ void init(void) { real_open = dlsym(RTLD_NEXT, "open"); }
+Good: static int (*real_open)(const char *, int, ...);
+ int open(const char *p, int f, ...) { if (p) log_len(strnlen(p, 4096)); return real_open(p, f); }
+ void init(void) { real_open = dlsym(RTLD_NEXT, "open"); }
+
+Id: RC5096
+Slug: privileged-api-misuse
+CWE: CWE-648
+Title: Incorrect Use of Privileged APIs
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bsetuid\s*\([^;]*;(?:(?!\bsetuid\b).){0,400}?\b(?:setgid|setegid|initgroups|setgroups)\s*\(
+ c,cpp rc (?m)(?:^|[;{}])\s*(?:setuid|seteuid|setgid|setegid|setresuid|setgroups|initgroups)\s*\([^;]*\)\s*;
+Description: setuid/seteuid/setgid/setegid/setresuid/setgroups/initgroups return
+ value unchecked; setuid() called before setgid()/setgroups() when
+ dropping privileges; chroot() not followed by chdir("/"); seteuid used
+ where permanent drop intended Checked here: c, cpp.
+Test-File: test.c
+Bad: setuid(pw->pw_uid); setgid(pw->pw_gid);
+Good: if (setgroups(0, NULL) || setgid(pw->pw_gid) || setuid(pw->pw_uid)) abort();
+
+Id: RC5097
+Slug: non-reentrant-in-thread
+CWE: CWE-663
+Title: Use of a Non-reentrant Function in a Concurrent Context
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)#pragma\s+omp\s+parallel[^\n]*\n\s*(?:for\s*\([^)]*\)\s*)?\{?[^;]*?\b(?:strtok|localtime|gmtime|asctime|ctime|rand|getpwnam|getenv|setenv|readdir|strerror|gethostbyname|tmpnam)\s*\(
+ c,cpp rc (?s)\bvoid\s*\*\s*(\w+)\s*\(\s*void\s*\*\s*\w*\s*\)\s*\{[^}]*\b(?:strtok|localtime|gmtime|asctime|ctime|rand|getpwnam|readdir|strerror|gethostbyname)\s*\(
+Description: calls to non-reentrant functions (strtok, localtime, gmtime, asctime,
+ ctime, rand, getpwnam, getenv/setenv, readdir, strerror,
+ gethostbyname, tmpnam) inside functions run by
+ pthread_create/std::thread/OpenMP parallel regions or installed by
+ signal()/sigaction(); R-package specific: any R API call (Rf_*,
+ Rprintf, allocVector, PROTECT, REAL on new objects, Rf_error) inside
+ an OpenMP parallel region or worker thread Checked here: c, cpp.
+Test-File: test.c
+Bad: #pragma omp parallel for
+ for (i = 0; i < n; i++) t[i] = localtime(&s[i])->tm_hour;
+Good: #pragma omp parallel for
+ for (i = 0; i < n; i++) { struct tm b; localtime_r(&s[i], &b); t[i] = b.tm_hour; }
+
+Id: RC5098
+Slug: improper-initialization
+CWE: CWE-665
+Title: Improper Initialization
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:int|long|double|size_t|char\s*\*)\s+(\w+)\s*;\s*if\s*\([^)]*\)\s*\1\s*=[^;]*;\s*return\s+\1\s*;
+Description: C/C++: local variable or malloc buffer read on a CFG path before any
+ assignment/memset (incl. struct passed by address to a function before
+ init, realloc growth read); R: variable read on a path where it was
+ assigned only in one if branch (codetools-style), vector("list")
+ elements used as non-NULL; Python mutable default argument (def
+ f(x=[])) Checked here: c, cpp.
+Test-File: test.c
+Bad: int n; if (ok) n = 3; return n;
+Good: int n = 0; if (ok) n = 3; return n;
+
+Id: RC5099
+Slug: wrong-phase-operation
+CWE: CWE-666
+Title: Operation on Resource in Wrong Phase of Lifetime
+Level: error
+Precision: medium
+Languages: r
+Engine: detect
+Detect: r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b(?:readLines|writeLines|readRDS|readBin|writeBin|readChar|scan)\s*\(\s*\1\s*[,)]
+ r rc (?s)\bdbDisconnect\s*\(\s*(\w+)\s*\).{0,200}?\bdb(?:GetQuery|Execute|SendQuery|WriteTable|ReadTable)\s*\(\s*\1\s*[,)]
+Description: aggregate of use-after-release (CWE-672), double-release (CWE-675),
+ improper-initialization (CWE-665); plus R connection or DBI handle
+ used before open / after close (readLines(con) after close(con),
+ dbGetQuery after dbDisconnect), C FILE* used after fclose Checked
+ here: r.
+Test-File: test.R
+Bad: close(con); readLines(con)
+Good: lines <- readLines(con); close(con)
+
+Id: RC5100
+Slug: lock-not-released
+CWE: CWE-667
+Title: Improper Locking
+Level: error
+Precision: medium
+Languages: c, cpp, java, python
+Engine: detect
+Detect: c,cpp rc (?s)\bpthread_mutex_lock\s*\(\s*([^)]+)\).{0,300}?\breturn\b[^;]*;.{0,300}?\bpthread_mutex_unlock\s*\(\s*\1\)
+ java rc (?s)\b(\w+)\.lock\s*\(\s*\)\s*;(?:(?!\btry\b).){0,200}?\breturn\b
+ python rc (?m)^\s*(\w+)\.acquire\s*\(\s*\)\s*$ !! \.release\s*\(|\bwith\b
+Description: lock acquired (pthread_mutex_lock, EnterCriticalSection,
+ std::mutex::lock, Java lock.lock(), Python acquire(), R
+ filelock::lock) with some CFG path to function exit (early return,
+ Rf_error longjmp, exception) that lacks the matching unlock; recommend
+ RAII lock_guard/try-finally/on.exit(filelock::unlock(l)) Checked here:
+ c, cpp, java, python.
+Test-File: test.c
+Bad: pthread_mutex_lock(&m); if (bad) return -1; pthread_mutex_unlock(&m);
+Good: pthread_mutex_lock(&m); int r = bad ? -1 : work(); pthread_mutex_unlock(&m); return r;
+
+Id: RC5101
+Slug: suspicious-control-flow
+CWE: CWE-670
+Title: Always-Incorrect Control Flow Implementation
+Level: warning
+Precision: medium
+Languages: c, cpp, java, javascript, typescript, php
+Engine: detect
+Detect: c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*;\s*\{
+Description: always-wrong flow shapes: C if (x); / while (x); with following block,
+ assignment in condition (if (a = b)), switch case fall-through without
+ break or [[fallthrough]], unreachable code after return/break,
+ identical if/else branches, duplicated else-if conditions; R if (cond)
+ with identical branches, code after stop()/return() in same block,
+ while (TRUE) with no break/return Checked here: c, cpp, java,
+ javascript, typescript, php.
+Test-File: test.c
+Bad: if (len > max); { return -1; }
+Good: if (len > max) { return -1; }
+
+Id: RC5102
+Slug: use-after-release
+CWE: CWE-672
+Title: Operation on a Resource after Expiration or Release
+Level: error
+Precision: high
+Languages: c, cpp, r
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
+ r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b\w+\s*\(\s*\1\s*[,)]
+Description: C/C++: pointer used (deref, passed, returned) after
+ free()/R_Free/delete on a CFG path; FILE* after fclose; fd after
+ close; R_ExternalPtrAddr used after R_ClearExternalPtr; R: connection
+ used after close(), DBI connection/result after
+ dbDisconnect/dbClearResult Checked here: c, cpp, r.
+Test-File: test.c
+Bad: free(buf); n = strlen(buf);
+Good: n = strlen(buf); free(buf); buf = NULL;
+
+Id: RC5103
+Slug: double-release
+CWE: CWE-675, CWE-1341
+Title: Multiple Operations on Resource in Single-Operation Context
+Level: warning
+Precision: high
+Languages: r, c, cpp
+Engine: detect
+Detect: r rc (?s)\bon\.exit\s*\(\s*close\s*\(\s*(\w+)\s*\).{0,500}?(?<!on\.exit\()\bclose\s*\(\s*\1\s*\)
+ r rc (?s)\bdbDisconnect\s*\(\s*(\w+)\s*\).{0,500}?\bdbDisconnect\s*\(\s*\1\s*\)
+ c,cpp rc (?s)\b(fclose|close|pthread_mutex_unlock)\s*\(\s*([^)]+)\)\s*;(?:(?!\b\2\s*=[^=]).){0,300}?\b\1\s*\(\s*\2\)
+Description: same handle released twice on one CFG path: double
+ fclose/close/free/delete/pthread_mutex_unlock/R_Free; R close(con)
+ both explicitly and via on.exit(close(con)), dbDisconnect twice,
+ unlink then file.remove of same path in a cleanup that assumes single
+ action Checked here: r, c, cpp.
+Test-File: test.R
+Bad: f <- function(p) { con <- file(p); on.exit(close(con)); x <- readLines(con); close(con); x }
+Good: f <- function(p) { con <- file(p); on.exit(close(con)); readLines(con) }
+
+Id: RC5104
+Slug: dangerous-function
+CWE: CWE-676
+Title: Use of Potentially Dangerous Function
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp re \b(?:sscanf|fscanf|scanf)\s*\([^;]*"[^"]*%(?:s|\[)
+ c,cpp rc \b(?:vsprintf|strtok|atoi|atol)\s*\(
+Description: existing RC3001 gets, RC3002 strcpy/strcat, RC3003 sprintf, RC3006
+ mktemp/tmpnam; extend call table with vsprintf, scanf/sscanf/fscanf
+ with unbounded %s/%[, strtok, alloca, atoi/atol (no error check),
+ memcpy/memmove with non-constant size from input, setjmp/longjmp in
+ C++ Checked here: c, cpp.
+Test-File: test.c
+Bad: sscanf(buf, "%s", name);
+Good: sscanf(buf, "%63s", name);
+
+Id: RC5105
+Slug: narrowing-conversion
+CWE: CWE-681
+Title: Incorrect Conversion between Numeric Types
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bint\s+\w+\s*=\s*(?:Rf_)?(?:XLENGTH|xlength)\s*\(
+ c,cpp rc \(\s*int\s*\)\s*(?:Rf_)?asReal\s*\(
+Description: narrowing conversion without range check: R C API int n =
+ XLENGTH(x)/Rf_xlength(x)/R_xlen_t; (int) Rf_asReal(x); size_t to int;
+ double to int cast of input; int to unsigned char; R: as.integer() on
+ doubles from input used as index or size (NA above 2^31-1) Checked
+ here: c, cpp.
+Test-File: test.c
+Bad: int n = XLENGTH(x);
+Good: R_xlen_t n = XLENGTH(x);
+
+Id: RC5106
+Slug: swapped-arguments
+CWE: CWE-683
+Title: Function Call With Incorrect Order of Arguments
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bmemset\s*\(\s*[^,]+,\s*(?:sizeof\b[^,]*|\w*(?:len|size|n)\w*)\s*,\s*0\s*\)
+ c,cpp rc \bcalloc\s*\(\s*sizeof\b
+Description: C: memset(p, n, 0) / memset(p, sizeof x, c) with value and length
+ swapped, calloc(size, n) swapped when first is sizeof, fwrite
+ size/count swapped; R and C: positional argument whose variable name
+ equals a different formal parameter name of the callee (f(b, a) where
+ formals are (a, b)) Checked here: c, cpp.
+Test-File: test.c
+Bad: memset(buf, sizeof buf, 0);
+Good: memset(buf, 0, sizeof buf);
+
+Id: RC5107
+Slug: unchecked-sexp-type
+CWE: CWE-686
+Title: Function Call With Incorrect Argument Type
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bSEXP\s+\w+\s*\(\s*SEXP\s+(\w+)[^)]*\)\s*\{(?:(?!TYPEOF|isReal|isInteger|isString|isLogical|coerceVector|asReal|asInteger).)*?\b(?:REAL|INTEGER|LOGICAL)\s*\(\s*\1\s*\)
+Description: C API: REAL()/INTEGER()/LOGICAL()/CHAR()/STRING_ELT on a .Call SEXP
+ argument with no TYPEOF/isReal/isInteger check or
+ coerceVector/Rf_asReal before it; printf %d with long/size_t/R_xlen_t
+ (use %td/%zu or cast); R: .Call passing an argument not wrapped in
+ as.double()/as.integer() Checked here: c, cpp.
+Test-File: test.c
+Bad: SEXP f(SEXP x) { double *p = REAL(x); return x; }
+Good: SEXP f(SEXP x) { if (TYPEOF(x) != REALSXP) Rf_error("x must be double"); double *p = REAL(x); return x; }
+
+Id: RC5108
+Slug: sizeof-pointer-length
+CWE: CWE-687
+Title: Function Call With Incorrectly Specified Argument Value
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:char|int|double|unsigned\s+char)\s*\*\s*(\w+)\s*=[^;]*;.{0,300}?\b(?:memcpy|memset|strncpy|snprintf|fgets|read)\s*\(\s*\1\s*,[^;]*\bsizeof\s*(?:\(\s*\1\s*\)|\1\b)
+Description: size argument of memcpy/memset/strncpy/snprintf/fgets/read is sizeof(p)
+ where p is a pointer (not an array); malloc(strlen(s)) without +1;
+ snprintf size argument larger than the destination array Checked here:
+ c, cpp.
+Test-File: test.c
+Bad: char *d = malloc(64); snprintf(d, sizeof(d), "%s", s);
+Good: char *d = malloc(64); snprintf(d, 64, "%s", s);
+
+Id: RC5109
+Slug: wrong-size-variable
+CWE: CWE-688
+Title: Function Call With Incorrect Variable or Reference as Argument
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bstrncpy\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*sizeof\s*(?:\(\s*\1\s*\)|\1\b)\s*\)
+ c,cpp rc \bmemcpy\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*strlen\s*\(\s*\1\s*\)\s*\)
+Description: size argument derived from the source instead of the destination
+ (strncpy(dst, src, sizeof src), memcpy(dst, src, strlen(src)) with dst
+ a fixed array), same variable passed as both src and dst, loop index
+ variable of an outer loop used in an inner call Checked here: c, cpp.
+Test-File: test.c
+Bad: strncpy(dst, src, sizeof(src));
+Good: strncpy(dst, src, sizeof(dst) - 1); dst[sizeof(dst) - 1] = '\0';
+
+Id: RC5110
+Slug: forbidden-low-level-call
+CWE: CWE-695
+Title: Use of Low-Level Functionality
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:exit|_exit|abort|srand|rand|random)\s*\(
+ c,cpp rc \b(?:printf|puts|putchar)\s*\(
+ c,cpp rc \bfprintf\s*\(\s*(?:stdout|stderr)\b
+Description: R package C/C++ calling functions CRAN/Writing R Extensions forbid:
+ exit, _exit, abort, printf/puts/putchar/fprintf(stdout|stderr),
+ srand/rand/random, non-API R entry points (SETLENGTH, DATAPTR on
+ non-ALTREP-safe use, SET_TYPEOF, R_lsInternal...); Java EJB classes
+ using Thread, ServerSocket, java.io.File, System.exit, synchronized
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: if (n < 0) exit(1);
+Good: if (n < 0) Rf_error("n must be non-negative");
+
+Id: RC5111
+Slug: unsafe-pointer-cast
+CWE: CWE-704
+Title: Incorrect Type Conversion or Cast
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \(\s*int\s*\*\s*\)\s*REAL\s*\(|\(\s*double\s*\*\s*\)\s*INTEGER\s*\(
+Description: casts between incompatible pointer types: (int *)REAL(x), (double
+ *)INTEGER(x), char* buffer cast to struct*/wider type
+ (alignment/aliasing), function-pointer casts other than to DL_FUNC in
+ R_CallMethodDef, C-style casts or reinterpret_cast across unrelated
+ classes in C++, downcast via static_cast without dynamic type check;
+ aggregate of narrowing-conversion (CWE-681), unchecked-sexp-type
+ (CWE-686) Checked here: c, cpp.
+Test-File: test.c
+Bad: int *p = (int *) REAL(x);
+Good: int *p = INTEGER(PROTECT(Rf_coerceVector(x, INTSXP)));
+
+Id: RC5112
+Slug: tainted-chown
+CWE: CWE-708
+Title: Incorrect Ownership Assignment
+Level: warning
+Precision: low
+Languages: c, cpp, bash
+Engine: detect
+Detect: c,cpp rc \b(?:chown|fchown|lchown|fchownat)\s*\([^;]*\b(?:atoi|strtol|strtoul)\s*\(\s*(?:getenv|argv)
+ bash rc \bchown\s+"?\$(?:1|\{1\}|@)
+Description: chown/fchown/lchown/fchownat whose uid/gid argument comes from a taint
+ source (argv, getenv, file contents, request); Shell chown with
+ variable owner from input; Dockerfile COPY --chown/RUN chown giving a
+ non-root runtime user ownership of executables or config that should
+ be root-owned Checked here: c, cpp, bash.
+Test-File: test.c
+Bad: chown(path, atoi(getenv("OWNER_UID")), -1);
+Good: chown(path, svc_uid, svc_gid); // fixed service account
+
+Id: RC5113
+Slug: dead-store-secret-wipe
+CWE: CWE-733
+Title: Compiler Optimization Removal or Modification of Security-critical Code
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:memset|bzero)\s*\(\s*(\w*(?i:key|pass|secret|seed|token)\w*)\s*,[^;]*;\s*free\s*\(\s*\1\s*\)
+Description: memset/bzero/explicit loop zeroing of a buffer holding
+ key/password/secret material (name heuristic or passed to crypto APIs)
+ that is followed only by free()/end of scope (dead store the optimiser
+ may delete); suggest explicit_bzero, memset_s, sodium_memzero,
+ OPENSSL_cleanse, SecureZeroMemory Checked here: c, cpp.
+Test-File: test.c
+Bad: memset(key, 0, sizeof key); free(key);
+Good: sodium_memzero(key, sizeof key); free(key);
+
+Id: RC5114
+Slug: reliance-on-unspecified-behavior
+CWE: CWE-758
+Title: Reliance on Undefined, Unspecified, or Implementation-Defined Behavior
+Level: warning
+Precision: medium
+Languages: r, c, cpp
+Engine: detect
+Detect: r rc \b1\s*:\s*(?:length|nrow|ncol|NROW|NCOL)\s*\(
+ c,cpp rc \b(\w+)\s*=\s*\1\s*(?:\+\+|--)
+ c,cpp rc \b(\w+)\s*\+\s*1\s*<\s*\1\b
+Description: C/C++: shift by negative or >= width constant, signed overflow idioms
+ (x + 1 < x), modification and read without sequence point (i = i++),
+ non-void function falling off the end, char signedness reliance,
+ strict-aliasing pointer casts, uninitialised reads; R: $ partial
+ matching on lists (x$na for x$na.rm), T/F used as TRUE/FALSE,
+ 1:length(x) / 1:nrow(x) on possibly empty input, sapply() return shape
+ relied on, if() on length > 1 vector Checked here: r, c, cpp.
+Test-File: test.R
+Bad: for (i in 1:length(x)) f(x[i])
+Good: for (i in seq_along(x)) f(x[i])
+
+Id: RC5115
+Slug: free-offset-pointer
+CWE: CWE-761
+Title: Free of Pointer not at Start of Buffer
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:\([^)]*\)\s*)?malloc\s*\([^;]*;.{0,300}?\b\1\s*(?:\+\+|\+=|=\s*\1\s*\+).{0,300}?\bfree\s*\(\s*\1\s*\)
+ c,cpp rc \b(?:free|R_Free|realloc)\s*\(\s*(?:\w+\s*\+|&\s*\w+\s*\[)
+Description: free()/R_Free/realloc called on a pointer that was advanced after
+ allocation (p++, p += n, p = p + k on the allocated variable) or on an
+ offset expression (free(p + off), free(&buf[i])) Checked here: c, cpp.
+Test-File: test.c
+Bad: char *p = malloc(n); while (*p == ' ') p++; free(p);
+Good: char *base = malloc(n), *p = base; while (*p == ' ') p++; free(base);
+
+Id: RC5116
+Slug: mismatched-dealloc
+CWE: CWE-762
+Title: Mismatched Memory Management Routines
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:R_alloc|S_alloc)\s*\([^;]*;.{0,300}?\bfree\s*\(\s*\1\s*\)
+ cpp rc (?s)\b(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|realloc|strdup)\s*\([^;]*;.{0,300}?\bdelete\s*(?:\[\s*\])?\s*\1\b
+ cpp rc (?s)\b(\w+)\s*=\s*new\b[^;]*;.{0,300}?\bfree\s*\(\s*\1\s*\)
+Description: allocator/deallocator mismatch on the same pointer:
+ malloc/calloc/realloc/strdup -> delete/delete[]; new -> free; new[] ->
+ delete; R_Calloc/Calloc -> free; malloc -> R_Free/Free;
+ R_alloc/S_alloc (R-managed, freed by vmaxset/gc) -> free/R_Free;
+ g_malloc -> free Checked here: c, cpp.
+Test-File: test.c
+Bad: double *x = (double *) R_alloc(n, sizeof(double)); free(x);
+Good: double *x = R_Calloc(n, double); R_Free(x);
+
+Id: RC5117
+Slug: free-invalid-pointer
+CWE: CWE-763
+Title: Release of Invalid Pointer or Reference
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:REAL|INTEGER|LOGICAL|RAW|CHAR|DATAPTR|getenv)\s*\([^;]*;.{0,300}?\bfree\s*\(\s*\1\s*\)
+Description: release of a pointer that was never heap-allocated by the matching
+ routine: free() of a local/static array, string literal, address-of
+ expression, CHAR()/REAL()/INTEGER()/DATAPTR() of an R object, getenv()
+ result; aggregate of free-offset-pointer (CWE-761), mismatched-dealloc
+ (CWE-762) Checked here: c, cpp.
+Test-File: test.c
+Bad: double *p = REAL(x); free(p);
+Good: /* R owns REAL(x); do not free it */
+
+Id: RC5118
+Slug: double-lock
+CWE: CWE-764
+Title: Multiple Locks of a Critical Resource
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bpthread_mutex_lock\s*\(\s*([^)]+)\)\s*;(?:(?!pthread_mutex_unlock).){0,300}?\bpthread_mutex_lock\s*\(\s*\1\)
+Description: same non-recursive lock acquired twice on one CFG path without an
+ intervening release (pthread_mutex_lock, std::mutex::lock,
+ EnterCriticalSection on non-recursive use, Python
+ threading.Lock().acquire, R filelock::lock on the same path),
+ including direct calls to a function that locks the same mutex while
+ holding it Checked here: c, cpp.
+Test-File: test.c
+Bad: pthread_mutex_lock(&m); count++; pthread_mutex_lock(&m);
+Good: pthread_mutex_lock(&m); count++; pthread_mutex_unlock(&m);
+
+Id: RC5119
+Slug: double-unlock
+CWE: CWE-765
+Title: Multiple Unlocks of a Critical Resource
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bpthread_mutex_unlock\s*\(\s*([^)]+)\)\s*;(?:(?!pthread_mutex_lock).){0,300}?\bpthread_mutex_unlock\s*\(\s*\1\)
+Description: same lock released twice on one CFG path, or released on a path where
+ it was not acquired (pthread_mutex_unlock, LeaveCriticalSection,
+ std::mutex::unlock, Python release(), R filelock::unlock), typical in
+ error/cleanup paths Checked here: c, cpp.
+Test-File: test.c
+Bad: if (err) { pthread_mutex_unlock(&m); goto out; }
+ out: pthread_mutex_unlock(&m);
+Good: if (err) goto out;
+ out: pthread_mutex_unlock(&m);
+
+Id: RC5120
+Slug: side-effect-in-short-circuit
+CWE: CWE-768
+Title: Incorrect Short Circuit Evaluation
+Level: warning
+Precision: medium
+Languages: c, cpp, java, javascript, typescript, r
+Engine: detect
+Detect: c,cpp,java,javascript,typescript rc (?:&&|\|\|)\s*\(?[^;()&|]*(?:\+\+|--|\b(?:free|fclose|close|realloc|malloc)\s*\()
+ r rc (?:&&|\|\|)\s*\(\s*\w+\s*<-
+Description: right operand of && / || (R && ||) contains a side effect: ++/--,
+ assignment, or call to free/fclose/close/write/realloc/malloc or an R
+ function with <- inside Checked here: c, cpp, java, javascript,
+ typescript, r.
+Test-File: test.c
+Bad: if (p && (n++ > 0)) use(p);
+Good: n++; if (p && n > 0) use(p);
+
+Id: RC5121
+Slug: lost-allocation-reference
+CWE: CWE-771
+Title: Missing Reference to Active Allocated Resource
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(\w+)\s*=\s*realloc\s*\(\s*\1\s*,
+ c,cpp rc (?m)(?:^|[;{}])\s*(?:malloc|calloc|strdup|fopen)\s*\([^;]*\)\s*;
+Description: result of malloc/calloc/realloc/strdup/fopen/open discarded (expression
+ statement) or the owning pointer reassigned before free; p =
+ realloc(p, n) self-assignment Checked here: c, cpp.
+Test-File: test.c
+Bad: p = realloc(p, n);
+Good: void *t = realloc(p, n); if (!t) return -1; p = t;
+
+Id: RC5122
+Slug: lost-handle-reference
+CWE: CWE-773
+Title: Missing Reference to Active File Descriptor or Handle
+Level: warning
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:open|fopen|socket|opendir)\s*\([^;]*;(?:(?!\bclose\s*\(\s*\1|fclose\s*\(\s*\1|closedir\s*\(\s*\1).){0,200}?\b\1\s*=\s*(?:open|fopen|socket|opendir)\s*\(
+Description: handle variable from open/fopen/socket/dup/opendir (C) or
+ file()/url()/socketConnection() (R) reassigned or goes out of scope
+ before close on some path; return value of open()/fopen() discarded
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: fd = open(a, O_RDONLY); fd = open(b, O_RDONLY);
+Good: fd = open(a, O_RDONLY); close(fd); fd = open(b, O_RDONLY);
+
+Id: RC5123
+Slug: handle-leak
+CWE: CWE-775
+Title: Missing Release of File Descriptor or Handle after Effective Lifetime
+Level: warning
+Precision: medium
+Languages: c, cpp, python, r
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*(?:fopen|opendir|popen)\s*\([^;]*;(?:(?!\b(?:fclose|closedir|pclose)\s*\(\s*\1).)*?\breturn\b !! \b(?:fclose|closedir|pclose)\s*\(
+ python rc (?m)^\s*\w+\s*=\s*open\s*\( !! \.close\s*\(
+ r rc \b\w+\s*<-\s*(?:file|url|gzfile|bzfile|xzfile|pipe|socketConnection)\s*\( !! \bclose\s*\(
+Description: fd/handle subset of resource-leak: open/fopen/socket/opendir/popen
+ without close/fclose/closedir/pclose on every path; R
+ file/url/gzfile/pipe/socketConnection without close or
+ on.exit(close()); Python open() not in with Checked here: c, cpp,
+ python, r.
+Test-File: test.c
+Bad: FILE *f = fopen(p, "r"); if (!ok) return -1;
+Good: FILE *f = fopen(p, "r"); if (!ok) { fclose(f); return -1; }
+
+Id: RC5124
+Slug: rsa-no-oaep
+CWE: CWE-780
+Title: Use of RSA Algorithm without OAEP
+Level: warning
+Precision: high
+Languages: java, c, cpp, python, javascript, typescript, go
+Engine: detect
+Detect: java re Cipher\.getInstance\s*\(\s*"RSA(?:/ECB/PKCS1Padding|/NONE/NoPadding|/ECB/NoPadding)?"\s*\)
+ c,cpp rc \bRSA_(?:public|private)_encrypt\s*\([^;]*\bRSA_(?:PKCS1|NO)_PADDING\b
+ c,cpp rc \bEVP_PKEY_CTX_set_rsa_padding\s*\([^;]*\bRSA_PKCS1_PADDING\b
+ python rc \bpadding\.PKCS1v15\s*\(
+ javascript,typescript rc \bRSA_PKCS1_PADDING\b
+ go rc \brsa\.EncryptPKCS1v15\s*\(
+Description: RSA encryption with PKCS#1 v1.5 or no padding:
+ RSA_public_encrypt(...RSA_PKCS1_PADDING|RSA_NO_PADDING),
+ EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) on an encrypt
+ ctx; Cipher.getInstance("RSA"|"RSA/ECB/PKCS1Padding"); cryptography
+ padding.PKCS1v15() in encrypt(); rsa.EncryptPKCS1v15;
+ crypto.publicEncrypt with RSA_PKCS1_PADDING; R openssl calls passing
+ PKCS1 padding Checked here: java, c, cpp, python, javascript,
+ typescript, go.
+Test-File: Test.java
+Bad: Cipher c = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+Good: Cipher c = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+
+Id: RC5125
+Slug: ioctl-method-neither-unprobed
+CWE: CWE-781
+Title: Improper Address Validation in IOCTL with METHOD NEITHER I/O Control Code
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bCTL_CODE\s*\([^)]*\bMETHOD_NEITHER\b !! \bProbeFor(?:Read|Write)\s*\(
+Description: CTL_CODE(..., METHOD_NEITHER, ...) defined and the
+ IRP_MJ_DEVICE_CONTROL handler reads
+ Parameters.DeviceIoControl.Type3InputBuffer or Irp->UserBuffer without
+ ProbeForRead/ProbeForWrite inside __try Checked here: c, cpp.
+Test-File: test.c
+Bad: #define IOCTL_X CTL_CODE(FILE_DEVICE_UNKNOWN, 0x800, METHOD_NEITHER, FILE_ANY_ACCESS)
+Good: #define IOCTL_X CTL_CODE(FILE_DEVICE_UNKNOWN, 0x800, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
+Id: RC5126
+Slug: ioctl-any-access
+CWE: CWE-782
+Title: Exposed IOCTL with Insufficient Access Control
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bCTL_CODE\s*\([^)]*\bFILE_ANY_ACCESS\s*\)
+Description: CTL_CODE with FILE_ANY_ACCESS for state-changing IOCTLs; IoCreateDevice
+ without IoCreateDeviceSecure/SDDL; Linux unlocked_ioctl handler with
+ no capable()/ns_capable() check on privileged cmds; udev rule
+ MODE="0666" for the device node Checked here: c, cpp.
+Test-File: test.c
+Bad: CTL_CODE(FILE_DEVICE_UNKNOWN, 0x801, METHOD_BUFFERED, FILE_ANY_ACCESS)
+Good: CTL_CODE(FILE_DEVICE_UNKNOWN, 0x801, METHOD_BUFFERED, FILE_WRITE_ACCESS)
+
+Id: RC5127
+Slug: precedence-pitfall
+CWE: CWE-783
+Title: Operator Precedence Logic Error
+Level: warning
+Precision: high
+Languages: c, cpp, java, javascript, typescript, python
+Engine: detect
+Detect: c,cpp,java,javascript,typescript rc \b\w+\s*[&|^]\s*\w+\s*[!=]=
+ python rc \b\w+\s*[&|^]\s*\w+\s*[!=]=
+ c,cpp rc \b\w+\s*=\s*(?:open|fopen|read|write)\s*\([^;)]*\)\s*[<>]=?\s*0
+Description: precedence pitfalls: bitwise & | ^ with ==/!= operand unparenthesised
+ (x & M == v); shift with + operand; assignment-in-comparison (fd =
+ open() < 0); R 1:n-1 and -x^2 shapes; Python a & b == c Checked here:
+ c, cpp, java, javascript, typescript, python.
+Test-File: test.c
+Bad: if (flags & MASK == 0)
+Good: if ((flags & MASK) == 0)
+
+Id: RC5128
+Slug: path-fn-small-buffer
+CWE: CWE-785
+Title: Use of Path Manipulation Function without Maximum-sized Buffer
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bchar\s+(\w+)\s*\[\s*(?:[1-9]\d{0,2}|[1-3]\d{3}|40[0-8]\d|409[0-5])\s*\]\s*;.{0,200}?\b(?:realpath\s*\([^,]*,|getwd\s*\(|GetFullPathName[AW]?\s*\([^,]*,[^,]*,|PathCombine[AW]?\s*\(|PathAppend[AW]?\s*\()\s*\1\b
+Description: realpath(src, buf) / getwd(buf) / GetFullPathName / PathCombine /
+ PathAppend where buf is a fixed array smaller than PATH_MAX/MAX_PATH
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: char b[256]; realpath(p, b);
+Good: char *b = realpath(p, NULL);
+
+Id: RC5129
+Slug: buffer-underrun-index
+CWE: CWE-786
+Title: Access of Memory Location Before Start of Buffer
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bint\s+(\w+)\s*=\s*(?:find|strcspn|\w*index\w*|asInteger)\s*\([^;]*;(?:(?!\bif\s*\(\s*\1\b).){0,100}?\b\w+\s*\[\s*\1\s*\]\s*=
+Description: index or pointer that can be negative used to write/read: constant
+ negative subscript, buf[i-1] with no i>0 guard, index from a search
+ returning -1 (strcspn/find/npos/asInteger) used unchecked, p - n off a
+ buffer start Checked here: c, cpp.
+Test-File: test.c
+Bad: int i = find(s, c); buf[i] = 0;
+Good: int i = find(s, c); if (i >= 0) buf[i] = 0;
+
+Id: RC5130
+Slug: out-of-bounds-write
+CWE: CWE-787
+Title: Out-of-bounds Write
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bfor\s*\([^;]*;\s*\w+\s*<=\s*\w+\s*;[^)]*\)\s*\{?\s*(?:REAL|INTEGER|RAW|LOGICAL)\s*\(\s*\w+\s*\)\s*\[\s*\w+\s*\]\s*=
+Description: aggregate of gets/unbounded-copy/unbounded-sprintf plus: loop bound i
+ <= n storing into a[i], memcpy/strncpy/memset length > sizeof(dst),
+ writes to INTEGER(x)[i]/REAL(x)[i]/RAW(x)[i] with i not compared
+ against XLENGTH(x) Checked here: c, cpp.
+Test-File: test.c
+Bad: for (i = 0; i <= n; i++) REAL(out)[i] = 0;
+Good: for (i = 0; i < n; i++) REAL(out)[i] = 0;
+
+Id: RC5131
+Slug: buffer-overread-end
+CWE: CWE-788
+Title: Access of Memory Location After End of Buffer
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bfor\s*\([^;]*;\s*(\w+)\s*<=\s*\w+\s*;[^)]*\)[^;]*\[\s*\1\s*\]
+Description: read past end: loop i <= len over an array/XLENGTH, buf[len] read,
+ strncpy without terminator followed by strlen/printf, memcpy/memcmp
+ length > sizeof(src) Checked here: c, cpp.
+Test-File: test.c
+Bad: for (i = 0; i <= n; i++) s += x[i];
+Good: for (i = 0; i < n; i++) s += x[i];
+
+Id: RC5132
+Slug: wrong-length-arg
+CWE: CWE-805
+Title: Buffer Access with Incorrect Length Value
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bstrncat\s*\(\s*(\w+)\s*,[^,]*,\s*sizeof\s*(?:\(\s*\1\s*\)|\1\b)\s*\)
+Description: length argument of
+ memcpy/memmove/strncpy/strncat/snprintf/fgets/read/recv not derived
+ from destination size: sizeof(pointer), constant larger than declared
+ dst size, strncat(d, s, sizeof d) Checked here: c, cpp.
+Test-File: test.c
+Bad: strncat(d, s, sizeof(d));
+Good: strncat(d, s, sizeof(d) - strlen(d) - 1);
+
+Id: RC5133
+Slug: copy-uses-source-size
+CWE: CWE-806
+Title: Buffer Access Using Size of Source Buffer
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:memcpy|memmove|strncpy)\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*(?:sizeof\s*(?:\(\s*\1\s*\)|\1\b)|strlen\s*\(\s*\1\s*\))\s*\)
+Description: copy length taken from the source: memcpy/memmove/strncpy(dst, src,
+ sizeof(src)|strlen(src)) where dst size differs or is unknown Checked
+ here: c, cpp.
+Test-File: test.c
+Bad: memcpy(dst, src, sizeof(src));
+Good: memcpy(dst, src, sizeof(dst));
+
+Id: RC5134
+Slug: local-lock-object
+CWE: CWE-821
+Title: Incorrect Synchronization
+Level: warning
+Precision: medium
+Languages: cpp, java, python
+Engine: detect
+Detect: cpp rc \{\s*std::mutex\s+\w+\s*;
+ java rc \{\s*(?:final\s+)?(?:Lock|ReentrantLock)\s+\w+\s*=\s*new\s+ReentrantLock
+ python rc (?m)^\s+(\w+)\s*=\s*threading\.Lock\s*\(\s*\)\s*\n\s+with\s+\1\b
+Description: synchronization that cannot work: mutex/Lock object declared local to
+ the function (new per call), same variable guarded by different
+ mutexes, double-checked locking on non-atomic flag, ignored
+ pthread_mutex_lock return Checked here: cpp, java, python.
+Test-File: test.cpp
+Bad: void f(){ std::mutex m; std::lock_guard<std::mutex> g(m); counter++; }
+Good: static std::mutex m; void f(){ std::lock_guard<std::mutex> g(m); counter++; }
+
+Id: RC5135
+Slug: untrusted-pointer-deref
+CWE: CWE-822
+Title: Untrusted Pointer Dereference
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*\([^)]*\*\s*\)\s*R_ExternalPtrAddr\s*\([^;]*;(?:(?!\bif\s*\(\s*!?\s*\1\b|R_ExternalPtrTag).){0,200}?\b\1\s*->
+Description: dereference of a pointer whose value comes from outside: integer from
+ input cast to pointer, R_ExternalPtrAddr() used without
+ R_ExternalPtrTag/NULL check, pointer fields read from file/socket
+ structs, Type3InputBuffer Checked here: c, cpp.
+Test-File: test.c
+Bad: T *p = (T *) R_ExternalPtrAddr(x); n = p->n;
+Good: if (R_ExternalPtrTag(x) != tag || !R_ExternalPtrAddr(x)) Rf_error("bad pointer");
+
+Id: RC5136
+Slug: unchecked-pointer-offset
+CWE: CWE-823
+Title: Use of Out-of-range Pointer Offset
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b\w+\s*\+\s*\w+\s*(?:\.|->)\s*(?:off|offset|pos|idx|index)\b !! \bif\s*\([^)]*(?:off|offset|pos|idx|index)\s*[<>]
+Description: pointer arithmetic p + off / p[off] where off comes from untrusted data
+ (header field, asInteger(), network) and is not range-checked against
+ the buffer length Checked here: c, cpp.
+Test-File: test.c
+Bad: char *q = buf + hdr.off;
+Good: if (hdr.off >= len) return -1; char *q = buf + hdr.off;
+
+Id: RC5137
+Slug: uninit-pointer
+CWE: CWE-824
+Title: Access of Uninitialized Pointer
+Level: error
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:char|int|double|void|unsigned\s+char|\w+_t)\s*\*\s*(\w+)\s*;\s*if\s*\([^)]*\)\s*\1\s*=[^;]*;\s*(?:free|\w+)\s*\(\s*\1\s*\)
+Description: local pointer declared without initializer and dereferenced, freed or
+ passed on a CFG path where no assignment dominates the use Checked
+ here: c, cpp.
+Test-File: test.c
+Bad: char *p; if (c) p = malloc(n); free(p);
+Good: char *p = NULL; if (c) p = malloc(n); free(p);
+
+Id: RC5138
+Slug: premature-release
+CWE: CWE-826
+Title: Premature Release of Resource During Expected Lifetime
+Level: error
+Precision: medium
+Languages: r
+Engine: detect
+Detect: r rc (?s)\bon\.exit\s*\(\s*close\s*\(\s*(\w+)\s*\)\s*\)\s*;?\s*\n?\s*\1\s*\}?\s*$
+ r rc (?s)\bon\.exit\s*\(\s*close\s*\(\s*(\w+)\s*\)\s*\).{0,200}?\breturn\s*\(\s*\1\s*\)
+Description: release while still in use: free/close/UNPROTECT followed by later use
+ or storage of the same object; R function that registers
+ on.exit(close(con)) and returns con Checked here: r.
+Test-File: test.R
+Bad: f <- function(p) {
+   con <- file(p, "r"); on.exit(close(con))
+   con
+ }
+Good: f <- function(p) {
+   con <- file(p, "r"); on.exit(close(con))
+   readLines(con)
+ }
+
+Id: RC5139
+Slug: shared-signal-handler
+CWE: CWE-831
+Title: Signal Handler Function Associated with Multiple Signals
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bsignal\s*\(\s*SIG\w+\s*,\s*(\w+)\s*\).{0,200}?\bsignal\s*\(\s*SIG\w+\s*,\s*\1\s*\)
+Description: same handler function registered via signal()/sigaction() for two or
+ more signals while its body writes non-volatile sig_atomic_t-free
+ globals or sigaction sa_mask does not block the other signals Checked
+ here: c, cpp.
+Test-File: test.c
+Bad: signal(SIGHUP, h); signal(SIGTERM, h);
+Good: signal(SIGHUP, on_hup); signal(SIGTERM, on_term);
+
+Id: RC5140
+Slug: unlock-without-lock
+CWE: CWE-832
+Title: Unlock of a Resource that is not Locked
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bgoto\s+(\w+)\s*;.{0,200}?\bpthread_mutex_lock\b.{0,300}?\b\1\s*:\s*pthread_mutex_unlock\b
+Description: pthread_mutex_unlock/LeaveCriticalSection/ReleaseMutex/m.unlock()
+ reachable on a CFG path with no dominating lock of the same mutex
+ (error-path goto before lock, double unlock) Checked here: c, cpp.
+Test-File: test.c
+Bad: if (err) goto out; pthread_mutex_lock(&m); n++;
+ out: pthread_mutex_unlock(&m);
+Good: pthread_mutex_lock(&m); if (err) goto out; n++;
+ out: pthread_mutex_unlock(&m);
+
+Id: RC5141
+Slug: lock-order-inversion
+CWE: CWE-833
+Title: Deadlock
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:pthread_mutex_)?lock\s*\(\s*&?(\w+)\s*\)\s*;\s*(?:pthread_mutex_)?lock\s*\(\s*&?(\w+)\s*\).{0,500}?\b(?:pthread_mutex_)?lock\s*\(\s*&?\2\s*\)\s*;\s*(?:pthread_mutex_)?lock\s*\(\s*&?\1\s*\)
+Description: lock-order inversion (functions acquiring A then B and B then A),
+ non-recursive mutex locked twice in the same call chain, early return
+ while holding a lock Checked here: c, cpp.
+Test-File: test.c
+Bad: void f(void) { lock(a); lock(b); }
+ void g(void) { lock(b); lock(a); }
+Good: void f(void) { lock(a); lock(b); }
+ void g(void) { lock(a); lock(b); }
+
+Id: RC5142
+Slug: missing-lower-bound
+CWE: CWE-839
+Title: Numeric Range Comparison Without Minimum Check
+Level: warning
+Precision: medium
+Languages: c, cpp, java
+Engine: detect
+Detect: c,cpp,java rc \bif\s*\(\s*(\w+)\s*<\s*\w+\s*\)\s*\w+\s*\[\s*\1\s*\]\s*= !! \b\w+\s*>=\s*0\b
+Description: signed index/length compared only against an upper bound (if (i < N),
+ if (len > MAX) return) before use as subscript, size or offset;
+ asInteger() result checked only <= n Checked here: c, cpp, java.
+Test-File: test.c
+Bad: if (i < len) buf[i] = c;
+Good: if (i >= 0 && i < len) buf[i] = c;
+
+Id: RC5143
+Slug: sexp-type-unchecked
+CWE: CWE-843, CWE-1287
+Title: Access of Resource Using Incompatible Type
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?m)^\s*(?:double|int)\s*\*\s*\w+\s*=\s*(?:REAL|INTEGER|LOGICAL)\s*\(\s*\w+\s*\)\s*; !! \b(?:TYPEOF|isReal|isInteger|isLogical|coerceVector)\s*\(
+Description: R C API:
+ INTEGER()/REAL()/LOGICAL()/RAW()/CHAR()/STRING_ELT()/VECTOR_ELT() on a
+ .Call argument with no TYPEOF/isReal/isInteger check or coerceVector
+ on the path; C/C++ reinterpret/void* casts between unrelated struct
+ types; union read of a member other than last written Checked here: c,
+ cpp.
+Test-File: test.c
+Bad: double *x = REAL(arg);
+Good: if (!isReal(arg)) Rf_error("arg must be double"); double *x = REAL(arg);
+
+Id: RC5144
+Slug: uninitialized-read
+CWE: CWE-908
+Title: Use of Uninitialized Resource
+Level: error
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*=\s*PROTECT\s*\(\s*allocVector\s*\([^;]*;\s*if\s*\([^)]*\)\s*(?:REAL|INTEGER)\s*\(\s*\1\s*\)\s*\[[^\]]*\]\s*=[^;]*;[^{}]*\breturn\s+\1\b
+Description: read of local/struct/array or malloc/allocVector storage before any
+ write on a CFG path; allocVector() result returned with elements not
+ set on all paths Checked here: c, cpp.
+Test-File: test.c
+Bad: SEXP r = PROTECT(allocVector(REALSXP, n)); if (k) REAL(r)[0] = 1; UNPROTECT(1); return r;
+Good: SEXP r = PROTECT(allocVector(REALSXP, n)); memset(REAL(r), 0, n * sizeof(double)); if (k) REAL(r)[0] = 1; UNPROTECT(1); return r;
+
+Id: RC5145
+Slug: aggregate-missing-initialization
+CWE: CWE-909
+Title: Missing Initialization of Resource
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bstruct\s+\w+\s+(\w+)\s*;.{0,200}?\b(?:send|write|fwrite)\s*\([^;]*&\s*\1\s*,\s*sizeof
+Description: aggregate of uninitialized-read (CWE-908), uninit-pointer (CWE-824),
+ plus uninitialised stack struct or malloc buffer passed to
+ write/send/fwrite/memcpy-out (padding/info leak) Checked here: c, cpp.
+Test-File: test.c
+Bad: struct msg m; m.len = n; send(fd, &m, sizeof m, 0);
+Good: struct msg m = {0}; m.len = n; send(fd, &m, sizeof m, 0);
+
+Id: RC5146
+Slug: use-after-close
+CWE: CWE-910
+Title: Use of Expired File Descriptor
+Level: error
+Precision: high
+Languages: r, c, cpp, python
+Engine: detect
+Detect: r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b(?:readLines|writeLines|readBin|writeBin|readChar|seek|scan)\s*\(\s*\1\s*[,)]
+ c,cpp rc (?s)\b(fclose|close|closedir)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\2\s*=[^=]).){0,200}?\b(?:read|write|fread|fwrite|fgets|fprintf|lseek|fseek|readdir)\s*\(\s*(?:[^,;]*,\s*){0,3}\2\b
+ python rc (?s)\b(\w+)\.close\s*\(\s*\).{0,200}?\b\1\.(?:read|write|seek|readline)\s*\(
+Description: close(fd)/fclose(fp)/closedir (C), close(con) (R), f.close() (Python)
+ followed on a CFG path by read/write/seek on the same handle Checked
+ here: r, c, cpp, python.
+Test-File: test.R
+Bad: close(con); readLines(con)
+Good: x <- readLines(con); close(con)
+
+Id: RC5147
+Slug: protect-imbalance
+CWE: CWE-911
+Title: Improper Update of Reference Count
+Level: error
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\{(?:(?!\}).)*?\bPROTECT\s*\((?:(?!\}).)*?\bPROTECT\s*\((?:(?!\}|PROTECT\s*\().)*?\bUNPROTECT\s*\(\s*1\s*\)\s*;\s*return\b
+Description: reference count imbalance: UNPROTECT(n) not matching PROTECT count on
+ each path, R_PreserveObject without R_ReleaseObject;
+ Py_INCREF/Py_DECREF imbalance, missing Py_DECREF on error path,
+ borrowed ref returned without INCREF Checked here: c, cpp.
+Test-File: test.c
+Bad: SEXP f(SEXP x) { SEXP a = PROTECT(allocVector(REALSXP, 1)); SEXP b = PROTECT(allocVector(REALSXP, 1)); UNPROTECT(1); return a; }
+Good: SEXP f(SEXP x) { SEXP a = PROTECT(allocVector(REALSXP, 1)); SEXP b = PROTECT(allocVector(REALSXP, 1)); UNPROTECT(2); return a; }
+
+Id: RC5148
+Slug: partial-compare
+CWE: CWE-1023
+Title: Incomplete Comparison with Missing Factors
+Level: warning
+Precision: medium
+Languages: c, cpp, javascript, typescript, python
+Engine: detect
+Detect: c,cpp rc \b(?:strncmp|memcmp)\s*\(\s*(\w+)\s*,\s*\w+\s*,\s*strlen\s*\(\s*\1\s*\)\s*\)
+ javascript,typescript rc \b\w*(?i:secret|token|password)\w*\.startsWith\s*\(
+ python rc \b\w*(?i:secret|token|password)\w*\.startswith\s*\(
+Description: comparison that omits part of the value: strncmp/memcmp with length
+ from the shorter/user operand (strlen(input)), startsWith/substr
+ prefix compare of secrets or tokens, comparing only selected fields of
+ a credential struct Checked here: c, cpp, javascript, typescript,
+ python.
+Test-File: test.c
+Bad: strncmp(user_pw, real_pw, strlen(user_pw)) == 0
+Good: strlen(user_pw) == strlen(real_pw) && CRYPTO_memcmp(user_pw, real_pw, strlen(real_pw)) == 0
+
+Id: RC5149
+Slug: reference-equality-compare
+CWE: CWE-1025
+Title: Comparison Using Wrong Factors
+Level: warning
+Precision: high
+Languages: c, cpp, java, python
+Engine: detect
+Detect: c,cpp rc \b\w+\s*[!=]=\s*"(?=\s*"\s*\))
+ java rc \b\w+\s*[!=]=\s*"
+ python rc \bis\s+(?:not\s+)?(?:["']|\d)
+Description: wrong comparison factor: C/C++ == on char* strings or string literals,
+ Java == on String/boxed types, Python is with literals, R identical()
+ vs == on attributes-bearing objects in security checks Checked here:
+ c, cpp, java, python.
+Test-File: test.c
+Bad: if (s == "admin")
+Good: if (strcmp(s, "admin") == 0)
+
+Id: RC5150
+Slug: elidable-secret-wipe
+CWE: CWE-1038
+Title: Insecure Automated Optimizations
+Level: warning
+Precision: high
+Languages: c, cpp, make
+Engine: detect
+Detect: c,cpp rc \b(?:memset|bzero)\s*\(\s*(\w*(?i:key|pass|secret|seed|token)\w*)\s*,[^;]*;\s*(?:free\s*\(\s*\1\s*\)|return\b)
+ make re (?m)^\s*(?:PKG_C(?:XX)?FLAGS|C(?:XX)?FLAGS)\b[^\n]*(?:-Ofast|-ffast-math|-funsafe-math-optimizations)
+Description: secret wipes the optimiser may delete (memset(buf,0,n) followed by
+ free/return with no later read) instead of
+ explicit_bzero/memset_s/OPENSSL_cleanse/sodium_memzero;
+ -ffast-math/-Ofast/-funsafe-math-optimizations in Makevars/CMake for
+ security or numeric code Checked here: c, cpp, make.
+Test-File: test.c
+Bad: memset(key, 0, sizeof key); free(key);
+Good: explicit_bzero(key, sizeof key); free(key);
+
+Id: RC5151
+Slug: oversized-aggregate-type
+CWE: CWE-1043
+Title: Data Element Aggregating an Excessively Large Number of Non-Primitive Elements
+Level: note
+Precision: low
+Languages: r, cpp
+Engine: detect
+Detect: r rc \bsetClass\s*\(\s*"\s*"\s*,\s*(?:representation|slots)\s*\(\s*(?:[^(),]+(?:\([^()]*\))?\s*,\s*){30,}
+ cpp rc (?s)\b(?:struct|class)\s+\w+\s*\{(?:[^{};]*;){31,}\s*\}
+Description: class/struct/S4 setClass/R6 with more than 30 members whose type is
+ non-primitive Checked here: r, cpp.
+Test-File: test.R
+Bad: setClass("Big", representation(a1 = "M", a2 = "M", a3 = "M", a4 = "M", a5 = "M", a6 = "M", a7 = "M", a8 = "M", a9 = "M", a10 = "M", a11 = "M", a12 = "M", a13 = "M", a14 = "M", a15 = "M", a16 = "M", a17 = "M", a18 = "M", a19 = "M", a20 = "M", a21 = "M", a22 = "M", a23 = "M", a24 = "M", a25 = "M", a26 = "M", a27 = "M", a28 = "M", a29 = "M", a30 = "M", a31 = "M"))
+Good: setClass("Small", representation(model = "M", fit = "F"))
+
+Id: RC5152
+Slug: variadic-function
+CWE: CWE-1056
+Title: Invokable Control Element with Variadic Parameters
+Level: note
+Precision: high
+Languages: c, cpp, java, csharp
+Engine: detect
+Detect: c,cpp rc (?m)^\s*(?:static\s+)?[\w*\s]+\b(\w+)\s*\([^;{)]*,\s*\.\.\.\s*\)\s*\{ !! __attribute__\s*\(\(\s*format
+ java rc \b\w+\s*\.\.\.\s*\w+\s*\)\s*\{
+ csharp rc \bparams\s+\w+\[\]\s+\w+
+Description: function definitions with variadic parameters (C/C++ `...`/va_list,
+ Java `T...`, C# params) excluding printf-style functions carrying
+ __attribute__((format)); R `...` is idiomatic and not reported Checked
+ here: c, cpp, java, csharp.
+Test-File: test.c
+Bad: int sum(int n, ...) { va_list ap; va_start(ap, n); va_end(ap); return 0; }
+Good: int sum(int n, const int *xs) { return 0; }
+
+Id: RC5153
+Slug: thread-shared-mutable-static
+CWE: CWE-1058
+Title: Invokable Control Element in Multi-Thread Context with non-Final Static Storable or Member Element
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bstatic\s+(?:int|long|double|unsigned|size_t)\s+(\w+)\s*;.{0,300}?\bvoid\s*\*\s*\w+\s*\(\s*void\s*\*[^)]*\)\s*\{[^}]*\b\1\s*(?:\+\+|--|\+=|-=|=[^=])
+Description: non-const static/global mutable variable read-modify-written inside a
+ function reachable from a thread entry (pthread_create/std::thread
+ target, OpenMP parallel region, RcppParallel Worker::operator(), Java
+ Runnable.run) without atomic type or lock held Checked here: c, cpp.
+Test-File: test.c
+Bad: static int hits; void *worker(void *p) { hits++; return NULL; }
+Good: static _Atomic int hits; void *worker(void *p) { atomic_fetch_add(&hits, 1); return NULL; }
+
+Id: RC5154
+Slug: goto-outside-switch
+CWE: CWE-1075
+Title: Unconditional Control Flow Transfer outside of Switch Block
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(\w+)\s*:(?!:).{0,300}?\bgoto\s+\1\s*;
+Description: goto (and setjmp/longjmp) outside a switch; forward goto to a cleanup
+ label at function end is exempt Checked here: c, cpp.
+Test-File: test.c
+Bad: loop: if (i < n) { i++; goto loop; }
+Good: for (i = 0; i < n; i++) { ... }
+
+Id: RC5155
+Slug: float-equality
+CWE: CWE-1077, CWE-1339
+Title: Floating Point Comparison with Incorrect Operator
+Level: warning
+Precision: medium
+Languages: r, python, javascript, typescript, java, c, cpp
+Engine: detect
+Detect: r rc \b(?:mean|sqrt|sd|var|median)\s*\([^()]*\)\s*[!=]=\s*\d*\.\d+
+ r,python,javascript,typescript,java,c,cpp rc [!=]=\s*-?\d+\.\d*[1-9]\d*\b
+ c,cpp rc (?s)\b(?:double|float)\s+(\w+)\s*=[^;]*;.{0,200}?\b\1\s*[!=]=\s*\w
+Description: `==`/`!=` with an operand of float/double type (C/C++/Java by declared
+ type; R/Python when an operand is a non-integer literal or result of
+ `/`, sqrt, mean, etc.) Checked here: r, python, javascript,
+ typescript, java, c, cpp.
+Test-File: test.R
+Bad: if (mean(x) == 0.3) message("ok")
+Good: if (isTRUE(all.equal(mean(x), 0.3))) message("ok")
+
+Id: RC5156
+Slug: missing-release-call
+CWE: CWE-1091
+Title: Use of Object without Invoking Destructor Method
+Level: warning
+Precision: medium
+Languages: r, python, c, cpp
+Engine: detect
+Detect: r rc (?m)^\s*(\w+)\s*<-\s*(?:file|url|gzfile|bzfile|xzfile)\s*\( !! \bclose\s*\(
+ python rc (?m)^\s*\w+\s*=\s*open\s*\( !! \.close\s*\(
+ c,cpp rc \b\w+\s*=\s*fopen\s*\( !! \bfclose\s*\(
+Description: acquired object/handle not released on all paths (CFG): C
+ malloc/fopen/new without free/fclose/delete; R file()/url()/gzfile()
+ connection without close() or on.exit(close()); Python open() outside
+ with; Java stream outside try-with-resources Checked here: r, python,
+ c, cpp.
+Test-File: test.R
+Bad: con <- file(p, "r"); x <- readLines(con)
+Good: con <- file(p, "r"); on.exit(close(con)); x <- readLines(con)
+
+Id: RC5157
+Slug: complex-data-representation
+CWE: CWE-1093
+Title: Excessively Complex Data Representation
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b\w+\s*\*\s*\*\s*\*\s*\w+
+Description: aggregate: pointer indirection depth >= 3 (int ***), struct nesting
+ depth > 4, R nested list() literals or list-of-list structures deeper
+ than 4 Checked here: c, cpp.
+Test-File: test.c
+Bad: double ***grid;
+Good: double *grid; /* index i*ny*nz + j*nz + k */
+
+Id: RC5158
+Slug: loop-var-modified-in-body
+CWE: CWE-1095
+Title: Loop Condition Value Update within the Loop
+Level: warning
+Precision: high
+Languages: c, cpp, java, javascript, typescript, r, python
+Engine: detect
+Detect: c,cpp,java,javascript,typescript rc \bfor\s*\(\s*(?:\w+\s+)?(\w+)\s*=[^;]*;[^;]*;[^)]*\)\s*\{[^{}]*\b\1\s*(?:\+\+|--|\+=|-=|=[^=])
+ r rc \bfor\s*\(\s*(\w+)\s+in\b[^{]*\{[^{}]*\b\1\s*<-
+ python rc (?m)^(\s*)for\s+(\w+)\s+in\b[^\n]*:\n(?:\1\s+[^\n]*\n)*?\1\s+\2\s*(?:\+=|-=|=[^=])
+Description: for-loop counter/iteration variable assigned inside the loop body
+ (C/Java for(;;) counter, Python for-target or the iterated list
+ mutated, R for (i in x) { i <- ... }); while-loops not reported
+ Checked here: c, cpp, java, javascript, typescript, r, python.
+Test-File: test.c
+Bad: for (i = 0; i < n; i++) { if (skip) i++; }
+Good: for (i = 0; i < n; i++) { if (skip) continue; }
+
+Id: RC5159
+Slug: machine-dependent-representation
+CWE: CWE-1102
+Title: Reliance on Machine-Dependent Data Representation
+Level: warning
+Precision: medium
+Languages: r, c, cpp
+Engine: detect
+Detect: r rc \breadBin\s*\([^)]*"\s*"(?![^)]*\b(?:size|endian)\s*=)[^)]*\)
+ c,cpp rc \(\s*(?:int|long|unsigned)\s*\)\s*\(\s*\w+\s*\*\s*\)
+Description: C: pointer cast to int/long/unsigned (not intptr_t/uintptr_t),
+ `*(uint32_t *)buf` reads of byte buffers, memcpy of structs to/from
+ files/sockets, `long` used for 64-bit sizes, bit-fields in on-disk
+ structs; R: readBin/writeBin without size= and endian= on binary
+ formats Checked here: r, c, cpp.
+Test-File: test.R
+Bad: n <- readBin(con, "integer", 1)
+Good: n <- readBin(con, "integer", 1, size = 4, endian = "little")
+
+Id: RC5160
+Slug: unencapsulated-machine-code
+CWE: CWE-1105
+Title: Insufficient Encapsulation of Machine-Dependent Functionality
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:_mm\d*_\w+|__builtin_ia32_\w+|vld1q?_\w+)\s*\( !! #\s*if(?:def)?\b[^\n]*(?:__SSE|__AVX|__ARM_NEON|__x86_64__|__aarch64__)
+ c,cpp rc \b(?:__asm__|asm)\s*(?:volatile\s*)?\(
+Description: inline asm, CPU intrinsics (immintrin.h, __builtin_ia32_*, arm_neon.h),
+ endianness or word-size macros used outside a dedicated platform file;
+ R: Sys.info()/R.version$arch branches inside algorithm code Checked
+ here: c, cpp.
+Test-File: test.c
+Bad: double sum(const double *x) { __m256d v = _mm256_loadu_pd(x); return v[0]; }
+Good: #ifdef __AVX__
+ double sum(const double *x) { __m256d v = _mm256_loadu_pd(x); return v[0]; }
+ #endif
+
+Id: RC5161
+Slug: excessive-goto
+CWE: CWE-1119
+Title: Excessive Use of Unconditional Branching
+Level: note
+Precision: high
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bgoto\s+\w+\s*;(?:(?:(?!\n\}).)*?\bgoto\s+\w+\s*;){3}
+Description: more than 3 goto statements in one function (cleanup-label gotos
+ counted) Checked here: c, cpp.
+Test-File: test.c
+Bad: int f(int a) { if (a == 1) goto x; if (a == 2) goto y; if (a == 3) goto x; if (a == 4) goto y; x: return 1; y: return 2; }
+Good: int f(int a) { if (a == 1) goto out; return 0; out: return 1; }
+
+Id: RC5162
+Slug: wide-variable-scope
+CWE: CWE-1126
+Title: Declaration of Variable with Unnecessarily Wide Scope
+Level: note
+Precision: low
+Languages: c, cpp, java
+Engine: detect
+Detect: c,cpp,java rc (?s)\{\s*(?:int|double|long|char)\s+(\w+)\s*;(?:(?!\b\1\b).)*?\bfor\s*\([^)]*\)\s*\{[^{}]*\b\1\s*=[^{}]*\}(?:(?!\b\1\b)[^{}])*\}
+Description: local declared at function scope but used only inside one nested block
+ (C/C++/Java); R package top-level object referenced by only one
+ function Checked here: c, cpp, java.
+Test-File: test.c
+Bad: void f(int *a, int *b, int n) { int tmp; for (int i = 0; i < n; i++) { tmp = a[i]; b[i] = tmp; } }
+Good: void f(int *a, int *b, int n) { for (int i = 0; i < n; i++) { int tmp = a[i]; b[i] = tmp; } }
+
+Id: RC5163
+Slug: nonreentrant-callback
+CWE: CWE-1265
+Title: Unintended Reentrant Invocation of Non-reentrant Code Via Nested Calls
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\bstatic\s+char\s+(\w+)\s*\[[^\]]*\]\s*;.{0,300}?\b(?:Rf_eval|R_tryEval|R_forceAndCall)\s*\(.{0,100}?\b\1\b
+Description: Function that uses non-reentrant state (static local buffer, strtok,
+ asctime, getpwnam, global scratch) and inside that region calls a
+ function-pointer parameter, a user callback, or
+ Rf_eval/R_tryEval/R_forceAndCall (which can re-enter the same
+ function). Checked here: c, cpp.
+Test-File: test.c
+Bad: static char buf[64]; void f(SEXP cb, SEXP env) { strcpy(buf, "x"); Rf_eval(cb, env); use(buf); }
+Good: void f(SEXP cb, SEXP env) { char buf[64]; strcpy(buf, "x"); Rf_eval(cb, env); use(buf); }
+
+Id: RC5164
+Slug: unchecked-size-input
+CWE: CWE-1284
+Title: Improper Validation of Specified Quantity in Input
+Level: warning
+Precision: medium
+Languages: c, cpp, r
+Engine: detect
+Detect: c,cpp rc \b(?:allocVector|malloc|calloc|R_alloc)\s*\([^;]*\b(?:Rf_)?asInteger\s*\(
+ r rc \b(?:numeric|character|integer|vector|rep_len|seq_len)\s*\([^)]*\b(?:input|req|request)\$
+Description: Taint: untrusted quantity (asInteger/INTEGER(x)[0]/REAL(x)[0] of .Call
+ args, fread/recv counts, commandArgs, request data) reaching
+ malloc/calloc/R_alloc/allocVector/memcpy length or R
+ rep(times=)/numeric(n)/vector(length=)/seq_len() with no comparison
+ against a bound on the path. Checked here: c, cpp, r.
+Test-File: test.c
+Bad: SEXP out = PROTECT(allocVector(REALSXP, asInteger(n)));
+Good: int k = asInteger(n); if (k == NA_INTEGER || k < 0 || k > 1e7) Rf_error("n out of range"); SEXP out = PROTECT(allocVector(REALSXP, k));
+
+Id: RC5165
+Slug: unchecked-index-input
+CWE: CWE-1285
+Title: Improper Validation of Specified Index, Position, or Offset in Input
+Level: warning
+Precision: medium
+Languages: c, cpp, r
+Engine: detect
+Detect: c,cpp rc \[\s*(?:Rf_)?asInteger\s*\(
+ c,cpp rc \b(?:VECTOR_ELT|STRING_ELT|SET_VECTOR_ELT|SET_STRING_ELT)\s*\(\s*\w+\s*,\s*(?:Rf_)?asInteger\s*\(
+ r rc \[\[\s*(?:input|req|request)\$
+Description: Taint: untrusted index (asInteger/INTEGER()[i] of .Call args, request
+ data, commandArgs) used as array subscript p[idx], VECTOR_ELT(x, idx),
+ SET_*_ELT, or R x[[idx]] with no range comparison (idx < 0 || idx >=
+ n) on the path. Checked here: c, cpp, r.
+Test-File: test.c
+Bad: double v = REAL(x)[asInteger(i)];
+Good: int k = asInteger(i); if (k < 0 || k >= XLENGTH(x)) Rf_error("i out of range"); double v = REAL(x)[k];
+
+Id: RC5166
+Slug: inconsistent-length-input
+CWE: CWE-1288
+Title: Improper Validation of Consistency within Input
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bfor\s*\([^;]*;[^;]*\b(?:XLENGTH|LENGTH)\s*\(\s*(\w+)\s*\)[^)]*\)[^;]*\b(?:REAL|INTEGER)\s*\(\s*(?!\1\b)(\w+)\s*\) !! \b(?:XLENGTH|LENGTH)\s*\(\s*\w+\s*\)\s*!=
+Description: Loop bounded by XLENGTH/LENGTH of one SEXP (or a length field read from
+ input) that indexes a second SEXP/buffer whose length is never
+ referenced or compared in the function; memcpy using a header length
+ field without comparing to buffer size. Checked here: c, cpp.
+Test-File: test.c
+Bad: for(i=0;i<XLENGTH(x);i++) s += REAL(x)[i]*REAL(w)[i];
+Good: if (XLENGTH(w) != XLENGTH(x)) Rf_error("length"); for(i=0;i<XLENGTH(x);i++) s += REAL(x)[i]*REAL(w)[i];
+
+Id: RC5167
+Slug: unbounded-alloc-in-loop
+CWE: CWE-1325
+Title: Improperly Controlled Sequential Memory Allocation
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*\w*(?:in|n_\w+|count|len)\w*\s*;[^)]*\)\s*\{?\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|R_alloc)\s*\(
+Description: Allocation (malloc/calloc/R_alloc/allocVector/new) inside a loop whose
+ trip count derives from untrusted input with no running total cap; R
+ vector growth x <- c(x, ...) in a loop bounded by tainted value.
+ Checked here: c, cpp.
+Test-File: test.c
+Bad: for(i=0;i<n_in;i++) p[i] = malloc(sz);
+Good: if (n_in > MAX_ITEMS) return -1; for(i=0;i<n_in;i++) p[i] = malloc(sz);
+
+Id: RC5168
+Slug: secret-freed-without-wipe
+CWE: CWE-1330
+Title: Remanent Data Readable after Memory Erase
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:free|R_Free|delete)\s*\(?\s*(\w*(?i:key|secret|pass|seed|priv)\w*)\s*\)? !! \b(?:explicit_bzero|memset_s|sodium_memzero|OPENSSL_cleanse|SecureZeroMemory)\s*\(
+Description: Secret-named buffers (key|secret|pass|seed|priv) released via
+ free/R_Free/delete/munmap or going out of scope without a preceding
+ explicit_bzero/memset_s/sodium_memzero/OPENSSL_cleanse. Checked here:
+ c, cpp.
+Test-File: test.c
+Bad: free(key);
+Good: explicit_bzero(key, keylen); free(key);
+
+Id: RC5169
+Slug: bad-shift-count
+CWE: CWE-1335
+Title: Incorrect Bitwise Shift of Integer
+Level: warning
+Precision: high
+Languages: c, cpp, java, javascript, typescript, csharp, r
+Engine: detect
+Detect: c,cpp,java,javascript,typescript,csharp rc \b1[uU]?\s*<<\s*(?:3[2-9]|[4-9]\d|-\d)\b
+ r rc \bbitwShift[LR]\s*\([^,]*,\s*(?:3[2-9]|[4-9]\d|-\d)\s*\)
+Description: Shift with literal count < 0 or >= bit width of the left operand type
+ (1 << 32 on int, 1 << 31 on signed int); shift count from untrusted
+ input without range check; R bitwShiftL/bitwShiftR with n > 31 or
+ negative; Python << with negative literal. Checked here: c, cpp, java,
+ javascript, typescript, csharp, r.
+Test-File: test.c
+Bad: uint32_t m = 1 << 32;
+Good: uint64_t m = (uint64_t) 1 << 32;
+
+Id: RC5170
+Slug: windows-reparse-point-follow
+CWE: CWE-1386
+Title: Insecure Operation on Windows Junction / Mount Point
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \b(?:CreateFile|DeleteFile|MoveFileEx|SetFileSecurity)[AW]?\s*\([^;]*\b\w*(?i:programdata|temp)\w* !! FILE_FLAG_OPEN_REPARSE_POINT
+Description: File operations on paths in user-writable shared locations
+ (GetTempPath, %TEMP%, %ProgramData%, C:\\Windows\\Temp) via
+ CreateFile/DeleteFile/MoveFileEx/SetFileSecurity without
+ FILE_FLAG_OPEN_REPARSE_POINT or reparse-point check; R
+ unlink(recursive=TRUE)/file.copy on Sys.getenv("TEMP") paths in
+ privileged code. Checked here: c, cpp.
+Test-File: test.c
+Bad: DeleteFileW(path_in_programdata);
+Good: HANDLE h = CreateFileW(path_in_programdata, DELETE, 0, NULL, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+
+Id: RC5171
+Slug: spectre-v1-gadget
+CWE: CWE-1421
+Title: Exposure of Sensitive Information in Shared Microarchitectural Structures during Transient Execution
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bif\s*\(\s*(\w+)\s*<\s*\w+\s*\)\s*\w+\s*=\s*\w+\s*\[\s*\w+\s*\[\s*\1\s*\][^\]]*\] !! \b(?:lfence|_mm_lfence|array_index_nospec)\b
+Description: Spectre v1 gadget: comparison of untrusted index against a bound, then
+ a[i] load in the guarded block whose value is used as (part of) a
+ second array index, with no lfence/array_index_nospec/speculation
+ barrier. Checked here: c, cpp.
+Test-File: test.c
+Bad: if (i < n) y = t[a[i] * 64];
+Good: if (i < n) { i = array_index_nospec(i, n); y = t[a[i] * 64]; }
+
+Id: RC5172
+Slug: ssb-gadget
+CWE: CWE-1422
+Title: Exposure of Sensitive Information caused by Incorrect Data Forwarding during Transient Execution
+Level: note
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \*\s*(\w+)\s*=\s*\w+\s*;\s*\w+\s*=\s*\w+\s*\[\s*\*\s*\1\b !! \b(?:lfence|_mm_lfence)\b
+Description: Store-bypass gadget: store to a pointer/slot followed shortly by a load
+ from the same slot whose result is used as an array index
+ (secret-dependent), in code handling untrusted input, with no
+ speculation barrier. Checked here: c, cpp.
+Test-File: test.c
+Bad: *p = safe; v = t[*p * 64];
+Good: *p = safe; _mm_lfence(); v = t[*p * 64];
+
+Id: RC5173
+Slug: dead-store-zeroization
+CWE: CWE-1037
+Title: Processor Optimization Removal or Modification of Security-critical Code
+Level: warning
+Precision: medium
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc \bmemset\s*\(\s*(\w+)\s*,\s*0\s*,[^;]*;\s*return\b
+Description: memset/bzero/memcpy-to-zero on a local or soon-freed buffer that is the
+ buffer's last use before return/free (dead store the compiler may
+ remove); also secret compare via memcmp/strcmp. Require
+ explicit_bzero/memset_s/SecureZeroMemory/OPENSSL_cleanse/R_ExplicitZero-volatile
+ loop and CRYPTO_memcmp. Checked here: c, cpp.
+Test-File: test.c
+Bad: char key[32]; ... memset(key, 0, sizeof key); return;
+Good: char key[32]; ... explicit_bzero(key, sizeof key); return;
+
+Id: RC5174
+Slug: nvm-write-in-loop
+CWE: CWE-1246
+Title: Improper Write Handling in Limited-write Non-Volatile Memories
+Level: warning
+Precision: low
+Languages: c, cpp
+Engine: detect
+Detect: c,cpp rc (?s)\b(?:for\s*\(\s*;\s*;\s*\)|while\s*\(\s*(?:1|true)\s*\))\s*\{[^}]*\b(?:EEPROM\.(?:write|put)|eeprom_write_\w+|HAL_FLASH_Program|nvs_set_\w+|FLASH_ProgramWord)\s*\( !! \bEEPROM\.update\b|\bif\s*\([^)]*!=
+Description: Writes to flash/EEPROM APIs (EEPROM.write/put, eeprom_write_byte/block,
+ HAL_FLASH_Program, nvs_set_*, FLASH_ProgramWord) inside loops or
+ periodic callbacks/timers with no wear-leveling layer or change check
+ (read-compare-before-write). Checked here: c, cpp.
+Test-File: test.cpp
+Bad: void loop() { for(;;){ EEPROM.write(0, counter++); delay(1000); } }
+Good: void loop() { for(;;){ if (EEPROM.read(0) != counter) EEPROM.update(0, counter); delay(1000); } }
 

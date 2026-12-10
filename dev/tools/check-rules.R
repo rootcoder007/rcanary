@@ -21,6 +21,7 @@ run <- function(rec, which) {
 }
 nf <- 0L
 for (rec in recs) {
+  t0 <- proc.time()[[3]]
   b <- tryCatch(run(rec, "Bad"), error = function(e) e)
   if (inherits(b, "error")) { cat("ERROR", rec$Id, rec$Slug, conditionMessage(b), "\n"); nf <- nf + 1L; next }
   if (nrow(b$errors)) cat("PARSEERR", rec$Id, rec$Slug, b$errors$message[1], "\n")
@@ -29,5 +30,7 @@ for (rec in recs) {
     g <- run(rec, "Good")
     if (rec$Id %in% g$findings$rule) { cat("FP  ", rec$Id, rec$Slug, "|", gsub("\n", " / ", rcanary:::rc_dcf_text(rec$Good)), "\n"); nf <- nf + 1L }
   }
+  dt <- proc.time()[[3]] - t0
+  if (dt > 2) cat("SLOW", rec$Id, rec$Slug, round(dt, 1), "s\n")
 }
 cat(length(recs), "rules,", nf, "failing\n")

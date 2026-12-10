@@ -407,7 +407,7 @@ CWE-476	NULL Pointer Dereference	Base	rule
 CWE-477	Use of Obsolete Function	Base	rule		
 CWE-478	Missing Default Case in Multiple Condition Expression	Base	rule		
 CWE-479	Signal Handler Use of a Non-reentrant Function	Variant	rule		
-CWE-480	Use of Incorrect Operator	Base	aggregate	CWE-481,CWE-482,CWE-597,CWE-595,assign-in-condition	
+CWE-480	Use of Incorrect Operator	Base	aggregate	CWE-481,CWE-482,CWE-597,CWE-595,assign-in-condition,string-literal-pointer-compare	
 CWE-481	Assigning instead of Comparing	Variant	rule		
 CWE-482	Comparing instead of Assigning	Variant	rule		
 CWE-483	Incorrect Block Delimitation	Base	rule		
@@ -483,7 +483,7 @@ CWE-568	finalize() Method Without super.finalize()	Variant	rule
 CWE-570	Expression is Always False	Base	rule		
 CWE-571	Expression is Always True	Base	rule		
 CWE-572	Call to Thread run() instead of start()	Variant	rule		
-CWE-573	Improper Following of Specification by Caller	Class	aggregate	RC1010,getlogin-call,umask-chmod-style,tls-verification-off	
+CWE-573	Improper Following of Specification by Caller	Class	aggregate	RC1010,getlogin-call,umask-chmod-style,ssl-ctx-after-ssl-new,tls-verification-off,free-non-heap	
 CWE-574	EJB Bad Practices: Use of Synchronization Primitives	Variant	rule		
 CWE-575	EJB Bad Practices: Use of AWT Swing	Variant	rule		
 CWE-576	EJB Bad Practices: Use of Java I/O	Variant	rule		
@@ -534,7 +534,7 @@ CWE-624	Executable Regular Expression Error	Base	rule
 CWE-625	Permissive Regular Expression	Base	rule		
 CWE-626	Null Byte Interaction Error (Poison Null Byte)	Variant	rule		
 CWE-627	Dynamic Variable Evaluation	Variant	rule		
-CWE-628	Function Call with Incorrectly Specified Arguments	Base	aggregate	CWE-683,CWE-685,CWE-686,CWE-687,CWE-688	
+CWE-628	Function Call with Incorrectly Specified Arguments	Base	aggregate	CWE-683,CWE-685,CWE-686,CWE-687,CWE-688,swapped-arguments,unchecked-sexp-type,sizeof-pointer-length,wrong-size-variable	
 CWE-636	Not Failing Securely	Class	rule		
 CWE-637	Unnecessary Complexity in Protection Mechanism (Not Using 'Economy of Mechanism')	Class	rule		
 CWE-638	Not Using Complete Mediation	Class	rule		
@@ -557,11 +557,11 @@ CWE-654	Reliance on a Single Factor in a Security Decision	Base	rule
 CWE-655	Insufficient Psychological Acceptability	Class	rule		
 CWE-656	Reliance on Security Through Obscurity	Class	rule		
 CWE-657	Violation of Secure Design Principles	Class	aggregate	CWE-602,CWE-636,CWE-637,CWE-638,CWE-653,CWE-654,CWE-655,CWE-656	
-CWE-662	Improper Synchronization	Class	aggregate	CWE-609,CWE-663,CWE-667,CWE-764,CWE-765	
+CWE-662	Improper Synchronization	Class	aggregate	CWE-609,CWE-663,CWE-667,CWE-764,CWE-765,non-reentrant-in-thread,lock-not-released,double-lock,double-unlock	
 CWE-663	Use of a Non-reentrant Function in a Concurrent Context	Base	rule		
-CWE-664	Improper Control of a Resource Through its Lifetime	Pillar	aggregate	CWE-665,CWE-666,CWE-667,CWE-668,CWE-672,CWE-675,CWE-762,RC2001,RC1012,RC1013,RC1006	
+CWE-664	Improper Control of a Resource Through its Lifetime	Pillar	aggregate	CWE-665,CWE-666,CWE-667,CWE-668,CWE-672,CWE-675,CWE-762,RC2001,RC1012,RC1013,RC1006,improper-initialization,lock-not-released,use-after-release,double-release,mismatched-dealloc	
 CWE-665	Improper Initialization	Class	rule		
-CWE-666	Operation on Resource in Wrong Phase of Lifetime	Class	aggregate	CWE-672,CWE-675,CWE-665	
+CWE-666	Operation on Resource in Wrong Phase of Lifetime	Class	aggregate	CWE-672,CWE-675,CWE-665,use-after-release,double-release,improper-initialization	
 CWE-667	Improper Locking	Class	rule		
 CWE-668	Exposure of Resource to Wrong Sphere	Class	rule		
 CWE-669	Incorrect Resource Transfer Between Spheres	Class	rule		
@@ -574,7 +574,7 @@ CWE-675	Multiple Operations on Resource in Single-Operation Context	Class	rule
 CWE-676	Use of Potentially Dangerous Function	Base	rule		
 CWE-680	Integer Overflow to Buffer Overflow	Compound	rule		
 CWE-681	Incorrect Conversion between Numeric Types	Base	rule		
-CWE-682	Incorrect Calculation	Pillar	aggregate	CWE-680,CWE-681,alloc-size-overflow	
+CWE-682	Incorrect Calculation	Pillar	aggregate	CWE-680,CWE-681,alloc-size-overflow,narrowing-conversion	
 CWE-683	Function Call With Incorrect Order of Arguments	Variant	rule		
 CWE-684	Incorrect Provision of Specified Functionality	Class	rule		
 CWE-685	Function Call With Incorrect Number of Arguments	Variant	rule		
@@ -583,7 +583,7 @@ CWE-687	Function Call With Incorrectly Specified Argument Value	Variant	rule
 CWE-688	Function Call With Incorrect Variable or Reference as Argument	Variant	rule		
 CWE-689	Permission Race Condition During Resource Copy	Compound	rule		
 CWE-690	Unchecked Return Value to NULL Pointer Dereference	Compound	rule		
-CWE-691	Insufficient Control Flow Management	Pillar	aggregate	CWE-670,CWE-674,CWE-696,CWE-698,CWE-705,CWE-606	
+CWE-691	Insufficient Control Flow Management	Pillar	aggregate	CWE-670,CWE-674,CWE-696,CWE-698,CWE-705,CWE-606,suspicious-control-flow	
 CWE-692	Incomplete Denylist to Cross-Site Scripting	Compound	rule		
 CWE-693	Protection Mechanism Failure	Pillar	aggregate	CWE-614,CWE-649,CWE-757,CWE-759,RC1006,RC1007,RC1010,RC1011,hardcoded-secret,weak-hash,tls-verification-off,weak-rng	
 CWE-694	Use of Multiple Resources with Duplicate Identifier	Base	rule		
@@ -597,7 +597,7 @@ CWE-705	Incorrect Control Flow Scoping	Class	rule
 CWE-706	Use of Incorrectly-Resolved Name or Reference	Class	aggregate	RC1004,RC1009,path-traversal,zip-slip	
 CWE-707	Improper Neutralization	Pillar	aggregate	CWE-643,CWE-652,CWE-644,CWE-692,RC1001,RC1002,RC1003,RC1014,RC1016,RC3004,RC3005,command-injection,eval-injection,sql-injection,shiny-xss,format-string,c-command-injection	
 CWE-708	Incorrect Ownership Assignment	Base	rule		
-CWE-710	Improper Adherence to Coding Standards	Pillar	aggregate	CWE-695,CWE-758,CWE-694,RC2002,RC2003,RC2004,library-in-package,attach-in-package	
+CWE-710	Improper Adherence to Coding Standards	Pillar	aggregate	CWE-695,CWE-758,CWE-694,RC2002,RC2003,RC2004,library-in-package,attach-in-package,forbidden-low-level-call,reliance-on-unspecified-behavior	
 CWE-732	Incorrect Permission Assignment for Critical Resource	Class	rule		
 CWE-733	Compiler Optimization Removal or Modification of Security-critical Code	Base	rule		
 CWE-749	Exposed Dangerous Method or Function	Base	rule		
@@ -676,7 +676,7 @@ CWE-843	Access of Resource Using Incompatible Type	Base	rule
 CWE-862	Missing Authorization	Class	rule		
 CWE-863	Incorrect Authorization	Class	rule		
 CWE-908	Use of Uninitialized Resource	Base	rule		
-CWE-909	Missing Initialization of Resource	Class	aggregate	CWE-908,CWE-824	
+CWE-909	Missing Initialization of Resource	Class	aggregate	CWE-908,CWE-824,uninitialized-read,uninit-pointer	
 CWE-910	Use of Expired File Descriptor	Base	rule		
 CWE-911	Improper Update of Reference Count	Base	rule		
 CWE-912	Hidden Functionality	Class	aggregate		
@@ -787,7 +787,7 @@ CWE-1116	Inaccurate Source Code Comments	Base	rule
 CWE-1117	Callable with Insufficient Behavioral Summary	Base	rule		
 CWE-1118	Insufficient Documentation of Error Handling Techniques	Base	rule		
 CWE-1119	Excessive Use of Unconditional Branching	Base	rule		
-CWE-1120	Excessive Code Complexity	Class	aggregate	CWE-1121	
+CWE-1120	Excessive Code Complexity	Class	aggregate	CWE-1121,excessive-goto	
 CWE-1121	Excessive McCabe Cyclomatic Complexity	Base	rule		
 CWE-1122	Excessive Halstead Complexity	Base	rule		
 CWE-1123	Excessive Use of Self-Modifying Code	Base	rule		
@@ -916,7 +916,7 @@ CWE-1336	Improper Neutralization of Special Elements Used in a Template Engine	B
 CWE-1338	Improper Protections Against Hardware Overheating	Base	rule		
 CWE-1339	Insufficient Precision or Accuracy of a Real Number	Base	rule		
 CWE-1341	Multiple Releases of Same Resource or Handle	Base	rule		
-CWE-1342	Information Exposure through Microarchitectural State after Transient Execution	Base	aggregate	CWE-1421	
+CWE-1342	Information Exposure through Microarchitectural State after Transient Execution	Base	aggregate	CWE-1421,spectre-v1-gadget	
 CWE-1351	Improper Handling of Hardware Behavior in Exceptionally Cold Environments	Base	checklist		Question: Has the hardware been characterised at low temperature (memory remanence, PUF/TRNG stability, sensor thresholds) and do security functions fail safe when cold? Evidence: temperature qualification report, cold-boot test results, temperature sensor tamper response spec.
 CWE-1357	Reliance on Insufficiently Trustworthy Component	Class	rule		
 CWE-1384	Improper Handling of Physical or Environmental Conditions	Class	aggregate	CWE-1261,CWE-1338,CWE-1300,CWE-1304	
@@ -930,7 +930,7 @@ CWE-1393	Use of Default Password	Base	rule
 CWE-1394	Use of Default Cryptographic Key	Base	rule		
 CWE-1395	Dependency on Vulnerable Third-Party Component	Class	rule		
 CWE-1419	Incorrect Initialization of Resource	Class	aggregate	CWE-1271,CWE-457	
-CWE-1420	Exposure of Sensitive Information during Transient Execution	Base	aggregate	CWE-1421,CWE-1422	
+CWE-1420	Exposure of Sensitive Information during Transient Execution	Base	aggregate	CWE-1421,CWE-1422,spectre-v1-gadget,ssb-gadget	
 CWE-1421	Exposure of Sensitive Information in Shared Microarchitectural Structures during Transient Execution	Base	rule		
 CWE-1422	Exposure of Sensitive Information caused by Incorrect Data Forwarding during Transient Execution	Base	rule		
 CWE-1423	Exposure of Sensitive Information caused by Shared Microarchitectural Predictor State that Influences Transient Execution	Base	rule		
@@ -952,6 +952,6 @@ CWE-1470	Improper External Identity Verification	Class	rule
 CWE-1471	Insufficiently Controlled Parser Differential	Class	rule		
 CWE-1472	Generation of Credential with Long Expiration	Base	rule		
 CWE-1473	Improper Expiration of Cached Data	Class	rule		
-CWE-1474	Non-Equivalent Data Transformation	Class	aggregate	CWE-1389,CWE-1339,CWE-1289	
+CWE-1474	Non-Equivalent Data Transformation	Class	aggregate	CWE-1389,CWE-1339,CWE-1289,float-equality	
 CWE-1475	Incomplete Data/State Propagation	Class	aggregate	CWE-252,RC2001	
 CWE-1476	Improper Request Propagation before Data Reception in Write Transactions in a Bus Architecture	Base	rule		
