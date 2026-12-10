@@ -21,7 +21,7 @@ Useful links:
 
 - <https://github.com/rootcoder007/rcanary>
 
-- <https://rootcoder007.github.io/rcanary>
+- <https://rootcoder007.github.io/rcanary/>
 
 - Report bugs at <https://github.com/rootcoder007/rcanary/issues>
 
