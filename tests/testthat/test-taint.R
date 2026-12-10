@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 expect_rule <- function(result, rule) {
   expect_true(rule %in% result$findings$rule,

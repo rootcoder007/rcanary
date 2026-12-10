@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 scan_cpp <- function(lines, name = "src/x.cpp") {
   dir <- tempfile("rcanary")

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The file outlives this helper and is removed when the calling test ends.
 query_source <- function(lines, env = parent.frame()) {

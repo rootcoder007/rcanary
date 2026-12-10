@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Benchmark the scanner on a directory.
 # usage: Rscript bench/bench.R <path> [reps]

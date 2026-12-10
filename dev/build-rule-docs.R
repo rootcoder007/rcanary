@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Regenerate docs/rules/<slug>.md, docs/CWE-COVERAGE.md and the coverage
 # section of README.md from the rule files. Run from the package root with

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 internal <- function(name, ...) {
   getFromNamespace(name, "rcanary")(...)

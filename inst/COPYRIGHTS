@@ -1,5 +1,5 @@
-rcanary bundles third-party code in src/ts. rcanary itself is proprietary
-(see LICENSE); each component below keeps its own licence, whose full text
+rcanary bundles third-party code in src/ts. rcanary itself is licensed
+GPL-3.0-or-later; each component below keeps its own licence, whose full text
 ships next to it in src/ts/<dir>/LICENSE. src/ts/PINS records the upstream
 commit of each component.
 

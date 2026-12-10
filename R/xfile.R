@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Whole-repository checks: the detector kind `xfile NAME` runs one of the
 # functions below over every scanned file at once. Each returns a data

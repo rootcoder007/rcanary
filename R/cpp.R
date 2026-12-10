@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # C and C++ extractor. It is a lexer, not a compiler: comments and string
 # contents are blanked, then call sites are matched and their argument lists

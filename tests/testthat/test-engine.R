@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The rule runner's detector kinds, exercised with rules written here
 # rather than the shipped catalogue.

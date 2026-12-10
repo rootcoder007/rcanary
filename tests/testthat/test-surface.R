@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The tool that finds pinned transitive dependencies must not have any. This
 # is the mcp/wcmatch class of Dependabot alert: a tool pins a dependency, the

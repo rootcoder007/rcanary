@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The injection rules follow request data through assignments in Python,
 # JavaScript, Java, PHP and Go (flow detectors in inst/rules/builtin.dcf).

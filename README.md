@@ -213,7 +213,7 @@ rcanary has not been released yet; the version is 0.0.1. The rule identifiers, t
 
 ## Compared with
 
-FlowR is a deeper dataflow framework: it has a full dataflow graph, a call graph, program slicing, a signature database and IDE integrations. Its linter ships 22+ rules, five of them tagged security, and can emit SARIF. rcanary is not ahead on dataflow depth. It is ahead on security semantics (CWE-mapped sources, sanitizers and sinks across R and C/C++), on having no Node or Java dependency, on one-command CI packaging (SARIF, GitLab SAST, pre-commit, exit codes), and on scanning Rcpp and C/C++ in the same pass. FlowR is GPL-3, which rules it out inside a proprietary product.
+FlowR is a deeper dataflow framework: it has a full dataflow graph, a call graph, program slicing, a signature database and IDE integrations. Its linter ships 22+ rules, five of them tagged security, and can emit SARIF. rcanary is not ahead on dataflow depth. It is ahead on security semantics (CWE-mapped sources, sanitizers and sinks across R and C/C++), on having no Node or Java dependency, on one-command CI packaging (SARIF, GitLab SAST, pre-commit, exit codes), and on scanning Rcpp and C/C++ in the same pass.
 
 Semgrep lists R as experimental. Its R support is pattern matching, it ships no R security rules, and it knows nothing about Shiny, Plumber, DBI or Rcpp. C/C++ is generally available in the paid engine with interfile dataflow; the community edition is single-function. rcanary fills the R and Rcpp gap with a zero-dependency R package and covers C/C++ in the same pass.
 
@@ -256,4 +256,4 @@ Documentation: https://rootcoder007.github.io/rcanary/
 
 ## Licence
 
-Proprietary. All rights reserved; production use and redistribution require a written licence. Licensing enquiries: <vsruhela@proton.me>. Issues and rule proposals: <https://github.com/rootcoder007/rcanary/issues>.
+GPL-3.0-or-later; the full text is in [LICENSE.md](LICENSE.md). The vendored tree-sitter runtime and grammars keep their own licences, listed in [inst/COPYRIGHTS](inst/COPYRIGHTS). Issues and rule proposals: <https://github.com/rootcoder007/rcanary/issues>.

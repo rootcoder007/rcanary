@@ -29,7 +29,7 @@ jobs:
       # failed_checks(), which is what this job gates on.
       #
       # Excluded, each because a dedicated job enforces it or it does not
-      # apply to a proprietary static analyser:
+      # apply to a static analyser:
       #   lintr_line_length_linter        project limit is 100; the lint job gates it
       #   complexity_function_length      the analysis walkers are deliberately long
       #   cyclocomp                       same; tracked as a refactor, not a release gate

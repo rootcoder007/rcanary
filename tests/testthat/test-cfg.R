@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 slice_code <- function(code, line, col = 1L, control = TRUE) {
   path <- tempfile(fileext = ".R")

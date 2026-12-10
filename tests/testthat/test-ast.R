@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 test_that("the tree keeps source positions and source-order siblings", {
   ast <- rcanary_parse("f <- function(x) x + 1", file = "demo.R")

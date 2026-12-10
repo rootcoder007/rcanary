@@ -2,6 +2,7 @@
 
 The first version; not yet released.
 
+* rcanary is free software under GPL-3.0-or-later.
 * R taint is flow-sensitive: it follows each scope's control-flow graph, so
   a variable overwritten with clean data before a sink is no longer
   reported, and neither is a value assigned only after it. Loop variables

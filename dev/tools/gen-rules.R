@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Regenerate inst/rules/<family>.dcf and inst/cwe/cwe.tsv from
 #   dev/cwe/plan.tsv      the CWE classification (metadata, examples)

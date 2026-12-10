@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # The rule runner. Rules live as DCF records under inst/rules; each record
 # carries its metadata, its examples and one or more detectors. A detector

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: LicenseRef-Proprietary */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 
 /* The .Call surface over the vendored tree-sitter runtime: list the
  * languages, compile a query once, parse a source text and return its

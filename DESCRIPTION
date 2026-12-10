@@ -18,8 +18,8 @@ Description: Extracts a positioned syntax tree from R source, resolves
     deserialization, hardcoded secrets, weak hashing, and package hygiene
     problems that break 'R CMD check'. It reads R, R Markdown, Quarto and
     Sweave sources and has no runtime dependencies beyond base R.
-License: file LICENSE
-Copyright: rcanary is proprietary; the vendored tree-sitter runtime and
+License: GPL (>= 3)
+Copyright: The vendored tree-sitter runtime and
     grammars under src/ts are MIT-licensed and the ICU macros are under
     the Unicode licence. See inst/COPYRIGHTS.
 URL: https://github.com/rootcoder007/rcanary,

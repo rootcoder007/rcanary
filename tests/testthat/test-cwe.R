@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 test_that("archive extraction of a tainted path is zip-slip", {
   hit <- scan_code("f <- commandArgs(TRUE)[1]", "untar(f, exdir = tempdir())")

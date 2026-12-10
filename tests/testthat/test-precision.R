@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Shapes that fired on real CRAN packages and are not defects, each next to
 # the defect the rule exists for.

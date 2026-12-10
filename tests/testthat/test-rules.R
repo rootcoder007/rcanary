@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Every rule carries a bad example that must fire and, unless the rule is
 # about something missing from a whole repository, a good example that
