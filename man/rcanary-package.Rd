@@ -20,7 +20,7 @@ GitHub code scanning reads.
 Useful links:
 \itemize{
   \item \url{https://github.com/rootcoder007/rcanary}
-  \item \url{https://rootcoder007.github.io/rcanary}
+  \item \url{https://rootcoder007.github.io/rcanary/}
   \item Report bugs at \url{https://github.com/rootcoder007/rcanary/issues}
 }
 

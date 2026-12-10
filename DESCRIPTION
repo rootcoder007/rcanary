@@ -23,7 +23,7 @@ Copyright: rcanary is proprietary; the vendored tree-sitter runtime and
     grammars under src/ts are MIT-licensed and the ICU macros are under
     the Unicode licence. See inst/COPYRIGHTS.
 URL: https://github.com/rootcoder007/rcanary,
-    https://rootcoder007.github.io/rcanary
+    https://rootcoder007.github.io/rcanary/
 BugReports: https://github.com/rootcoder007/rcanary/issues
 Depends:
     R (>= 4.1.0)
@@ -41,5 +41,4 @@ VignetteBuilder:
 Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-US
-RoxygenNote: 7.3.3
-
+Config/roxygen2/version: 8.0.0
