@@ -757,3 +757,30 @@ Test-File: test.html
 Bad: <a href="https://example.org" target="_blank">docs</a>
 Good: <a href="https://example.org" target="_blank" rel="noopener noreferrer">docs</a>
 
+Id: RC7041
+Slug: container-isolation
+CWE: CWE-653
+Title: Improper Isolation or Compartmentalization
+Level: warning
+Precision: high
+Languages: dockerfile, yaml
+Engine: detect
+Detect: dockerfile raw (?ism)\A(?!.*^\s*USER\s+(?!root\b|0\b)\S).*^\s*FROM\b
+ dockerfile re (?mi)^\s*USER\s+(?:root|0)\s*$
+ yaml re (?m)^\s*privileged\s*:\s*true\b
+ yaml re (?m)^\s*(?:network_mode|pid)\s*:\s*["']?host\b
+ yaml re (?m)^\s*hostPath\s*:\s*\n\s*path\s*:\s*["']?/(?:\s|["']?$)
+Description: aggregate: Dockerfile with no USER (or USER root/0) in the final stage;
+ compose/k8s privileged: true, pid/network_mode: host, hostPath mounts
+ of / or docker.sock, allowPrivilegeEscalation true; GitHub Actions
+ pull_request_target or workflow_run that checks out the PR head and
+ runs it with secrets/write token Checked here: dockerfile, yaml.
+Test-File: Dockerfile
+Bad: FROM debian:12
+ RUN apt-get update
+ CMD ["app"]
+Good: FROM debian:12
+ RUN useradd -r app
+ USER app
+ CMD ["app"]
+

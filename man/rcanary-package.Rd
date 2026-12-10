@@ -27,5 +27,17 @@ Useful links:
 \author{
 \strong{Maintainer}: Vansh Singh Ruhela \email{vsruhela@proton.me}
 
+Authors:
+\itemize{
+  \item Vansh Singh Ruhela \email{vsruhela@proton.me}
+}
+
+Other contributors:
+\itemize{
+  \item Max Brunsfeld (tree-sitter runtime and grammars in src/ts) [contributor, copyright holder]
+  \item tree-sitter grammar authors (grammars in src/ts; see inst/COPYRIGHTS) [contributor, copyright holder]
+  \item Unicode, Inc. (ICU macros in src/ts/lib/src/unicode) [copyright holder]
+}
+
 }
 \keyword{internal}

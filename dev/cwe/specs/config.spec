@@ -256,3 +256,12 @@ r re \btags\$a\s*\((?=[^)]*\btarget\s*=\s*["']_blank["'])(?![^)]*\brel\s*=)[^)]*
 javascript,typescript rc \bwindow\.open\s*\(\s*\w+\s*\)
 bad: <a href="https://example.org" target="_blank">docs</a>
 good: <a href="https://example.org" target="_blank" rel="noopener noreferrer">docs</a>
+
+@ container-isolation lang=dockerfile
+dockerfile raw (?ism)\A(?!.*^\s*USER\s+(?!root\b|0\b)\S).*^\s*FROM\b
+dockerfile re (?mi)^\s*USER\s+(?:root|0)\s*$
+yaml re (?m)^\s*privileged\s*:\s*true\b
+yaml re (?m)^\s*(?:network_mode|pid)\s*:\s*["']?host\b
+yaml re (?m)^\s*hostPath\s*:\s*\n\s*path\s*:\s*["']?/(?:\s|["']?$)
+bad: FROM debian:12¶RUN apt-get update¶CMD ["app"]
+good: FROM debian:12¶RUN useradd -r app¶USER app¶CMD ["app"]

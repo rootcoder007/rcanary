@@ -229,7 +229,7 @@ r rc \bswitch\s*\(\s*\w+\s*,(?:\s*\w+\s*=\s*(?:[^,()]|\((?:[^()]|\([^()]*\))*\))
 bad: action <- switch(state, open = run(), closed = stop("closed")); action$ok
 good: action <- switch(state, open = run(), closed = stop("closed"), stop("unknown state: ", state))
 
-@ non-constant-time-compare
+@ non-constant-time-compare also=CWE-1229
 c,cpp rc \b(?:memcmp|strcmp|strncmp)\s*\(\s*\w*(?i:mac|hmac|tag|sig|signature|token|secret|digest|password)\w*\s*,
 python rc \b\w*(?i:mac|hmac|signature|token|secret|digest|password)\w*\s*==\s*\w+ !! compare_digest
 javascript,typescript rc \b\w*(?i:mac|hmac|signature|token|secret|digest)\w*\s*===?\s*\w+ !! timingSafeEqual

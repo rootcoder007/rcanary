@@ -31,8 +31,10 @@ rcanary_scan(
 \item{quiet}{Suppress progress messages.}
 }
 \value{
-A `rcanary_result`: a list with `findings`, `files`, `errors` and
-  `rules`. `as.data.frame()` returns the findings.
+A `rcanary_result`: a list with `findings`, `files`, `errors`,
+  `rules` and `checklist`. `checklist` lists the weaknesses no static
+  check can decide; they need confirmation by a person and are never
+  reported as passed. `as.data.frame()` returns the findings.
 }
 \description{
 Parses every R, R Markdown, Quarto and Sweave file under `path`,

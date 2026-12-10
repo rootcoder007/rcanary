@@ -1026,7 +1026,7 @@ Good: action <- switch(state, open = run(), closed = stop("closed"), stop("unkno
 
 Id: RC5056
 Slug: non-constant-time-compare
-CWE: CWE-385
+CWE: CWE-385, CWE-1229
 Title: Covert Timing Channel
 Level: warning
 Precision: medium
