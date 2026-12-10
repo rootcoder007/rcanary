@@ -3,7 +3,7 @@
 # Regenerate inst/rules/<family>.dcf and inst/cwe/cwe.tsv from
 #   dev/cwe/plan.tsv      the CWE classification (metadata, examples)
 #   dev/cwe/specs/*.spec  the detectors, one block per rule slug (spec
-#                         syntax: dev/cwe/PROGRESS.md; in bad:/good: lines a
+#                         syntax: .github/CONTRIBUTING.md; in bad:/good: lines a
 #                         pilcrow stands for a newline)
 #   dev/cwe/1000.csv.zip  MITRE's CWE list (names)
 # Rule ids already present in inst/rules are kept; new slugs get the next

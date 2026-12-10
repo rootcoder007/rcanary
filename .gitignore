@@ -15,3 +15,7 @@ cobertura.xmlsite/
 *.o
 *.so
 *.dll
+# working notes, kept out of the repository
+dev/HANDOFF.md
+dev/WORK-UNITS.md
+dev/cwe/PROGRESS.md
