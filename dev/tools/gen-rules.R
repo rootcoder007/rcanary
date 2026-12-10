@@ -2,7 +2,9 @@
 #
 # Regenerate inst/rules/<family>.dcf and inst/cwe/cwe.tsv from
 #   dev/cwe/plan.tsv      the CWE classification (metadata, examples)
-#   dev/cwe/specs/*.spec  the detectors, one block per rule slug
+#   dev/cwe/specs/*.spec  the detectors, one block per rule slug (spec
+#                         syntax: dev/cwe/PROGRESS.md; in bad:/good: lines a
+#                         pilcrow stands for a newline)
 #   dev/cwe/1000.csv.zip  MITRE's CWE list (names)
 # Rule ids already present in inst/rules are kept; new slugs get the next
 # free id in their family's range. Run from the package root:
@@ -38,15 +40,22 @@ parse_spec <- function(file) {
       if (!is.null(cur)) blocks[[length(blocks) + 1L]] <- cur
       parts <- strsplit(trimws(substring(line, 3L)), "\\s+")[[1L]]
       cur <- list(slug = parts[[1L]], opts = list(), det = character(),
-                  bad = NA_character_, good = NA_character_)
+                  bad = NA_character_, good = NA_character_,
+                  sink = character(), sanitizer = character(), kind = NA_character_)
       for (kv in parts[-1L]) {
         cur$opts[[sub("=.*", "", kv)]] <- sub("^[^=]+=", "", kv)
       }
       next
     }
+    if (grepl("^(sink|sanitizer|kind):", line)) {
+      k <- sub(":.*", "", line)
+      v <- trimws(sub("^[a-z]+:", "", line))
+      cur[[k]] <- if (k == "kind") v else c(cur[[k]], strsplit(v, "\\s+")[[1L]])
+      next
+    }
     if (grepl("^(bad|good):", line)) {
       k <- sub(":.*", "", line)
-      cur[[k]] <- gsub("\\n", "\n", sub("^(bad|good): ?", "", line), fixed = TRUE)
+      cur[[k]] <- gsub("\u00b6", "\n", sub("^(bad|good): ?", "", line), fixed = TRUE)
       next
     }
     if (grepl("^\\s", line) && length(cur$det)) {
@@ -111,7 +120,8 @@ for (spec in specs) {
       id <- sprintf("RC%04d", n)
     }
     used_ids <- c(used_ids, id)
-    langs <- unique(unlist(lapply(b$det, function(d) strsplit(sub("\\s.*", "", d), ",")[[1L]])))
+    langs <- unique(c(if (length(b$sink)) "r",
+                      unlist(lapply(b$det, function(d) strsplit(sub("\\s.*", "", d), ",")[[1L]]))))
     tlang <- b$opts$lang %||% langs[[1L]]
     file <- b$opts$file %||% default_file[[tlang]]
     name <- cwe$Name[match(num(cwes[[1L]]), as.integer(cwe$`CWE-ID`))]
@@ -125,8 +135,11 @@ for (spec in specs) {
       paste0("Title: ", gsub("_", " ", b$opts$title %||% name)),
       paste0("Level: ", pick("level")), paste0("Precision: ", pick("precision")),
       paste0("Languages: ", paste(langs, collapse = ", ")),
-      "Engine: detect",
-      paste0("Detect: ", dcf_value(paste(b$det, collapse = "\n"))),
+      paste0("Engine: ", if (length(b$sink)) "taint" else "detect"),
+      if (!is.na(b$kind)) paste0("Kind: ", b$kind),
+      if (length(b$sink)) paste0("Sink: ", paste(b$sink, collapse = "\n ")),
+      if (length(b$sanitizer)) paste0("Sanitizer: ", paste(b$sanitizer, collapse = "\n ")),
+      if (length(b$det)) paste0("Detect: ", dcf_value(paste(b$det, collapse = "\n"))),
       paste0("Description: ", wrap(paste0(desc, " Checked here: ",
                                           paste(langs, collapse = ", "), "."))),
       paste0("Test-File: ", file),

@@ -42,7 +42,7 @@ rc_is_tainted <- function(t, kind = NULL) {
   if (!length(t$ids)) {
     return(FALSE)
   }
-  is.null(kind) || !(kind %in% t$cleared)
+  is.null(kind) || !(kind %in% t$cleared || "*" %in% t$cleared)
 }
 
 # One assignment, in source order.
@@ -332,7 +332,7 @@ rc_eval_call <- function(ast, id, env, ctx, depth) {
   if (!is.null(sanitizer)) {
     out <- eval_args()
     kinds <- if (identical(sanitizer$kind, "all")) {
-      c("command", "eval", "sql", "path", "deser")
+      c("command", "eval", "sql", "path", "deser", "*")
     } else {
       sanitizer$kind
     }
@@ -495,10 +495,20 @@ rc_check_node <- function(ast, id, env, ctx, depth) {
       next
     }
     kind <- unname(rc_rule_kind()[sink$rule])
-    positions <- as.integer(strsplit(sink$args, ",", fixed = TRUE)[[1L]])
+    # Sink arguments: positions, argument names, or `*` for every argument.
+    want <- strsplit(sink$args, ",", fixed = TRUE)[[1L]]
+    targets <- list()
+    for (w in want) {
+      if (identical(w, "*")) {
+        targets <- c(targets, lapply(args, function(a) a$id))
+      } else if (grepl("^[0-9]+$", w)) {
+        targets <- c(targets, list(rc_arg(args, as.integer(w))))
+      } else {
+        targets <- c(targets, list(rc_arg(args, name = w)))
+      }
+    }
     hit <- NULL
-    for (pos in positions) {
-      arg <- rc_arg(args, pos)
+    for (arg in targets) {
       if (is.null(arg)) {
         next
       }
