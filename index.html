@@ -348,10 +348,9 @@
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
 <ul>
-<li><p>Flow-insensitive within a scope: a variable is tainted if any assignment to it is tainted. That over-approximates and can produce false positives when a variable is overwritten with clean data.</p></li>
+<li><p>R taint follows the control flow of each scope: <code>x &lt;- value</code> replaces what <code>x</code> held, and the branches of an <code>if</code> and the passes of a loop are joined. It does not evaluate conditions, so a branch that can never run still counts, and an assignment inside a call argument or into an element (<code>x[i] &lt;- v</code>) only ever adds taint. There is no points-to analysis.</p></li>
 <li><p>Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. A call into an exported Rcpp function (<code>// [[Rcpp::export]]</code>) is followed into its C++ body, one function deep, to the command-execution calls (<code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>, <code>popen()</code>, the <code>exec*()</code> family) its parameters reach; other calls into compiled code, and calls into another package, return no taint.</p></li>
 <li><p>Sources are modelled, not discovered: <code><a href="https://rdrr.io/r/base/commandArgs.html" class="external-link">commandArgs()</a></code>, <code><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv()</a></code>, <code><a href="https://rdrr.io/r/base/readline.html" class="external-link">readline()</a></code>, <code><a href="https://rdrr.io/r/base/scan.html" class="external-link">scan()</a></code>, <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code>, <code><a href="https://rdrr.io/r/base/file.choose.html" class="external-link">file.choose()</a></code>, <code>readLines("stdin")</code>, and Shiny/Plumber request objects. Add a rule pack if your input layer is different.</p></li>
-<li><p>A control-flow graph, reaching definitions and a slice with control dependence exist (<code><a href="reference/rcanary_slice.html">rcanary_slice()</a></code>), but the taint engine does not use them yet: it still over-approximates across assignments, and there is no points-to analysis.</p></li>
 <li><p>Outside the R taint engine, most rules are patterns over one file with comments (and, where the rule says so, string contents) blanked; <code>flow</code> rules follow assignments line by line within a file. They do not see types, aliases or calls into other files. Rules marked <code>low</code> precision are heuristics: expect false positives and misses.</p></li>
 <li><p>Whole-repository rules (include cycles, undocumented environment variables, <code>.Call</code> arity) compare names across files; they do not resolve modules the way a compiler does.</p></li>
 <li><p><code>vulnerable-dependency</code> and <code>unmaintained-dependency</code> match a short built-in list; the check against OSV advisories is <code><a href="reference/rcanary_sca.html">rcanary_sca()</a></code>, which needs the network.</p></li>
@@ -366,7 +365,7 @@
 <div class="section level2">
 <h2 id="compared-with">Compared with<a class="anchor" aria-label="anchor" href="#compared-with"></a>
 </h2>
-<p>FlowR is a deeper dataflow framework: it has a full dataflow graph, a call graph, program slicing, a signature database and IDE integrations. Its linter ships 22+ rules, five of them tagged security, and can emit SARIF. rcanary is not ahead on dataflow depth. It is ahead on security semantics (CWE-mapped sources, sanitizers and sinks across R and C/C++), on having no Node or Java dependency, on one-command CI packaging (SARIF, GitLab SAST, pre-commit, exit codes), and on scanning Rcpp and C/C++ in the same pass. FlowR is GPL-3, which rules it out inside a proprietary product.</p>
+<p>FlowR is a deeper dataflow framework: it has a full dataflow graph, a call graph, program slicing, a signature database and IDE integrations. Its linter ships 22+ rules, five of them tagged security, and can emit SARIF. rcanary is not ahead on dataflow depth. It is ahead on security semantics (CWE-mapped sources, sanitizers and sinks across R and C/C++), on having no Node or Java dependency, on one-command CI packaging (SARIF, GitLab SAST, pre-commit, exit codes), and on scanning Rcpp and C/C++ in the same pass.</p>
 <p>Semgrep lists R as experimental. Its R support is pattern matching, it ships no R security rules, and it knows nothing about Shiny, Plumber, DBI or Rcpp. C/C++ is generally available in the paid engine with interfile dataflow; the community edition is single-function. rcanary fills the R and Rcpp gap with a zero-dependency R package and covers C/C++ in the same pass.</p>
 <p>Where rcanary is behind: language breadth (Semgrep), dataflow depth and slicing maturity (FlowR), and their years of test corpus.</p>
 </div>
@@ -441,7 +440,7 @@
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>Proprietary. All rights reserved; production use and redistribution require a written licence. Licensing enquiries: <a href="mailto:vsruhela@proton.me" class="email">vsruhela@proton.me</a>. Issues and rule proposals: <a href="https://github.com/rootcoder007/rcanary/issues" class="external-link uri">https://github.com/rootcoder007/rcanary/issues</a>.</p>
+<p>GPL-3.0-or-later; the full text is in <a href="LICENSE.html">LICENSE.md</a>. The vendored tree-sitter runtime and grammars keep their own licences, listed in <a href="inst/COPYRIGHTS">inst/COPYRIGHTS</a>. Issues and rule proposals: <a href="https://github.com/rootcoder007/rcanary/issues" class="external-link uri">https://github.com/rootcoder007/rcanary/issues</a>.</p>
 </div>
 
   </main><aside class="col-md-3"><div class="links">
@@ -455,8 +454,8 @@
 <div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
-<li>file <a href="LICENSE-text.html">LICENSE</a>
-</li>
+<li><a href="LICENSE.html">Full license</a></li>
+<li><small>GPL (&gt;= 3)</small></li>
 </ul>
 </div>
 

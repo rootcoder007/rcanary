@@ -122,10 +122,10 @@ Suppressions are visible in review and can be audited with
 
 ## What the analysis does not do
 
-The analysis is flow-insensitive inside a scope: if any assignment to a
-name is tainted, every read of that name is tainted. That is deliberate
-for a first release because it is sound for the cases the rules cover,
-but it over-approximates when a variable is overwritten with clean data.
-Calls are followed through functions defined in the scanned package, not
-through other packages or compiled code. There is no control-flow graph
-and no SSA; the `rc_analyse_scope()` comment names the upgrade path.
+The analysis follows the control flow of each scope: `x <- value`
+replaces what `x` held, and the branches of an `if` and the passes of a
+loop are joined, so a sink is judged by what can reach it. It does not
+evaluate conditions, so a branch that can never run still counts, and
+there is no points-to analysis. Calls are followed through functions
+defined in the scanned package and into exported Rcpp functions, not
+into other packages.

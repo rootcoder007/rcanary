@@ -4,6 +4,22 @@
 
 The first version; not yet released.
 
+- rcanary is free software under GPL-3.0-or-later.
+
+- R taint is flow-sensitive: it follows each scope’s control-flow graph,
+  so a variable overwritten with clean data before a sink is no longer
+  reported, and neither is a value assigned only after it. Loop
+  variables of `for` now carry the taint of the sequence.
+
+- False positives found by scanning 60 CRAN packages are fixed
+  (unreachable code, assignment in a condition, comparison without
+  effect, obsolete `index()`, use after
+  [`close()`](https://rdrr.io/r/base/connections.html) in
+  [`on.exit()`](https://rdrr.io/r/base/on.exit.html), duplicate list
+  names, format strings, constant
+  [`sprintf()`](https://rdrr.io/r/base/sprintf.html)), and minified
+  JavaScript is not scanned.
+
 - Taint now follows a value from R into an exported Rcpp function
   (`// [[Rcpp::export]]`): a
   [`.Call()`](https://rdrr.io/r/base/CallExternal.html) of the function,
