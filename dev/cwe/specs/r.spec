@@ -1605,7 +1605,7 @@ bad: #' Read file¶rd <- function(p) if (!file.exists(p)) stop("missing")
 good: #' Read file¶#' @section Errors: signals an error when p does not exist.¶rd <- function(p) if (!file.exists(p)) stop("missing")
 
 @ cyclomatic-complexity precision=low profile=quality
-r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?){16}
+r rc \bfunction\s*\([^)]*\)\s*\{(?>[^{}]|\{(?:[^{}]++|\{[^{}]*+\})*+\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?>[^{}]|\{(?:[^{}]++|\{[^{}]*+\})*+\})*?){16}
 c,cpp,java,javascript,typescript rc (?s)\)\s*\{(?:(?:(?!\n\}).)*?(?:\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\|)){16}
 bad: f <- function(x) { if (x == 1) 1; if (x == 2) 2; if (x == 3) 3; if (x == 4) 4; if (x == 5) 5; if (x == 6) 6; if (x == 7) 7; if (x == 8) 8; if (x == 9) 9; if (x == 10) 10; if (x == 11) 11; if (x == 12) 12; if (x == 13) 13; if (x == 14) 14; if (x == 15) 15; if (x == 16) 16 }
 good: f <- function(x) if (x %in% 1:16) x

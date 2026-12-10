@@ -114,3 +114,18 @@ test_that("layer rules read a .rcanary-layers map when one is present", {
   hits <- rcanary_scan(dir, include = id, quiet = TRUE)$findings
   expect_identical(hits$file, "screens/a.R")
 })
+
+test_that("a finding led by masked blanks sits on the line of its first token", {
+  scan1 <- function(src) {
+    dir <- tempfile("src")
+    dir.create(dir)
+    writeLines(src, file.path(dir, "x.R"))
+    rcanary_scan(dir, quiet = TRUE)$findings
+  }
+  src <- c("f <- function() {", "  # a comment the scanner blanks",
+           "  quit(status = 1)", "}")
+  hit <- scan1(src)
+  expect_identical(hit$line[hit$rule == "RC6407"], 3L)
+  ign <- sub("1)$", "1) # rcanary: ignore RC6407", src)
+  expect_false("RC6407" %in% scan1(ign)$rule)
+})

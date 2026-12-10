@@ -4770,7 +4770,7 @@ Precision: low
 Languages: r, c, cpp, java, javascript, typescript
 Engine: detect
 Profile: quality
-Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?){16}
+Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?>[^{}]|\{(?:[^{}]++|\{[^{}]*+\})*+\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?>[^{}]|\{(?:[^{}]++|\{[^{}]*+\})*+\})*?){16}
  c,cpp,java,javascript,typescript rc (?s)\)\s*\{(?:(?:(?!\n\}).)*?(?:\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\|)){16}
 Description: McCabe cyclomatic complexity per function from R/cfg.R CFG (decision
  points + 1) > 15 Checked here: r, c, cpp, java, javascript,

@@ -1013,7 +1013,7 @@ Level: note
 Precision: medium
 Languages: r
 Engine: detect
-Detect: r rc \bswitch\s*\(\s*\w+\s*,(?:\s*\w+\s*=\s*(?:[^,()]|\((?:[^()]|\([^()]*\))*\))+,?)+\s*\)
+Detect: r rc \bswitch\s*\(\s*\w+\s*,(?>\s*\w+\s*=\s*(?:[^,()]++|\((?:[^()]++|\([^()]*+\))*+\))++,?)++\s*\)
 Description: Incomplete state distinction in dispatch: switch on an enum/state
  variable missing cases and with no default (C/C++/Java/C#/Go; Rust `_
  =>` wildcard hiding new states is a note); R switch(state, a = ..., b

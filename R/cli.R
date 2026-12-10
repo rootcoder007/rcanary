@@ -13,7 +13,7 @@
 #' rcanary_cli("--version")
 #' @export
 rcanary_main <- function(args = commandArgs(trailingOnly = TRUE)) {
-  quit(save = "no", status = rcanary_cli(args))
+  quit(save = "no", status = rcanary_cli(args)) # rcanary: ignore RC6407
 }
 
 #' @rdname rcanary_main

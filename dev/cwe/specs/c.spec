@@ -225,7 +225,7 @@ c,cpp rc (?s)\bsetuid\s*\([^;]*;(?:(?!\bsetuid\b).){0,400}?\b(?:setgid|setegid|i
 c,cpp rc (?s)\b(?:R_xlen_t|int|long|size_t)\s+(\w+)\s*=\s*(?:Rf_)?(?:XLENGTH|LENGTH|xlength|length|nrows|ncols)\s*\([^;]*;(?:(?!\b\1\s*(?:==|!=|>|<|<=|>=)\s*0|\b0\s*(?:==|!=|<|>)\s*\1\b).)*?[%/]\s*\1\b
 
 @ incomplete-state-switch lang=r
-r rc \bswitch\s*\(\s*\w+\s*,(?:\s*\w+\s*=\s*(?:[^,()]|\((?:[^()]|\([^()]*\))*\))+,?)+\s*\)
+r rc \bswitch\s*\(\s*\w+\s*,(?>\s*\w+\s*=\s*(?:[^,()]++|\((?:[^()]++|\([^()]*+\))*+\))++,?)++\s*\)
 bad: action <- switch(state, open = run(), closed = stop("closed")); action$ok
 good: action <- switch(state, open = run(), closed = stop("closed"), stop("unknown state: ", state))
 

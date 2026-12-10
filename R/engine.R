@@ -698,8 +698,16 @@ rc_run_detectors <- function(path, rel, lang, dets, ctx) {
       next
     }
     off <- as.integer(hits) - 1L
+    len <- attr(hits, "match.length")
+    # a match that begins with blanks (a pattern led by \s*, over masked
+    # comments) is placed at its first non-blank byte, the line a person and
+    # an ignore comment would point at
+    lead <- pmax(regexpr("\\S", regmatches(subject, list(hits))[[1L]],
+                         perl = TRUE, useBytes = TRUE) - 1L, 0L)
+    off <- off + lead
+    len <- len - lead
     a <- rc_offset_pos(starts, off)
-    b <- rc_offset_pos(starts, off + pmax(attr(hits, "match.length") - 1L, 0L))
+    b <- rc_offset_pos(starts, off + pmax(len - 1L, 0L))
     for (j in seq_along(off)) {
       emit(d$rule, a$line[[j]], a$col[[j]], b$line[[j]], b$col[[j]])
     }
