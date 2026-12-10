@@ -250,7 +250,7 @@ cpp rc \bthrow\s+(?:"|\d|std::exception\s*\(\s*\))
 @ leak-on-r-error
 c,cpp rc (?s)\b(\w+)\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|realloc|strdup|R_Calloc)\s*\([^;]*;(?:(?!\bfree\s*\(\s*\1\b|\bR_Free\s*\(\s*\1\b).){0,300}?\b(?:Rf_error|error|Rcpp::stop|R_CheckUserInterrupt)\s*\(
 
-@ resource-leak-sphere lang=r
+@ resource-leak-sphere lang=r also=CWE-619
 r rc \b(\w+)\s*<-\s*(?:DBI::)?dbSend(?:Query|Statement)\s*\( !! dbClearResult
 python rc (?m)^\s*(\w+)\s*=\s*\w+\.cursor\s*\(\s*\) !! \.close\s*\(|\bwith\b
 bad: res <- dbSendQuery(con, sql); dbFetch(res)
@@ -679,7 +679,7 @@ r rc \bfor\s*\(\s*(\w+)\s+in\b[^{]*\{[^{}]*\b\1\s*<-
 python rc (?m)^(\s*)for\s+(\w+)\s+in\b[^\n]*:\n(?:\1\s+[^\n]*\n)*?\1\s+\2\s*(?:\+=|-=|=[^=])
 
 @ machine-dependent-representation lang=r
-r rc \breadBin\s*\([^)]*"\s*"(?![^)]*\b(?:size|endian)\s*=)[^)]*\)
+r rc \breadBin\s*\((?![^)]*\bendian\s*=)[^)]*"\s*"[^)]*\)
 c,cpp rc \(\s*(?:int|long|unsigned)\s*\)\s*\(\s*\w+\s*\*\s*\)
 bad: n <- readBin(con, "integer", 1)
 good: n <- readBin(con, "integer", 1, size = 4, endian = "little")
@@ -721,7 +721,7 @@ c,cpp rc \bfor\s*\([^;]*;[^;]*\b(?:XLENGTH|LENGTH)\s*\(\s*(\w+)\s*\)[^)]*\)[^;]*
 good: if (XLENGTH(w) != XLENGTH(x)) Rf_error("length"); for(i=0;i<XLENGTH(x);i++) s += REAL(x)[i]*REAL(w)[i];
 
 @ unbounded-alloc-in-loop precision=low
-c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*\w*(?:in|n_\w+|count|len)\w*\s*;[^)]*\)\s*\{?\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|R_alloc)\s*\(
+c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*\w*(?:in|n_\w+|count|len)\w*\s*;[^)]*\)\s*\{?\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|R_alloc)\s*\( !! \bif\s*\(\s*\w*(?:n_\w+|count|len)\w*\s*>
 good: if (n_in > MAX_ITEMS) return -1; for(i=0;i<n_in;i++) p[i] = malloc(sz);
 
 @ secret-freed-without-wipe
@@ -729,7 +729,7 @@ c,cpp rc \b(?:free|R_Free|delete)\s*\(?\s*(\w*(?i:key|secret|pass|seed|priv)\w*)
 good: explicit_bzero(key, keylen); free(key);
 
 @ bad-shift-count
-c,cpp,java,javascript,typescript,csharp rc \b1[uU]?\s*<<\s*(?:3[2-9]|[4-9]\d|-\d)\b
+c,cpp,java,javascript,typescript,csharp rc (?<!\)\s)(?<!\))\b1[uU]?\s*<<\s*(?:3[2-9]|[4-9]\d|-\d)\b
 r rc \bbitwShift[LR]\s*\([^,]*,\s*(?:3[2-9]|[4-9]\d|-\d)\s*\)
 good: uint64_t m = (uint64_t) 1 << 32;
 

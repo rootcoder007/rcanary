@@ -20,6 +20,9 @@
 #' cwe[cwe$status == "checklist", c("cwe", "question")]
 #' @export
 rcanary_cwe <- function() {
+  if (!is.null(rc_rule_cache$cwe)) {
+    return(rc_rule_cache$cwe)
+  }
   tab <- utils::read.delim(system.file("cwe", "cwe.tsv", package = "rcanary"),
                            quote = "", colClasses = "character",
                            na.strings = character())
@@ -52,9 +55,11 @@ rcanary_cwe <- function() {
   }, "", USE.NAMES = FALSE)
   status <- ifelse(tab$class == "checklist", "checklist",
                    ifelse(nzchar(ids), "rule", "not covered"))
-  data.frame(cwe = tab$cwe, name = tab$name, abstraction = tab$abstraction,
-             status = status, rules = ids, question = tab$question,
-             stringsAsFactors = FALSE)
+  out <- data.frame(cwe = tab$cwe, name = tab$name, abstraction = tab$abstraction,
+                    status = status, rules = ids, question = tab$question,
+                    stringsAsFactors = FALSE)
+  rc_rule_cache$cwe <- out
+  out
 }
 
 # The checklist weaknesses every scan reports as needing confirmation.

@@ -110,6 +110,8 @@ for (spec in specs) {
       plan[plan$slug == b$slug & !plan$cwe %in% claimed, ]
     }
     cwes <- if (!is.null(b$opts$cwe)) strsplit(b$opts$cwe, ",")[[1L]] else rows$cwe
+    # also=CWE-a,CWE-b: plan rows of another slug that this rule covers
+    if (!is.null(b$opts$also)) cwes <- unique(c(cwes, strsplit(b$opts$also, ",")[[1L]]))
     if (!length(cwes)) stop("no CWE for slug ", b$slug)
     claimed <- c(claimed, cwes)
     first <- if (nrow(rows)) rows[1L, ] else NULL

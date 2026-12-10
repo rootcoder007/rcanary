@@ -1127,7 +1127,7 @@ Good: double *b = (double *) R_alloc(n, sizeof *b); if (bad) Rf_error("bad input
 
 Id: RC5061
 Slug: resource-leak-sphere
-CWE: CWE-402
+CWE: CWE-402, CWE-619
 Title: Transmission of Private Resources into a New Sphere
 Level: note
 Precision: medium
@@ -2950,7 +2950,7 @@ Level: warning
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
-Detect: r rc \breadBin\s*\([^)]*"\s*"(?![^)]*\b(?:size|endian)\s*=)[^)]*\)
+Detect: r rc \breadBin\s*\((?![^)]*\bendian\s*=)[^)]*"\s*"[^)]*\)
  c,cpp rc \(\s*(?:int|long|unsigned)\s*\)\s*\(\s*\w+\s*\*\s*\)
 Description: C: pointer cast to int/long/unsigned (not intptr_t/uintptr_t),
  `*(uint32_t *)buf` reads of byte buffers, memcpy of structs to/from
@@ -3093,7 +3093,7 @@ Level: warning
 Precision: low
 Languages: c, cpp
 Engine: detect
-Detect: c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*\w*(?:in|n_\w+|count|len)\w*\s*;[^)]*\)\s*\{?\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|R_alloc)\s*\(
+Detect: c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*\w*(?:in|n_\w+|count|len)\w*\s*;[^)]*\)\s*\{?\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:\([^)]*\)\s*)?(?:malloc|calloc|R_alloc)\s*\( !! \bif\s*\(\s*\w*(?:n_\w+|count|len)\w*\s*>
 Description: Allocation (malloc/calloc/R_alloc/allocVector/new) inside a loop whose
  trip count derives from untrusted input with no running total cap; R
  vector growth x <- c(x, ...) in a loop bounded by tainted value.
@@ -3127,7 +3127,7 @@ Level: warning
 Precision: high
 Languages: c, cpp, java, javascript, typescript, csharp, r
 Engine: detect
-Detect: c,cpp,java,javascript,typescript,csharp rc \b1[uU]?\s*<<\s*(?:3[2-9]|[4-9]\d|-\d)\b
+Detect: c,cpp,java,javascript,typescript,csharp rc (?<!\)\s)(?<!\))\b1[uU]?\s*<<\s*(?:3[2-9]|[4-9]\d|-\d)\b
  r rc \bbitwShift[LR]\s*\([^,]*,\s*(?:3[2-9]|[4-9]\d|-\d)\s*\)
 Description: Shift with literal count < 0 or >= bit width of the left operand type
  (1 << 32 on int, 1 << 31 on signed int); shift count from untrusted

@@ -342,6 +342,16 @@ rc_eval_call <- function(ast, id, env, ctx, depth) {
     return(out)
   }
 
+  # Numeric coercion keeps the value's provenance (a tainted count is still
+  # a tainted count) but no string payload survives it.
+  if (info$name %in% c("as.integer", "as.numeric", "as.double")) {
+    out <- eval_args()
+    for (kind in c("command", "eval", "sql", "path", "deser", "html", "url", "regex")) {
+      out <- rc_taint_clear(out, kind)
+    }
+    return(out)
+  }
+
   if (info$name %in% ctx$propagators) {
     return(eval_args())
   }

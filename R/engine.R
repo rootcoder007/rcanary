@@ -37,7 +37,7 @@ rc_lang_table <- function() {
     comment = c(
       "hash", "hash", "c", "c", "c", "c", "c", "c",
       "c", "hash", "c", "xml", "hash", "hash", "c", "hash",
-      "c", "dash", "c", "hash", "sql", "xml", "hash", "hash",
+      "verilog", "dash", "c", "hash", "sql", "xml", "hash", "hash",
       "ini", "ini", "hash", "none", "hash", "hash", "none",
       "hash", "c", "c", "hash", "c", "dash"
     ),
@@ -200,7 +200,7 @@ rc_parse_detectors <- function(text, id) {
     if (length(m) != 4L) {
       stop(sprintf("rule %s: bad detector '%s'", id, g), call. = FALSE)
     }
-    body <- m[[4L]]
+    body <- sub("\\s+$", "", m[[4L]])
     neg <- req <- NA_character_
     if (grepl(" !! ", body, fixed = TRUE)) {
       parts <- strsplit(body, " !! ", fixed = TRUE)[[1L]]
@@ -283,7 +283,7 @@ rc_rule_db <- function() {
       kinds[[id]] <- kind
     }
     for (s in rc_split_lines(get(rec, "Sink"))) {
-      m <- regmatches(s, regexec("^(?:([^:]+)::)?([^:]+):([0-9,]+)$", s, perl = TRUE))[[1L]]
+      m <- regmatches(s, regexec("^(?:([^:]+)::)?([^:]+):([0-9A-Za-z_.,*]+)$", s, perl = TRUE))[[1L]]
       if (length(m) != 4L) {
         stop(sprintf("rule %s: bad sink '%s'", id, s), call. = FALSE)
       }
@@ -337,6 +337,8 @@ rc_lexer_patterns <- list(
   c = c("(?s)/\\*.*?\\*/|//[^\n]*", "\"(?:\\\\.|[^\"\\\\\n])*\"|'(?:\\\\.|[^'\\\\\n])*'"),
   hash = c("(?m)(?<![\\w$\"'])#[^\n]*", "\"(?:\\\\.|[^\"\\\\\n])*\"|'(?:\\\\.|[^'\\\\\n])*'"),
   dash = c("--[^\n]*", "\"(?:[^\"\n])*\""),
+  # Verilog: a quote after a width (4'h1) is a base specifier, not a string.
+  verilog = c("(?s)/\\*.*?\\*/|//[^\n]*", "\"(?:\\\\.|[^\"\\\\\n])*\""),
   sql = c("(?s)/\\*.*?\\*/|--[^\n]*", "'(?:''|[^'])*'"),
   xml = c("(?s)<!--.*?-->", "\"[^\"]*\""),
   ini = c("(?m)^\\s*[;#!][^\n]*", "\"[^\"\n]*\""),
@@ -642,9 +644,12 @@ rc_run_detectors <- function(path, rel, lang, dets, ctx) {
     rc_record_finding(ctx, rule, rel, line, col, end_line, end_col,
                       if (nrow(row)) row$title else rule, snippet)
   }
+  # File-level conditions read the same view of the file as the detector:
+  # the raw text for `raw`, the comment-masked text otherwise.
   gate <- function(d) {
-    (is.na(d$neg) || !grepl(d$neg, masked, perl = TRUE)) &&
-      (is.na(d$req) || grepl(d$req, masked, perl = TRUE))
+    subject <- if (d$kind == "raw") text else masked
+    (is.na(d$neg) || !grepl(d$neg, subject, perl = TRUE)) &&
+      (is.na(d$req) || grepl(d$req, subject, perl = TRUE))
   }
 
   for (k in seq_along(qdets)) {
