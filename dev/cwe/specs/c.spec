@@ -321,7 +321,7 @@ bad: void h(int s) { Rprintf("stop\n"); }¶void setup(void) { signal(SIGINT, h);
 good: volatile sig_atomic_t stop = 0;¶void h(int s) { stop = 1; }¶void setup(void) { signal(SIGINT, h); }
 
 @ assign-in-condition
-c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\(\s*[\w.$>\[\]-]+\s*=(?!=)\s*[^=()][^()]*\)
+c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\(\s*(?:[\w.$\[\]]|->)+\s*=(?!=)\s*[^=()][^()]*\)
 
 @ switch-fallthrough
 c,cpp,java,javascript,typescript,csharp rc (?s)\bcase\s+[^:]+:\s*(?:[^;{}]*;\s*)*?(?![^;]*\b(?:break|return|continue|goto|throw)\b)[^;{}:]+;\s*(?:case\b|default\s*:)
@@ -408,8 +408,8 @@ good: #pragma omp parallel for¶for (i = 0; i < n; i++) { struct tm b; localtime
 c,cpp rc (?s)\b(?:int|long|double|size_t|char\s*\*)\s+(\w+)\s*;\s*if\s*\([^)]*\)\s*\1\s*=[^;]*;\s*return\s+\1\s*;
 
 @ wrong-phase-operation lang=r
-r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b(?:readLines|writeLines|readRDS|readBin|writeBin|readChar|scan)\s*\(\s*\1\s*[,)]
-r rc (?s)\bdbDisconnect\s*\(\s*(\w+)\s*\).{0,200}?\bdb(?:GetQuery|Execute|SendQuery|WriteTable|ReadTable)\s*\(\s*\1\s*[,)]
+r rc (?s)(?<!on\.exit\()(?<!defer\()\bclose\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\b(?:readLines|writeLines|readRDS|readBin|writeBin|readChar|scan)\s*\(\s*\1\s*[,)]
+r rc (?s)(?<!on\.exit\()(?<!defer\()\bdbDisconnect\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\bdb(?:GetQuery|Execute|SendQuery|WriteTable|ReadTable)\s*\(\s*\1\s*[,)]
 good: lines <- readLines(con); close(con)
 
 @ lock-not-released
@@ -421,8 +421,8 @@ python rc (?m)^\s*(\w+)\.acquire\s*\(\s*\)\s*$ !! \.release\s*\(|\bwith\b
 c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*;\s*\{
 
 @ use-after-release
-c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
-r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b\w+\s*\(\s*\1\s*[,)]
+c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]|\n\}).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
+r rc (?s)(?<!on\.exit\()(?<!defer\()\bclose\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\b(?!close\b)\w+\s*\(\s*\1\s*[,)]
 
 @ double-release lang=r
 r rc (?s)\bon\.exit\s*\(\s*close\s*\(\s*(\w+)\s*\).{0,500}?(?<!on\.exit\()\bclose\s*\(\s*\1\s*\)
@@ -628,7 +628,7 @@ javascript,typescript rc \b\w*(?i:secret|token|password)\w*\.startsWith\s*\(
 python rc \b\w*(?i:secret|token|password)\w*\.startswith\s*\(
 
 @ reference-equality-compare
-c,cpp rc \b\w+\s*[!=]=\s*"(?=\s*"\s*\))
+c rc \b\w+\s*[!=]=\s*"(?=\s*"\s*\))
 java rc \b\w+\s*[!=]=\s*"
 python rc \bis\s+(?:not\s+)?(?:["']|\d)
 good: if (strcmp(s, "admin") == 0)

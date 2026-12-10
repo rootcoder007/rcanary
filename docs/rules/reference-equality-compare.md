@@ -5,14 +5,14 @@
 - **CWE:** CWE-1025
 - **Severity:** warning
 - **Precision:** high
-- **Languages:** c, cpp, java, python
+- **Languages:** c, java, python
 
 ## What it reports
 
 wrong comparison factor: C/C++ == on char* strings or string literals,
 Java == on String/boxed types, Python is with literals, R identical()
 vs == on attributes-bearing objects in security checks Checked here:
-c, cpp, java, python.
+c, java, python.
 
 ## Reported
 

@@ -398,7 +398,7 @@ rc_x_inherit <- function(texts, rels, langs) {
 }
 
 rc_run_xfile <- function(files, rels, langs, dets, ctx) {
-  if (!length(dets)) {
+  if (!length(dets) || !length(files)) {
     return(invisible(NULL))
   }
   texts <- list()

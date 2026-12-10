@@ -5,7 +5,7 @@
 - **CWE:** CWE-561
 - **Severity:** note
 - **Precision:** high
-- **Languages:** r, c, cpp, java, javascript, typescript, python
+- **Languages:** r, c, cpp, javascript, typescript, java, python
 
 ## What it reports
 
@@ -14,7 +14,7 @@ block (CFG unreachable nodes), if (FALSE) {...} blocks, unused
 non-exported functions (no callers in package, not in NAMESPACE, not
 referenced by name string). C: statements after
 return/break/continue/goto in the same block; static functions with no
-references. Checked here: r, c, cpp, java, javascript, typescript,
+references. Checked here: r, c, cpp, javascript, typescript, java,
 python.
 
 ## Reported

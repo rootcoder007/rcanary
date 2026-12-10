@@ -182,7 +182,8 @@ bad: parallel::mclapply(xs, f, mc.cores = 4)
 good: if (.Platform$OS.type == "windows") lapply(xs, f) else parallel::mclapply(xs, f, mc.cores = 4)
 
 @ obsolete-function lang=c
-c,cpp rc \b(?:bcopy|bzero|bcmp|index|rindex|usleep|gethostbyname|gethostbyaddr|inet_addr|inet_ntoa|asctime|ctime|sigset|utime|getwd)\s*\(
+c,cpp rc (?<![\w.>:])(?:bcopy|bzero|bcmp|usleep|gethostbyname|gethostbyaddr|inet_addr|inet_ntoa|asctime|ctime|sigset|utime|getwd)\s*\(
+c rc (?<![\w.>:])r?index\s*\(\s*[^(),;]+,
 c,cpp rc \b(?:STRING_PTR|VECTOR_PTR|SETLENGTH|SET_TRUELENGTH)\s*\(
 bad: SEXP *p = STRING_PTR(x);
 good: const SEXP *p = STRING_PTR_RO(x);

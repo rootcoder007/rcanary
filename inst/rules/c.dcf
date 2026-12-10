@@ -1468,7 +1468,7 @@ Level: warning
 Precision: high
 Languages: c, cpp, java, javascript, typescript, php
 Engine: detect
-Detect: c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\(\s*[\w.$>\[\]-]+\s*=(?!=)\s*[^=()][^()]*\)
+Detect: c,cpp,java,javascript,typescript,php rc \b(?:if|while)\s*\(\s*(?:[\w.$\[\]]|->)+\s*=(?!=)\s*[^=()][^()]*\)
 Description: Single = as the top-level operator of an if/while/for condition, not
  wrapped in an extra pair of parentheses. (In R `if (x = 1)` is a parse
  error, so R is immune.) Checked here: c, cpp, java, javascript,
@@ -1854,8 +1854,8 @@ Level: error
 Precision: medium
 Languages: r
 Engine: detect
-Detect: r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b(?:readLines|writeLines|readRDS|readBin|writeBin|readChar|scan)\s*\(\s*\1\s*[,)]
- r rc (?s)\bdbDisconnect\s*\(\s*(\w+)\s*\).{0,200}?\bdb(?:GetQuery|Execute|SendQuery|WriteTable|ReadTable)\s*\(\s*\1\s*[,)]
+Detect: r rc (?s)(?<!on\.exit\()(?<!defer\()\bclose\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\b(?:readLines|writeLines|readRDS|readBin|writeBin|readChar|scan)\s*\(\s*\1\s*[,)]
+ r rc (?s)(?<!on\.exit\()(?<!defer\()\bdbDisconnect\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\bdb(?:GetQuery|Execute|SendQuery|WriteTable|ReadTable)\s*\(\s*\1\s*[,)]
 Description: aggregate of use-after-release (CWE-672), double-release (CWE-675),
  improper-initialization (CWE-665); plus R connection or DBI handle
  used before open / after close (readLines(con) after close(con),
@@ -1914,8 +1914,8 @@ Level: error
 Precision: high
 Languages: c, cpp, r
 Engine: detect
-Detect: c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
- r rc (?s)\bclose\s*\(\s*(\w+)\s*\).{0,200}?\b\w+\s*\(\s*\1\s*[,)]
+Detect: c,cpp rc (?s)\b(?:free|R_Free|fclose|close)\s*\(\s*(\w+)\s*\)\s*;(?:(?!\b\1\s*=[^=]|\n\}).){0,300}?\b\w+\s*\(\s*\1\s*[,)]
+ r rc (?s)(?<!on\.exit\()(?<!defer\()\bclose\s*\(\s*(\w+)\s*\)(?:(?!\}|\b\1\s*(?:<-|=[^=])).){0,200}?\b(?!close\b)\w+\s*\(\s*\1\s*[,)]
 Description: C/C++: pointer used (deref, passed, returned) after
  free()/R_Free/delete on a CFG path; FILE* after fclose; fd after
  close; R_ExternalPtrAddr used after R_ClearExternalPtr; R: connection
@@ -2772,15 +2772,15 @@ CWE: CWE-1025
 Title: Comparison Using Wrong Factors
 Level: warning
 Precision: high
-Languages: c, cpp, java, python
+Languages: c, java, python
 Engine: detect
-Detect: c,cpp rc \b\w+\s*[!=]=\s*"(?=\s*"\s*\))
+Detect: c rc \b\w+\s*[!=]=\s*"(?=\s*"\s*\))
  java rc \b\w+\s*[!=]=\s*"
  python rc \bis\s+(?:not\s+)?(?:["']|\d)
 Description: wrong comparison factor: C/C++ == on char* strings or string literals,
  Java == on String/boxed types, Python is with literals, R identical()
  vs == on attributes-bearing objects in security checks Checked here:
- c, cpp, java, python.
+ c, java, python.
 Test-File: test.c
 Bad: if (s == "admin")
 Good: if (strcmp(s, "admin") == 0)

@@ -669,7 +669,7 @@ bad: f <- function(u) { p <- tempfile(); download.file(u, p); read.csv(p) }
 good: f <- function(u) { p <- tempfile(); on.exit(unlink(p)); download.file(u, p); read.csv(p) }
 
 @ duplicate-list-names also=CWE-694
-r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^()]|\([^()]*\))*?\b(\w+)\s*=(?!=)(?:[^()]|\([^()]*\))*?,\s*\1\s*=(?!=)
+r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
 bad: body <- list(user = id, role = "viewer", role = r)
 good: body <- list(user = id, role = r)
 
@@ -707,7 +707,9 @@ good: if (is.null(x) || x > 0) stop("bad")
 
 @ comparison-no-effect
 r rc \{\s*\w+\s*[!=]=\s*[\w"']+\s*;
-c,cpp,java,javascript,typescript rc (?m)(?:^|[;{}])\s*\w+\s*[!=]=\s*[\w"']+\s*;
+c,cpp q (compound_statement (expression_statement (binary_expression operator: ["==" "!="]) @hit))
+javascript,typescript q (statement_block (expression_statement (binary_expression operator: ["==" "===" "!=" "!=="]) @hit))
+java rc (?m)(?:^|[{}])\s*\w+\s*[!=]=\s*[\w"']+\s*;
 python rc (?m)^\s*\w+\s*[!=]=\s*\w+\s*$
 bad: { n == 0; run(n) }
 good: { n <- 0; run(n) }
@@ -911,9 +913,11 @@ bad: shiny::addResourcePath("files", "~")
 good: shiny::addResourcePath("files", system.file("www", package = "app"))
 
 @ unreachable-code
-r rc \{\s*(?:return|stop)\s*\((?:[^()]|\([^()]*\))*\)\s*[;\n]\s*[^}\s]
+r q (braced_expression (call function: (identifier) @f (#any-of? @f "return" "stop")) . (_) @hit (#not-match? @hit "^#"))
 r rc \bif\s*\(\s*FALSE\s*\)
-c,cpp,java,javascript,typescript rc \breturn\b[^;{}]*;\s*(?!case\b|default\b)[a-zA-Z_][^;{}]*;\s*\}
+c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+javascript,typescript q (statement_block (return_statement) . [(expression_statement) (lexical_declaration) (variable_declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+java q (block (return_statement) . (expression_statement) @hit)
 python rc (?m)^(\s+)return\b[^\n]*\n\1(?!return|def|class|elif|else|except|finally)\w
 bad: f <- function(x) { return(x); log(x) }
 good: f <- function(x) { log(x) }

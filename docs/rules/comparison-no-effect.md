@@ -5,14 +5,14 @@
 - **CWE:** CWE-482
 - **Severity:** warning
 - **Precision:** high
-- **Languages:** r, c, cpp, java, javascript, typescript, python
+- **Languages:** r, c, cpp, javascript, typescript, java, python
 
 ## What it reports
 
 Expression statement whose top-level operator is ==/!= (result
 discarded): C-family `x == 1;`; R a non-final statement in a braced
 block whose top call is ==; Python bare `x == 1` statement. Checked
-here: r, c, cpp, java, javascript, typescript, python.
+here: r, c, cpp, javascript, typescript, java, python.
 
 ## Reported
 

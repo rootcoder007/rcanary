@@ -532,7 +532,8 @@ Level: note
 Precision: high
 Languages: c, cpp
 Engine: detect
-Detect: c,cpp rc \b(?:bcopy|bzero|bcmp|index|rindex|usleep|gethostbyname|gethostbyaddr|inet_addr|inet_ntoa|asctime|ctime|sigset|utime|getwd)\s*\(
+Detect: c,cpp rc (?<![\w.>:])(?:bcopy|bzero|bcmp|usleep|gethostbyname|gethostbyaddr|inet_addr|inet_ntoa|asctime|ctime|sigset|utime|getwd)\s*\(
+ c rc (?<![\w.>:])r?index\s*\(\s*[^(),;]+,
  c,cpp rc \b(?:STRING_PTR|VECTOR_PTR|SETLENGTH|SET_TRUELENGTH)\s*\(
 Description: C: gets (RC3001), bcopy/bzero/bcmp/index/rindex, usleep,
  gethostbyname/gethostbyaddr/inet_addr/inet_ntoa, asctime/ctime, tmpnam

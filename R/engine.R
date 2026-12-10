@@ -132,6 +132,7 @@ rc_discover_all <- function(path, exclude_path = NULL) {
   }
   out <- unique(normalizePath(out, winslash = "/", mustWork = FALSE))
   out <- out[!grepl(rc_skip_dirs, out)]
+  out <- out[!grepl("[.-]min\\.(js|css|mjs)$", out)]
   if (!is.null(exclude_path)) {
     out <- out[!grepl(exclude_path, out)]
   }

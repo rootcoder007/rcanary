@@ -23,6 +23,16 @@ rc_c_mask <- function(text) {
   text
 }
 
+# Blank every match, keeping newlines so offsets still map to lines.
+rc_c_blank <- function(text, pattern) {
+  hits <- gregexpr(pattern, text, perl = TRUE)
+  spans <- regmatches(text, hits)[[1L]]
+  if (length(spans)) {
+    regmatches(text, hits) <- list(gsub("[^\n]", " ", spans))
+  }
+  text
+}
+
 rc_c_calls <- function(masked) {
   pattern <- "([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\\("
   hits <- gregexpr(pattern, masked, perl = TRUE)[[1L]]
@@ -174,7 +184,16 @@ rc_analyse_c <- function(path, rel, ctx) {
   }
   original <- paste(lines, collapse = "\n")
   masked <- rc_c_mask(original)
+  # `#pragma warning(...)` and friends are not calls
+  masked <- rc_c_blank(
+    masked, "(?m)^[ \t]*#[ \t]*(?:pragma|error|warning|include)[^\n]*"
+  )
   calls <- rc_c_calls(masked)
+  # a bare error()/warning() is R's only in a file that uses R's headers
+  if (!grepl("#\\s*include\\s*[<\"](?:R\\.h|Rinternals\\.h|R_ext/|Rcpp|cpp11|Rdefines)",
+             original, perl = TRUE)) {
+    calls <- calls[!calls$name %in% c("error", "warning"), , drop = FALSE]
+  }
   if (!nrow(calls)) {
     return(invisible(NULL))
   }
@@ -188,7 +207,21 @@ rc_analyse_c <- function(path, rel, ctx) {
     if (is.null(rule)) {
       next
     }
+    # a method of some other object, not the libc or R function
+    before <- substr(masked, max(call$start - 2L, 1L), call$start - 1L)
+    if (grepl("(\\.|->)$", before)) {
+      next
+    }
     close <- rc_c_close(masked, call$open)
+    # a constant string with no conversion writes a known number of bytes
+    if (rule == "RC3003") {
+      fmt <- rc_c_nth_arg(masked, original, call$open, close, 2L)
+      if (!is.na(fmt) && !is.na(close) &&
+            grepl("^\"[^\"%]*\"\\s*\\)$", substr(original, fmt, close),
+                  perl = TRUE)) {
+        next
+      }
+    }
     if (rule %in% rc_c_needs_literal) {
       pos <- rc_c_format_arg[call$name]
       arg <- rc_c_nth_arg(masked, original, call$open, close,

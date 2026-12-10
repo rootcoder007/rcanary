@@ -2001,7 +2001,7 @@ Level: note
 Precision: high
 Languages: r
 Engine: detect
-Detect: r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^()]|\([^()]*\))*?\b(\w+)\s*=(?!=)(?:[^()]|\([^()]*\))*?,\s*\1\s*=(?!=)
+Detect: r rc \b(?:list|c|data\.frame|setNames|structure)\s*\((?:[^(){}]|\([^(){}]*\))*?(?<![\w.])([A-Za-z_.][\w.]*)\s*=(?!=)(?:[^(){}]|\([^(){}]*\))*?,\s*\1\s*=(?!=)
 Description: R: call to
  list()/c()/data.frame()/setNames()/structure()/list2env()/httr query=
  list or JSON body list with two literal argument names that are
@@ -2103,15 +2103,17 @@ CWE: CWE-482
 Title: Comparing instead of Assigning
 Level: warning
 Precision: high
-Languages: r, c, cpp, java, javascript, typescript, python
+Languages: r, c, cpp, javascript, typescript, java, python
 Engine: detect
 Detect: r rc \{\s*\w+\s*[!=]=\s*[\w"']+\s*;
- c,cpp,java,javascript,typescript rc (?m)(?:^|[;{}])\s*\w+\s*[!=]=\s*[\w"']+\s*;
+ c,cpp q (compound_statement (expression_statement (binary_expression operator: ["==" "!="]) @hit))
+ javascript,typescript q (statement_block (expression_statement (binary_expression operator: ["==" "===" "!=" "!=="]) @hit))
+ java rc (?m)(?:^|[{}])\s*\w+\s*[!=]=\s*[\w"']+\s*;
  python rc (?m)^\s*\w+\s*[!=]=\s*\w+\s*$
 Description: Expression statement whose top-level operator is ==/!= (result
  discarded): C-family `x == 1;`; R a non-final statement in a braced
  block whose top call is ==; Python bare `x == 1` statement. Checked
- here: r, c, cpp, java, javascript, typescript, python.
+ here: r, c, cpp, javascript, typescript, java, python.
 Test-File: test.R
 Bad: { n == 0; run(n) }
 Good: { n <- 0; run(n) }
@@ -2706,18 +2708,20 @@ CWE: CWE-561
 Title: Dead Code
 Level: note
 Precision: high
-Languages: r, c, cpp, java, javascript, typescript, python
+Languages: r, c, cpp, javascript, typescript, java, python
 Engine: detect
-Detect: r rc \{\s*(?:return|stop)\s*\((?:[^()]|\([^()]*\))*\)\s*[;\n]\s*[^}\s]
+Detect: r q (braced_expression (call function: (identifier) @f (#any-of? @f "return" "stop")) . (_) @hit (#not-match? @hit "^#"))
  r rc \bif\s*\(\s*FALSE\s*\)
- c,cpp,java,javascript,typescript rc \breturn\b[^;{}]*;\s*(?!case\b|default\b)[a-zA-Z_][^;{}]*;\s*\}
+ c,cpp q (compound_statement (return_statement) . [(expression_statement) (declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+ javascript,typescript q (statement_block (return_statement) . [(expression_statement) (lexical_declaration) (variable_declaration) (if_statement) (for_statement) (while_statement) (return_statement)] @hit)
+ java q (block (return_statement) . (expression_statement) @hit)
  python rc (?m)^(\s+)return\b[^\n]*\n\1(?!return|def|class|elif|else|except|finally)\w
 Description: R: statements after return()/stop()/abort()/next/break in the same
  block (CFG unreachable nodes), if (FALSE) {...} blocks, unused
  non-exported functions (no callers in package, not in NAMESPACE, not
  referenced by name string). C: statements after
  return/break/continue/goto in the same block; static functions with no
- references. Checked here: r, c, cpp, java, javascript, typescript,
+ references. Checked here: r, c, cpp, javascript, typescript, java,
  python.
 Test-File: test.R
 Bad: f <- function(x) { return(x); log(x) }
