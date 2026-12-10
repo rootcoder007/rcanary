@@ -213,7 +213,7 @@ rc_package_code <- function(ctx, file) {
 rc_analyse_top <- function(ast, ctx) {
   env <- list()
   for (root in ast$roots) {
-    env <- rc_analyse_scope(ast, root, env, ctx, 0L)$env
+    env <- rc_analyse_scope(ast, root, env, ctx, 0L)$out
   }
   invisible(NULL)
 }

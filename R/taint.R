@@ -97,11 +97,16 @@ rc_loop_info <- function(ast, id) {
   if (!"FOR" %in% toks) {
     return(NULL)
   }
-  sym <- kids[toks == "SYMBOL"]
-  if (!length(sym)) {
+  cond <- kids[toks == "forcond"]
+  if (!length(cond)) {
     return(NULL)
   }
-  exprs <- kids[toks == "expr"]
+  inner <- rc_kids(ast, cond[[1L]])
+  sym <- inner[rc_tok(ast, inner) == "SYMBOL"]
+  exprs <- inner[rc_tok(ast, inner) == "expr"]
+  if (!length(sym) || !length(exprs)) {
+    return(NULL)
+  }
   list(var = rc_txt(ast, sym[[1L]]), value = exprs[[1L]])
 }
 
@@ -449,8 +454,9 @@ rc_call_function <- function(ast, fn, args, env, ctx, depth) {
   result$ret
 }
 
-# Flow-insensitive fixpoint over one scope, then a sink walk with the
-# resulting environment.
+# Two passes over one scope. The first ignores order and is cheap; only when
+# it finds something tainted does the second follow the control-flow graph,
+# so that each sink is judged by what can reach it.
 rc_analyse_scope <- function(ast, body, base, ctx, depth) {
   env <- base
   defs <- rc_collect_defs(ast, body)
@@ -474,9 +480,133 @@ rc_analyse_scope <- function(ast, body, base, ctx, depth) {
       }
     }
   }
-  rc_walk(ast, body, function(ast, id) rc_check_node(ast, id, env, ctx, depth),
-          functions = FALSE)
-  list(env = env, ret = rc_eval(ast, body, env, ctx, depth))
+  tainted <- any(vapply(env, function(t) length(t$ids) > 0L, logical(1L)))
+  flow <- if (tainted) rc_flow(ast, body, base, ctx, depth) else NULL
+  rc_walk(ast, body, function(ast, id) {
+    rc_check_node(ast, id, rc_flow_at(ast, flow, id, env), ctx, depth)
+  }, functions = FALSE)
+  out <- if (is.null(flow)) env else flow$exit
+  list(env = env, out = out, ret = rc_eval(ast, body, out, ctx, depth))
+}
+
+# A name tainted on any incoming path is tainted.
+rc_env_join <- function(envs) {
+  out <- list()
+  for (env in envs) {
+    for (name in names(env)) {
+      out[[name]] <- if (is.null(out[[name]])) {
+        env[[name]]
+      } else {
+        rc_taint_union(out[[name]], env[[name]])
+      }
+    }
+  }
+  out
+}
+
+rc_env_add <- function(ast, env, def, ctx, depth) {
+  value <- rc_eval(ast, def$value, env, ctx, depth + 1L)
+  if (length(value$ids)) {
+    old <- env[[def$var]]
+    env[[def$var]] <- if (is.null(old)) value else rc_taint_union(old, value)
+  }
+  env
+}
+
+# TRUE for `x <- v`, which replaces x; FALSE for `x[i] <- v`,
+# `names(x) <- v` and `x <<- v`, which only add to it.
+rc_replaces <- function(ast, id, def) {
+  if (identical(def$op, "<<-") || identical(def$op, "->>")) {
+    return(FALSE)
+  }
+  kids <- rc_kids(ast, id)
+  op <- which(rc_tok(ast, kids) %in% c("LEFT_ASSIGN", "EQ_ASSIGN", "RIGHT_ASSIGN"))[[1L]]
+  right <- identical(rc_tok(ast, kids[[op]]), "RIGHT_ASSIGN")
+  target <- kids[[if (right) op + 1L else op - 1L]]
+  inner <- rc_kids(ast, target)
+  identical(rc_tok(ast, target), "SYMBOL") ||
+    (length(inner) == 1L && rc_tok(ast, inner) %in% c("SYMBOL", "STR_CONST"))
+}
+
+# The environment a statement sees, and the one it leaves behind.
+rc_flow_step <- function(ast, node, env, ctx, depth) {
+  kids <- rc_kids(ast, node)
+  toks <- rc_tok(ast, kids)
+  if ("REPEAT" %in% toks) {
+    return(list(seen = env, out = env))
+  }
+  root <- rc_node_exprs(ast, node)
+  loop <- rc_loop_info(ast, node)
+  if (!is.null(loop)) {
+    env <- rc_env_add(ast, env, loop, ctx, depth)
+  }
+  own <- if (root == node) rc_assign_info(ast, node) else NULL
+  if (!is.null(own) && is.na(own$var)) {
+    own <- NULL
+  }
+  defs <- rc_collect_defs(ast, root)
+  # assignments buried in the statement (a block passed to a call) may or
+  # may not run, so they only ever add taint
+  if (!is.null(own)) {
+    defs <- defs[-1L]
+  }
+  for (def in defs) {
+    env <- rc_env_add(ast, env, def, ctx, depth)
+  }
+  out <- env
+  if (!is.null(own)) {
+    if (rc_replaces(ast, node, own)) {
+      out[[own$var]] <- rc_eval(ast, own$value, env, ctx, depth + 1L)
+    } else {
+      out <- rc_env_add(ast, env, own, ctx, depth)
+    }
+  }
+  list(seen = env, out = out)
+}
+
+# Forward dataflow to a fixpoint over the scope's control-flow graph.
+rc_flow <- function(ast, body, base, ctx, depth) {
+  cfg <- rc_cfg(ast, body)
+  preds <- split(cfg$edges$from, cfg$edges$to)
+  after <- new.env(parent = emptyenv())
+  seen <- new.env(parent = emptyenv())
+  assign(as.character(rc_entry_node), base, envir = after)
+  join <- function(key) {
+    from <- as.character(preds[[key]])
+    rc_env_join(mget(from, envir = after, ifnotfound = list(list())))
+  }
+  for (pass in seq_len(8L)) {
+    changed <- FALSE
+    for (node in cfg$nodes) {
+      key <- as.character(node)
+      step <- rc_flow_step(ast, node, join(key), ctx, depth)
+      if (!identical(step$out, after[[key]])) {
+        assign(key, step$out, envir = after)
+        changed <- TRUE
+      }
+      assign(key, step$seen, envir = seen)
+    }
+    if (!changed) {
+      break
+    }
+  }
+  list(seen = seen, exit = join(as.character(rc_exit_node)))
+}
+
+# The environment of the nearest enclosing statement; `loose` for anything
+# the graph does not cover.
+rc_flow_at <- function(ast, flow, id, loose) {
+  if (is.null(flow)) {
+    return(loose)
+  }
+  while (length(id) == 1L && !is.na(id) && id != 0L) {
+    hit <- flow$seen[[as.character(id)]]
+    if (!is.null(hit)) {
+      return(hit)
+    }
+    id <- rc_parent(ast, id)
+  }
+  loose
 }
 
 # Sinks, package hygiene and secret literals are all per-node checks.
