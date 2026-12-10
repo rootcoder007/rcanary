@@ -198,6 +198,8 @@ A standalone comment clears the next line; a trailing comment clears its own lin
 
 ## Limits
 
+Measured results on 60 CRAN packages and on the R security advisories, including what it misses, are in [docs/precision.md](docs/precision.md).
+
 - R taint follows the control flow of each scope: `x <- value` replaces what `x` held, and the branches of an `if` and the passes of a loop are joined. It does not evaluate conditions, so a branch that can never run still counts, and an assignment inside a call argument or into an element (`x[i] <- v`) only ever adds taint. There is no points-to analysis.
 - Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. A call into an exported Rcpp function (`// [[Rcpp::export]]`) is followed into its C++ body, one function deep, to the command-execution calls (`system()`, `popen()`, the `exec*()` family) its parameters reach; other calls into compiled code, and calls into another package, return no taint.
 - Sources are modelled, not discovered: `commandArgs()`, `Sys.getenv()`, `readline()`, `scan()`, `menu()`, `file.choose()`, `readLines("stdin")`, and Shiny/Plumber request objects. Add a rule pack if your input layer is different.

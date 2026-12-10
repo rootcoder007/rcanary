@@ -12,6 +12,7 @@ rcanary.sarif
 gl-sast-report.json
 cobertura.xmlsite/
 !docs/CWE-COVERAGE.md
+!docs/precision.md
 *.o
 *.so
 *.dll
