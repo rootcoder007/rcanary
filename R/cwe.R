@@ -3,17 +3,17 @@
 #' CWE coverage
 #'
 #' Every weakness in MITRE's CWE research view (CWE-1000) with the rules
-#' that detect it. A weakness is `"rule"` when at least one rule reports it
+#' that detect it. A weakness is \code{"rule"} when at least one rule reports it
 #' (directly, or for a category-level CWE through the rules of the
-#' weaknesses it groups), `"checklist"` when it cannot be decided from code
-#' and needs a person to answer the question in `question`, and
-#' `"not covered"` otherwise.
+#' weaknesses it groups), \code{"checklist"} when it cannot be decided from code
+#' and needs a person to answer the question in \code{question}, and
+#' \code{"not covered"} otherwise.
 #'
 #' CWE is copyright The MITRE Corporation and used under the CWE Terms of
-#' Use; see `system.file("cwe", "LICENSE", package = "rcanary")`.
+#' Use; see \code{system.file("cwe", "LICENSE", package = "rcanary")}.
 #'
-#' @return A data frame: `cwe`, `name`, `abstraction`, `status`, `rules`
-#'   (comma-separated rule ids) and `question`.
+#' @return A data frame: \code{cwe}, \code{name}, \code{abstraction}, \code{status}, \code{rules}
+#'   (comma-separated rule ids) and \code{question}.
 #' @examples
 #' cwe <- rcanary_cwe()
 #' table(cwe$status)

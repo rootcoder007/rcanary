@@ -9,12 +9,12 @@ rcanary_tree(text, lang)
 \arguments{
 \item{text}{Source text, one string or a character vector of lines.}
 
-\item{lang}{A grammar name; `rcanary_languages()` lists them.}
+\item{lang}{A grammar name; \code{rcanary_languages()} lists them.}
 }
 \value{
-A data frame with one row per node, in pre-order: `id`,
-  `parent`, `line`, `col`, `end_line`, `end_col`, `start_byte`,
-  `end_byte`, `named`, `type` and `field`.
+A data frame with one row per node, in pre-order: \code{id},
+  \code{parent}, \code{line}, \code{col}, \code{end_line}, \code{end_col}, \code{start_byte},
+  \code{end_byte}, \code{named}, \code{type} and \code{field}.
 }
 \description{
 Returns the node table of the syntax tree. It is the structure the query

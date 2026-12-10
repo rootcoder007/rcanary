@@ -46,7 +46,7 @@ rc_x_docs <- function(rels) {
     "(^|/)(README[^/]*|NEWS[^/]*|[^/]+\\.(md|Rmd|qmd|Rd|rst|txt))$",
     "|(^|/)(man|vignettes|docs)/"
   )
-  rels[grepl(docs_re, rels, ignore.case = TRUE)]
+  grep(docs_re, rels, ignore.case = TRUE, value = TRUE)
 }
 
 rc_x_code <- function(rels, langs) {
@@ -85,7 +85,7 @@ rc_x_layer_of <- function(rels, layers) {
     return(ifelse(top %in% known & nested, top, NA_character_))
   }
   vapply(rels, function(r) {
-    hit <- names(layers)[vapply(layers, function(re) grepl(re, r, perl = TRUE), logical(1))]
+    hit <- names(layers)[vapply(layers, grepl, logical(1), x = r, perl = TRUE)]
     if (length(hit)) hit[[1L]] else NA_character_
   }, "", USE.NAMES = FALSE)
 }
@@ -104,7 +104,7 @@ rc_xfile_checks <- list(
     )
     vars <- vars[!grepl(standard, vars$value), , drop = FALSE]
     docs <- paste(unlist(texts[rc_x_docs(rels)]), collapse = "\n")
-    documented <- vapply(vars$value, function(v) grepl(v, docs, fixed = TRUE), logical(1))
+    documented <- vapply(vars$value, grepl, logical(1), x = docs, fixed = TRUE)
     vars <- vars[!documented, , drop = FALSE]
     vars <- vars[!duplicated(vars$value), , drop = FALSE]
     rc_x_hits(vars$file, vars$line)
@@ -168,7 +168,7 @@ rc_xfile_checks <- list(
     }
     exports <- rc_x_namespace_exports(texts)$value
     defined <- rc_x_grep(texts, "^\\s*`?([A-Za-z.][\\w.]*)`?\\s*(?:<-|=)\\s*function\\b",
-                         rels[langs %in% "r"])$value
+                         rels[langs == "r" & !is.na(langs)])$value
     refs <- rc_x_grep(texts, paste0("\\b", gsub(".", "\\.", pkg, fixed = TRUE),
                                     "::([A-Za-z.][\\w.]*)"), rc_x_docs(rels))
     refs <- refs[!refs$value %in% c(exports, defined), , drop = FALSE]
@@ -185,8 +185,8 @@ rc_xfile_checks <- list(
 
   "untested-export" = function(texts, rels, langs) {
     exports <- rc_x_namespace_exports(texts)
-    tests <- paste(unlist(texts[rels[grepl("(^|/)tests/", rels)]]), collapse = "\n")
-    keep <- !vapply(exports$value, function(v) grepl(v, tests, fixed = TRUE), logical(1))
+    tests <- paste(unlist(texts[grep("(^|/)tests/", rels, value = TRUE)]), collapse = "\n")
+    keep <- !vapply(exports$value, grepl, logical(1), x = tests, fixed = TRUE)
     exports <- exports[keep, , drop = FALSE]
     rc_x_hits(exports$file, exports$line)
   },
@@ -261,7 +261,7 @@ rc_xfile_checks <- list(
   },
 
   "shared-callable-across-layers" = function(texts, rels, langs) {
-    rfiles <- rels[langs %in% "r"]
+    rfiles <- rels[langs == "r" & !is.na(langs)]
     layer <- stats::setNames(rc_x_layer_of(rfiles, rc_x_layers(texts)), rfiles)
     defs <- rc_x_grep(texts, "^\\s*([A-Za-z.][\\w.]*)\\s*<-\\s*function\\b", rfiles)
     out <- list()
@@ -293,7 +293,7 @@ rc_xfile_checks <- list(
     if (!length(nargs)) {
       return(rc_x_empty())
     }
-    rfiles <- rels[langs %in% "r"]
+    rfiles <- rels[langs == "r" & !is.na(langs)]
     out <- list()
     for (f in rfiles) {
       lines <- texts[[f]]
@@ -321,7 +321,7 @@ rc_xfile_checks <- list(
     fields <- rc_x_grep(texts, "<field\\s+property\\s*=\\s*\"([^\"]+)\"", vx)
     beans <- rc_x_grep(texts, "<form-bean\\s+name\\s*=\\s*\"([^\"]+)\"", sx)
     actions <- rc_x_grep(texts, "<action\\b[^>]*\\bname\\s*=\\s*\"([^\"]+)\"", sx)
-    java <- rels[langs %in% "java"]
+    java <- rels[langs == "java" & !is.na(langs)]
     setters <- rc_x_grep(texts, "public\\s+void\\s+set(\\w+)\\s*\\(", java)
     setters$value <- paste0(tolower(substr(setters$value, 1, 1)), substring(setters$value, 2))
     props <- rc_x_grep(texts, "(?:private|protected|public)\\s+\\w+\\s+(\\w+)\\s*;", java)$value

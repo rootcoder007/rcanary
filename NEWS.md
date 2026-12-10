@@ -33,7 +33,7 @@ The first version; not yet released.
 * Code-quality rules (complexity, style, documentation, design) run only
   with `rcanary_scan(quality = TRUE)` or `--quality`, or when named in
   `include`.
-* The command, eval, SQL, path, deserialisation, XSS and SSRF rules
+* The command, eval, SQL, path, deserialization, XSS and SSRF rules
   (RC1001-RC1005, RC1014, RC1015) also follow request data through
   assignments in Python, JavaScript, TypeScript, Java, PHP and Go.
 * The layer rules read an optional `.rcanary-layers` file (`name: regex`

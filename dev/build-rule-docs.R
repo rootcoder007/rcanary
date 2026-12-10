@@ -71,9 +71,9 @@ writeLines(c(
 fam <- split(rules, rules$family)
 rows <- vapply(names(fam), function(f) {
   r <- fam[[f]]
-  sprintf("| %s | %d | %d | %d | %d | %s |", f, nrow(r),
+  sprintf("| `%s` | %d | %d | %d | %d | %s |", f, nrow(r),
           sum(r$precision == "high"), sum(r$precision == "medium"), sum(r$precision == "low"),
-          paste(sort(unique(unlist(strsplit(r$languages, ", ")))), collapse = ", "))
+          paste0("`", sort(unique(unlist(strsplit(r$languages, ", ")))), "`", collapse = ", "))
 }, "")
 st <- table(factor(cwe$status, c("rule", "checklist", "not covered")))
 langs <- rcanary_languages()
@@ -83,8 +83,8 @@ section <- c(
           nrow(rules), nrow(cwe), st[["rule"]], st[["checklist"]], st[["not covered"]]),
   "",
   sprintf("Parsers: tree-sitter for %s; a comment and string lexer for %s.",
-          paste(langs$language[langs$parser == "tree-sitter"], collapse = ", "),
-          paste(langs$language[langs$parser == "lexer"], collapse = ", ")),
+          paste0("`", langs$language[langs$parser == "tree-sitter"], "`", collapse = ", "),
+          paste0("`", langs$language[langs$parser == "lexer"], "`", collapse = ", ")),
   "",
   "| Rule file | Rules | High precision | Medium | Low | Languages |",
   "|---|---|---|---|---|---|", rows, "",

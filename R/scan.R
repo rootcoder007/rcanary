@@ -14,11 +14,11 @@
 #' @param ignore Honour `# rcanary: ignore` comments. Defaults to `TRUE`.
 #' @param exclude_path Regular expression of paths to skip.
 #' @param quiet Suppress progress messages.
-#' @param quality Also run the code-quality rules (`profile == "quality"` in
-#'   [rcanary_rules()]): complexity, style, documentation and design checks
-#'   that report on most code bases. Rules named in `include` always run.
+#' @param quality Also run the code-quality rules (\code{profile == "quality"} in
+#'   \code{\link{rcanary_rules}}): complexity, style, documentation and design checks
+#'   that report on most code bases. Rules named in \code{include} always run.
 #' @return A `rcanary_result`: a list with `findings`, `files`, `errors`,
-#'   `rules` and `checklist`. `checklist` lists the weaknesses no static
+#'   \code{rules} and \code{checklist}. \code{checklist} lists the weaknesses no static
 #'   check can decide; they need confirmation by a person and are never
 #'   reported as passed. `as.data.frame()` returns the findings.
 #' @examples

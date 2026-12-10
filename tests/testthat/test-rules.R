@@ -39,8 +39,10 @@ test_that("every rule has a unique id and slug and a bad example", {
   expect_false(anyDuplicated(db$meta$id) > 0)
   expect_false(anyDuplicated(db$meta$slug) > 0)
   for (rec in db$records) {
-    expect_false(is.null(rec[["Bad"]]) || is.na(rec[["Bad"]]), label = rec[["Id"]])
-    expect_false(is.null(rec[["Test-File"]]) || is.na(rec[["Test-File"]]), label = rec[["Id"]])
+    expect_false(is.null(rec[["Bad"]]), label = rec[["Id"]])
+    expect_false(is.na(rec[["Bad"]]), label = rec[["Id"]])
+    expect_false(is.null(rec[["Test-File"]]), label = rec[["Id"]])
+    expect_false(is.na(rec[["Test-File"]]), label = rec[["Id"]])
   }
 })
 
@@ -49,7 +51,7 @@ for (rec in db$records) {
     res <- rule_fixture(rec, "Bad")
     expect_true(rec[["Id"]] %in% res$findings$rule,
                 label = paste(rec[["Id"]], "on bad example"))
-    expect_equal(nrow(res$errors), 0L)
+    expect_identical(nrow(res$errors), 0L)
   })
   if (!is.null(rec[["Good"]]) && !is.na(rec[["Good"]])) {
     test_that(sprintf("%s %s is quiet on its good example", rec[["Id"]], rec[["Slug"]]), {

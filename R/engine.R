@@ -353,15 +353,6 @@ rc_lexer_patterns <- list(
   none = c("(?!)", "(?!)")
 )
 
-rc_lexer_spans <- function(text, pattern) {
-  hits <- gregexpr(pattern, text, perl = TRUE, useBytes = TRUE)[[1L]]
-  if (hits[[1L]] == -1L) {
-    return(list(start = integer(), end = integer()))
-  }
-  list(start = as.integer(hits) - 1L,
-       end = as.integer(hits) - 1L + attr(hits, "match.length"))
-}
-
 # For a language without a grammar: comments and string contents found by
 # a lexer pattern. Comments are matched first so a quote inside a comment
 # does not open a string.
@@ -408,20 +399,16 @@ rc_query <- function(lang, source) {
   q
 }
 
-rc_ts_available <- function() {
-  .Call(rc_ts_langs)
-}
-
 #' Parse source text with a vendored tree-sitter grammar
 #'
 #' Returns the node table of the syntax tree. It is the structure the query
 #' rules match against and is useful when writing a new rule.
 #'
 #' @param text Source text, one string or a character vector of lines.
-#' @param lang A grammar name; `rcanary_languages()` lists them.
-#' @return A data frame with one row per node, in pre-order: `id`,
-#'   `parent`, `line`, `col`, `end_line`, `end_col`, `start_byte`,
-#'   `end_byte`, `named`, `type` and `field`.
+#' @param lang A grammar name; \code{rcanary_languages()} lists them.
+#' @return A data frame with one row per node, in pre-order: \code{id},
+#'   \code{parent}, \code{line}, \code{col}, \code{end_line}, \code{end_col}, \code{start_byte},
+#'   \code{end_byte}, \code{named}, \code{type} and \code{field}.
 #' @examples
 #' nodes <- rcanary_tree("os.system(cmd)", "python")
 #' nodes[nodes$named, c("type", "field")]
@@ -435,10 +422,10 @@ rcanary_tree <- function(text, lang) {
 
 #' Languages rcanary reads
 #'
-#' @return A data frame with one row per language: `language`, `parser`
-#'   (`"tree-sitter"` when a grammar is vendored, `"lexer"` when only the
+#' @return A data frame with one row per language: \code{language}, \code{parser}
+#'   (\code{"tree-sitter"} when a grammar is vendored, \code{"lexer"} when only the
 #'   comment/string lexer and regular-expression rules apply) and
-#'   `extensions`.
+#'   \code{extensions}.
 #' @examples
 #' rcanary_languages()
 #' @export
@@ -724,7 +711,7 @@ rc_run_detectors <- function(path, rel, lang, dets, ctx) {
 rc_run_path_rules <- function(rels, dets, ctx) {
   for (d in dets) {
     if (d$kind == "path") {
-      for (rel in rels[grepl(d$body, rels, perl = TRUE)]) {
+      for (rel in grep(d$body, rels, perl = TRUE, value = TRUE)) {
         rc_record_finding(ctx, d$rule, rel, 1L, 1L, 1L, 1L,
                           ctx$rules$title[ctx$rules$id == d$rule], "")
       }

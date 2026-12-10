@@ -7,10 +7,10 @@
 rcanary_languages()
 }
 \value{
-A data frame with one row per language: `language`, `parser`
-  (`"tree-sitter"` when a grammar is vendored, `"lexer"` when only the
+A data frame with one row per language: \code{language}, \code{parser}
+  (\code{"tree-sitter"} when a grammar is vendored, \code{"lexer"} when only the
   comment/string lexer and regular-expression rules apply) and
-  `extensions`.
+  \code{extensions}.
 }
 \description{
 Languages rcanary reads
