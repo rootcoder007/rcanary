@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Taint is a set of source node ids plus the kinds a sanitizer has
 # already cleared. `cleared` survives a union only when every tainted
@@ -480,7 +480,7 @@ rc_analyse_scope <- function(ast, body, base, ctx, depth) {
       }
     }
   }
-  tainted <- any(vapply(env, function(t) length(t$ids) > 0L, logical(1L)))
+  tainted <- any(lengths(lapply(env, `[[`, "ids")) > 0L)
   flow <- if (tainted) rc_flow(ast, body, base, ctx, depth) else NULL
   rc_walk(ast, body, function(ast, id) {
     rc_check_node(ast, id, rc_flow_at(ast, flow, id, env), ctx, depth)
