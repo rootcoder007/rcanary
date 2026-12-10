@@ -25,6 +25,10 @@ y <- a+b-c*d/e+f-g*h/i+j-k*l/m+n-o*p/q+r-s*t/u+v-w*x/a+b-c*d/e+f-g*h/i+j-k*l/m+n
 y <- a + b
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4235` in a comment on the line, or on the line above.

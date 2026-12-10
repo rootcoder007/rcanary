@@ -5,7 +5,7 @@
 - **CWE:** CWE-89, CWE-149, CWE-151
 - **Severity:** error
 - **Precision:** high
-- **Languages:** r
+- **Languages:** r, python, javascript, typescript, java, php, go
 
 ## What it reports
 

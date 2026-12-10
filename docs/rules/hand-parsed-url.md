@@ -27,6 +27,10 @@ host <- strsplit(sub("^https?://", "", u), "/")[[1]][1]
 host <- curl::curl_parse_url(u)$host
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4028` in a comment on the line, or on the line above.

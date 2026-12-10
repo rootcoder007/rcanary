@@ -25,6 +25,10 @@ x <- read.csv(p); x <- nrow(x); x <- paste("rows:", x)
 d <- read.csv(p); n <- nrow(d); label <- paste("rows:", n)
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4229` in a comment on the line, or on the line above.

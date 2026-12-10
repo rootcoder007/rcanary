@@ -27,6 +27,10 @@ walk <- function(x) if (is.list(x)) lapply(x, walk) else x
 walk <- function(x, depth = 0) { if (depth > 100) stop("too deep"); if (is.list(x)) lapply(x, walk, depth = depth + 1) else x }
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4162` in a comment on the line, or on the line above.

@@ -25,6 +25,10 @@ f <- function(d) { a::x1(d); a::x2(d); a::x3(d); a::x4(d); a::x5(d); a::x6(d); a
 f <- function(d) { a::x1(d); b::x2(d) }
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4212` in a comment on the line, or on the line above.

@@ -25,6 +25,10 @@ f <- function() { a <- 0.0375; b <- "/srv/app"; c <- 8192; d <- 0.25; e <- "x"; 
 f <- function(cfg = config::get()) cfg$rate
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4215` in a comment on the line, or on the line above.

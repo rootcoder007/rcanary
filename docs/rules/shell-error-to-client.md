@@ -27,6 +27,10 @@ output$log <- renderText(system2("convert", args, stdout = TRUE, stderr = TRUE))
 output$log <- renderText(if (status == 0) "done" else "conversion failed")
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC4128` in a comment on the line, or on the line above.

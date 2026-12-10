@@ -2,10 +2,10 @@
 
 - **Rule:** `RC1004`
 - **Slug:** `path-traversal`
-- **CWE:** CWE-22, CWE-23, CWE-24, CWE-25, CWE-26, CWE-27, CWE-28, CWE-29, CWE-30, CWE-31, CWE-36, CWE-37, CWE-38, CWE-39, CWE-40, CWE-66, CWE-67, CWE-73, CWE-99
+- **CWE:** CWE-22, CWE-23, CWE-24, CWE-25, CWE-26, CWE-27, CWE-28, CWE-29, CWE-30, CWE-31, CWE-36, CWE-37, CWE-38, CWE-39, CWE-40, CWE-66, CWE-73, CWE-99
 - **Severity:** warning
 - **Precision:** medium
-- **Languages:** r
+- **Languages:** r, python, javascript, typescript, java, php, go
 
 ## What it reports
 

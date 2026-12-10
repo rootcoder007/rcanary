@@ -66,7 +66,7 @@ Copyright © 2006–2026, The MITRE Corporation; used under the CWE Terms of Use
 | CWE-64 | Windows Shortcut Following (.LNK) | rule | [RC4004](rules/tainted-shell-open.md) |
 | CWE-65 | Windows Hard Link | rule | [RC4602](rules/fixed-shared-tmp-path.md) |
 | CWE-66 | Improper Handling of File Names that Identify Virtual Resources | rule | [RC1004](rules/path-traversal.md) |
-| CWE-67 | Improper Handling of Windows Device Names | rule | [RC1004](rules/path-traversal.md) |
+| CWE-67 | Improper Handling of Windows Device Names | rule | [RC4263](rules/windows-device-name.md) |
 | CWE-69 | Improper Handling of Windows ::DATA Alternate Data Stream | rule | [RC4002](rules/unnormalized-path-check.md) |
 | CWE-72 | Improper Handling of Apple HFS+ Alternate Data Stream Path | rule | [RC4002](rules/unnormalized-path-check.md) |
 | CWE-73 | External Control of File Name or Path | rule | [RC1004](rules/path-traversal.md) |

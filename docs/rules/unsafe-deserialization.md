@@ -5,7 +5,7 @@
 - **CWE:** CWE-502
 - **Severity:** error
 - **Precision:** medium
-- **Languages:** r
+- **Languages:** r, python, java, php
 
 ## What it reports
 

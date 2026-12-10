@@ -5,7 +5,7 @@
 - **CWE:** CWE-918
 - **Severity:** error
 - **Precision:** medium
-- **Languages:** r
+- **Languages:** r, python, javascript, typescript, java, php, go
 
 ## What it reports
 

@@ -5,7 +5,7 @@ either detected by an rcanary rule or listed as a checklist question.
 
 ## State
 
-- 767 rules (26 original, ids RC1001-RC3006 unchanged, plus 741 new).
+- 768 rules (26 original, ids RC1001-RC3006 unchanged, plus 742 new).
 - `rcanary_cwe()`: 950 CWEs `rule`, 6 `checklist`, 0 `not covered`.
   Every `rule` row of `dev/cwe/plan.tsv` is claimed by a rule
   (`dev/cwe/unclaimed.txt` is empty after `gen-rules.R`); the 106
@@ -123,10 +123,13 @@ cd tests/testthat && Rscript -e 'testthat::test_dir(".", package = "rcanary", lo
 
 - Single-file patterns: no types, no aliases, no inter-file data flow
   outside the R engine and the `xfile` checks. 211 rules are marked `low`.
-- The `flow` detector is implemented but no rule uses it yet; non-R taint
-  rules are written as one-line patterns (`request.args` reaching a sink in
-  the same expression). Turning the Python/JS/Java/PHP injection rules
-  into `flow` detectors is the most valuable next step.
+- `flow` detectors are line based within one file: a tainted variable is
+  any name assigned from an expression holding a source or another
+  tainted name. They are used by the command, eval, SQL, path,
+  deserialisation, XSS and SSRF rules (RC1001-RC1005, RC1014, RC1015) for
+  Python, JavaScript/TypeScript, Java, PHP and Go; `tests/testthat/
+  test-flow.R` holds a bad and a good case per language. Many other
+  non-R rules are still one-line patterns.
 - `xfile` checks are name based (C `#include "x"`, Python sibling imports,
   JS relative imports, NAMESPACE exports, Rd aliases).
 - Hardware rules depend on signal naming conventions.
@@ -141,12 +144,21 @@ cd tests/testthat && Rscript -e 'testthat::test_dir(".", package = "rcanary", lo
 
 ## What is left
 
-- Rewrite injection rules for non-R languages as `flow` detectors.
-- More structural rules as tree-sitter queries (Java/C# class shapes,
-  C++ rule-of-three) instead of regexes.
-- Optional grammars for C#, Ruby, Verilog/SystemVerilog and VHDL if the
-  size cost is accepted.
-- Configuration for the layer rules (`layer-skip-call`,
-  `data-access-bypasses-manager`, `shared-callable-across-layers`)
-  instead of directory-name heuristics.
-- Raise precision of the 211 `low` rules with real-world corpora.
+- Done: injection rules for Python/JS/TS/Java/PHP/Go as `flow`
+  detectors; five structural rules as tree-sitter queries (catch-npe,
+  empty-synchronized-block, thread-run-not-start, delete-this,
+  security-warning-suppressed); the layer rules read `.rcanary-layers`
+  (`name: regex` per line; `data` is the data layer) and fall back to
+  directory names.
+- More structural rules can move to queries where a grammar exists (Java
+  and C++ class shapes are the obvious next ones); every conversion must
+  keep its bad and good example passing.
+- `layer-skip-call` is still a single-file heuristic (render call that
+  queries the database directly); it does not read the layer map.
+- Low-precision rules: each `low` rule's page in `docs/rules/` says it is a
+  heuristic. Raising them needs a corpus of real code to measure against;
+  none was available here.
+- Optional grammars for C#, Ruby, Verilog/SystemVerilog and VHDL were not
+  added: the source tarball is already over 5 MB with the current
+  grammars (see the build results below), so each would only make that
+  worse.

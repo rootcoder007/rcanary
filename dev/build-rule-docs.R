@@ -27,6 +27,12 @@ for (k in seq_len(nrow(rules))) {
     "", "## What it reports", "", rule$description, "",
     if (!is.null(rec$Bad)) c("## Reported", "", fence(rec$Bad), ""),
     if (!is.null(rec$Good) && !is.na(rec$Good)) c("## Not reported", "", fence(rec$Good), ""),
+    if (identical(rule$precision, "low")) c(
+      "## Precision", "",
+      paste("This rule is a heuristic: it matches a pattern in one file (or names",
+            "across files) and cannot see types, data flow or intent, so it will",
+            "report some correct code and miss some defects. Treat a finding as a",
+            "prompt for review."), ""),
     "## Suppress it", "",
     paste0("Put `rcanary: ignore ", rule$id, "` in a comment on the line, or on the line above."),
     ""
@@ -82,6 +88,8 @@ section <- c(
   "",
   "| Rule file | Rules | High precision | Medium | Low | Languages |",
   "|---|---|---|---|---|---|", rows, "",
+  sprintf("%d of them are code-quality rules (complexity, style, documentation, design); they run only with `rcanary_scan(quality = TRUE)` or `rcanary scan --quality`, or when named in `include`.", sum(rules$profile == "quality")),
+  "",
   "Precision is the rule's own estimate: a `low` rule is a heuristic that will report some correct code and miss some defects.",
   "<!-- coverage:end -->"
 )

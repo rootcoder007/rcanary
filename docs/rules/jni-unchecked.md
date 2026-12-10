@@ -27,6 +27,10 @@ const char *s = (*env)->GetStringUTFChars(env, js, NULL); strcpy(buf, s);
 const char *s = (*env)->GetStringUTFChars(env, js, NULL); if (s == NULL) return; snprintf(buf, sizeof buf, "%s", s); (*env)->ReleaseStringUTFChars(env, js, s);
 ```
 
+## Precision
+
+This rule is a heuristic: it matches a pattern in one file (or names across files) and cannot see types, data flow or intent, so it will report some correct code and miss some defects. Treat a finding as a prompt for review.
+
 ## Suppress it
 
 Put `rcanary: ignore RC7010` in a comment on the line, or on the line above.
