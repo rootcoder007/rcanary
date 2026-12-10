@@ -1,0 +1,17 @@
+# Tree-sitter runtime (lib.c includes the rest) and the vendored grammars.
+PKG_CPPFLAGS = -Its/lib/include -Its/lib/src -DNDEBUG -D_DEFAULT_SOURCE
+OBJECTS = rcts.o ts/lib/src/lib.o \
+  ts/python/parser.o ts/python/scanner.o \
+  ts/c/parser.o \
+  ts/cpp/parser.o ts/cpp/scanner.o \
+  ts/javascript/parser.o ts/javascript/scanner.o \
+  ts/typescript/parser.o ts/typescript/scanner.o \
+  ts/java/parser.o \
+  ts/php/parser.o ts/php/scanner.o \
+  ts/go/parser.o \
+  ts/bash/parser.o ts/bash/scanner.o \
+  ts/rust/parser.o ts/rust/scanner.o \
+  ts/html/parser.o ts/html/scanner.o \
+  ts/dockerfile/parser.o ts/dockerfile/scanner.o \
+  ts/yaml/parser.o ts/yaml/scanner.o \
+  ts/r/parser.o ts/r/scanner.o

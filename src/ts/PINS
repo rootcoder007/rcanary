@@ -1,0 +1,15 @@
+tree-sitter b94bb13bf7aa7e910d92561ca4b784f26e644839
+python tree-sitter-python 26855eabccb19c6abf499fbc5b8dc7cc9ab8bc64
+c tree-sitter-c b780e47fc780ddc8da13afa35a3f4ed5c157823d
+cpp tree-sitter-cpp c009222808634c1014f82438d4883753516a2c24
+javascript tree-sitter-javascript 58404d8cf191d69f2674a8fd507bd5776f46cb11
+typescript tree-sitter-typescript 75b3874edb2dc714fb1fd77a32013d0f8699989f
+java tree-sitter-java e10607b45ff745f5f876bfa3e94fbcc6b44bdc11
+php tree-sitter-php c1e13490bd656b8869cd47e6f74997ed46750a08
+go tree-sitter-go 2346a3ab1bb3857b48b29d779a1ef9799a248cd7
+bash tree-sitter-bash a06c2e4415e9bc0346c6b86d401879ffb44058f7
+rust tree-sitter-rust 77a3747266f4d621d0757825e6b11edcbf991ca5
+html tree-sitter-html 73a3947324f6efddf9e17c0ea58d454843590cc0
+dockerfile tree-sitter-dockerfile 971acdd908568b4531b0ba28a445bf0bb720aba5
+yaml tree-sitter-yaml a1c4812a73ec5e089de8e441fdea3a921e8d5079
+r tree-sitter-r 58a22794466c0fc15b0d3b40531db751593721e8

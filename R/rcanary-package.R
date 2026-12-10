@@ -12,4 +12,5 @@
 #' GitHub code scanning reads.
 #'
 #' @keywords internal
+#' @useDynLib rcanary, .registration = TRUE
 "_PACKAGE"

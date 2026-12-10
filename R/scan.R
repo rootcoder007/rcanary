@@ -103,6 +103,9 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
     c_rels <- c(c_rels, rel)
   }
 
+  ran <- rc_run_rules(path, root, exclude_path, ctx, errors, quiet)
+  errors <- ran$errors
+
   findings <- rc_bind_findings(ctx)
   if (!is.null(include)) {
     findings <- findings[findings$rule %in% include, , drop = FALSE]
@@ -125,7 +128,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   structure(
     list(
       findings = findings,
-      files = c(names(asts), c_rels),
+      files = unique(c(names(asts), c_rels, ran$files)),
       errors = errors,
       rules = rules,
       version = rc_version()

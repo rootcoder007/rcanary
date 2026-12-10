@@ -87,7 +87,10 @@ rc_c_rule <- function(name) {
     strcpy = "RC3002", strcat = "RC3002",
     sprintf = "RC3003",
     printf = "RC3004", fprintf = "RC3004", Rprintf = "RC3004",
-    REprintf = "RC3004", Rvprintf = "RC3004",
+    REprintf = "RC3004", Rvprintf = "RC3004", vprintf = "RC3004",
+    vfprintf = "RC3004", dprintf = "RC3004", syslog = "RC3004",
+    snprintf = "RC3004", vsnprintf = "RC3004", Rf_error = "RC3004",
+    Rf_warning = "RC3004", error = "RC3004", warning = "RC3004",
     system = "RC3005", popen = "RC3005",
     mktemp = "RC3006", tmpnam = "RC3006",
     NULL
@@ -106,8 +109,40 @@ rc_c_message <- function(rule, name) {
   )
 }
 
-# Rules that only fire when the first argument is not a string literal.
+# Rules that only fire when the format or command argument is not a string
+# literal, and which argument that is for each function.
 rc_c_needs_literal <- c("RC3004", "RC3005")
+rc_c_format_arg <- c(
+  fprintf = 2L, vfprintf = 2L, dprintf = 2L, syslog = 2L,
+  snprintf = 3L, vsnprintf = 3L
+)
+
+# Start of the n-th top-level argument, in original coordinates.
+rc_c_nth_arg <- function(masked, original, open, close, n) {
+  if (n == 1L) {
+    return(rc_c_first_arg(original, open, close))
+  }
+  if (is.na(close) || close <= open + 1L) {
+    return(NA_integer_)
+  }
+  chars <- strsplit(substr(masked, open + 1L, close - 1L), "", fixed = TRUE)[[1L]]
+  depth <- 0L
+  seen <- 1L
+  for (i in seq_along(chars)) {
+    ch <- chars[[i]]
+    if (ch %in% c("(", "[", "{")) {
+      depth <- depth + 1L
+    } else if (ch %in% c(")", "]", "}")) {
+      depth <- depth - 1L
+    } else if (ch == "," && depth == 0L) {
+      seen <- seen + 1L
+      if (seen == n) {
+        return(rc_c_first_arg(original, open + i, close))
+      }
+    }
+  }
+  NA_integer_
+}
 
 rc_parse_c_ignores <- function(lines) {
   empty <- data.frame(line = integer(), rules = I(list()), standalone = logical())
@@ -155,9 +190,16 @@ rc_analyse_c <- function(path, rel, ctx) {
     }
     close <- rc_c_close(masked, call$open)
     if (rule %in% rc_c_needs_literal) {
-      arg <- rc_c_first_arg(original, call$open, close)
-      # A literal is the safe case for format and command strings.
-      if (!is.na(arg) && substr(original, arg, arg) %in% c("\"", "'")) {
+      pos <- rc_c_format_arg[call$name]
+      arg <- rc_c_nth_arg(masked, original, call$open, close,
+                          if (is.na(pos)) 1L else pos)
+      # A literal, a translated literal (_("..."), N_("...")) or a
+      # parameter declaration in a prototype is the safe case.
+      head <- if (is.na(arg)) "" else substr(original, arg, arg + 40L)
+      if (is.na(arg) || substr(head, 1L, 1L) %in% c("\"", "'") ||
+            grepl(paste0("^(N?_|gettext|dgettext)\\s*\\(\\s*\"|",
+                         "^(const|char|unsigned|signed|int|void|struct|",
+                         "size_t|wchar_t)\\b"), head)) {
         next
       }
     }

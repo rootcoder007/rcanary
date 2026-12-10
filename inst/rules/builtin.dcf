@@ -1,0 +1,451 @@
+# Rules implemented in R code (R/taint.R, R/cpp.R). Their ids are stable.
+
+Id: RC1001
+Slug: command-injection
+CWE: CWE-78
+Title: Untrusted input reaches a shell command
+Level: error
+Severity: 9.8
+Precision: high
+Languages: r
+Engine: builtin
+Kind: command
+Sink: base::system:1
+ base::system2:1,2
+ base::shell:1
+ base::pipe:1
+Description: A value derived from commandArgs(), an environment variable or console
+ input is passed to system(), system2(), shell() or pipe().
+Test-File: test.R
+Bad: system(commandArgs(TRUE)[1])
+Good: system2("echo", shQuote(commandArgs(TRUE)[1]))
+
+Id: RC1002
+Slug: eval-injection
+CWE: CWE-95
+Title: Untrusted input is evaluated as R code
+Level: error
+Severity: 9.3
+Precision: high
+Languages: r
+Engine: builtin
+Kind: eval
+Sink: base::eval:1
+ base::evalq:1
+ glue::glue:1
+ glue::glue_data:2
+ stringr::str_glue:1
+Description: A value derived from an untrusted source is passed to eval(),
+ evalq(), or as the template of glue::glue(), glue::glue_data() or
+ stringr::str_glue(), which evaluate the braces as R code.
+Test-File: test.R
+Bad: eval(parse(text = readline()))
+Good: eval(quote(1 + 1))
+
+Id: RC1003
+Slug: sql-injection
+CWE: CWE-89
+Title: Untrusted input is interpolated into SQL
+Level: error
+Severity: 9.8
+Precision: high
+Languages: r
+Engine: builtin
+Kind: sql
+Sink: DBI::dbGetQuery:2
+ DBI::dbExecute:2
+ DBI::dbSendQuery:2
+ DBI::dbSendStatement:2
+ RSQLite::dbGetQuery:2
+ odbc::dbGetQuery:2
+ RSQLite::dbExecute:2
+Description: A value derived from an untrusted source is concatenated into a
+ statement passed to a DBI query function.
+Test-File: test.R
+Bad: DBI::dbGetQuery(con, paste0("SELECT * FROM t WHERE id = ", Sys.getenv("ID")))
+Good: DBI::dbGetQuery(con, "SELECT * FROM t WHERE id = ?", params = list(Sys.getenv("ID")))
+
+Id: RC1004
+Slug: path-traversal
+CWE: CWE-22
+Title: Untrusted input is used as a file path
+Level: warning
+Severity: 7.5
+Precision: medium
+Languages: r
+Engine: builtin
+Kind: path
+Sink: utils::read.csv:1
+ utils::read.table:1
+ utils::read.delim:1
+ base::readLines:1
+ base::source:1
+ base::file.remove:1
+ base::unlink:1
+ utils::download.file:1
+ base::saveRDS:2
+Description: A value derived from an untrusted source is used as a path by a file
+ function, allowing reads or writes outside the intended directory.
+Test-File: test.R
+Bad: readLines(commandArgs(TRUE)[1])
+Good: readLines(basename(commandArgs(TRUE)[1]))
+
+Id: RC1005
+Slug: unsafe-deserialization
+CWE: CWE-502
+Title: Untrusted input is deserialized
+Level: error
+Severity: 8.8
+Precision: medium
+Languages: r
+Engine: builtin
+Kind: deser
+Sink: base::readRDS:1
+ base::load:1
+ base::unserialize:1
+Description: readRDS(), load() or unserialize() is called on a path derived from
+ untrusted input.
+Test-File: test.R
+Bad: readRDS(commandArgs(TRUE)[1])
+Good: readRDS("model.rds")
+
+Id: RC1006
+Slug: hardcoded-secret
+CWE: CWE-798
+Title: A credential is hardcoded
+Level: error
+Severity: 8.0
+Precision: medium
+Languages: r
+Engine: builtin
+Description: A string literal that looks like a credential is assigned to a name
+ such as password, token or api_key.
+Test-File: test.R
+Bad: password <- "hunter2hunter2"
+Good: password <- Sys.getenv("APP_PASSWORD")
+
+Id: RC1007
+Slug: weak-hash
+CWE: CWE-327
+Title: A broken hash algorithm is used
+Level: warning
+Severity: 5.3
+Precision: high
+Languages: r
+Engine: builtin
+Description: digest(), tools::md5sum() or OpenSSL is used with MD5 or SHA-1.
+Test-File: test.R
+Bad: digest::digest(x, algo = "md5")
+Good: digest::digest(x, algo = "sha256")
+
+Id: RC1008
+Slug: dynamic-cpp-compilation
+CWE: CWE-94
+Title: Untrusted code is compiled at run time
+Level: error
+Severity: 9.3
+Precision: high
+Languages: r
+Engine: builtin
+Kind: eval
+Sink: Rcpp::sourceCpp:1
+ Rcpp::cppFunction:1
+ Rcpp::evalCpp:1
+ inline::cfunction:1
+Description: A value derived from an untrusted source is passed to
+ Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or
+ inline::cfunction(), which compiles and runs arbitrary C++.
+Test-File: test.R
+Bad: Rcpp::cppFunction(readline())
+Good: Rcpp::cppFunction("int one() { return 1; }")
+
+Id: RC2001
+Slug: setwd-in-package
+CWE: CWE-668
+Title: setwd() changes global state
+Level: note
+Severity: 3.0
+Precision: high
+Languages: r
+Engine: builtin
+Description: setwd() inside package code changes the process working directory and
+ breaks other code.
+Test-File: R/test.R
+Bad: f <- function() setwd("/tmp")
+Good: f <- function() withr::with_dir("/tmp", run())
+
+Id: RC2002
+Slug: library-in-package
+CWE: CWE-710
+Title: library() or require() used inside a package
+Level: note
+Severity: 2.0
+Precision: high
+Languages: r
+Engine: builtin
+Description: library() or require() inside package code attaches a package that
+ DESCRIPTION does not declare.
+Test-File: R/test.R
+Bad: f <- function() library(dplyr)
+Good: f <- function() dplyr::filter(x, y)
+
+Id: RC2003
+Slug: attach-in-package
+CWE: CWE-710
+Title: attach() modifies the search path
+Level: warning
+Severity: 3.0
+Precision: high
+Languages: r
+Engine: builtin
+Description: attach() puts a data frame or environment on the search path and
+ shadows names.
+Test-File: R/test.R
+Bad: f <- function(d) attach(d)
+Good: f <- function(d) with(d, a + b)
+
+Id: RC2004
+Slug: superassignment
+CWE: CWE-710
+Title: <<- assigns outside the current scope
+Level: note
+Severity: 2.0
+Precision: high
+Languages: r
+Engine: builtin
+Description: <<- writes to a variable in an enclosing environment, which makes
+ behaviour depend on call order.
+Test-File: R/test.R
+Bad: f <- function() counter <<- 1
+Good: f <- function() counter <- 1
+
+Id: RC3001
+Slug: gets
+CWE: CWE-242
+Title: gets() reads without a bound
+Level: error
+Severity: 9.8
+Precision: high
+Languages: c
+Engine: builtin
+Description: gets() has no bound and was removed from C11; it cannot be used safely.
+Test-File: src/test.c
+Bad: void f(void) { char b[8]; gets(b); }
+Good: void f(void) { char b[8]; fgets(b, sizeof b, stdin); }
+
+Id: RC3002
+Slug: unbounded-copy
+CWE: CWE-120
+Title: strcpy() or strcat() writes without a bound
+Level: warning
+Severity: 7.5
+Precision: medium
+Languages: c
+Engine: builtin
+Description: strcpy() and strcat() write without a bound; a longer source overflows
+ the destination buffer.
+Test-File: src/test.c
+Bad: void f(char *s) { char b[8]; strcpy(b, s); }
+Good: void f(char *s) { char b[8]; snprintf(b, sizeof b, "%s", s); }
+
+Id: RC3003
+Slug: unbounded-sprintf
+CWE: CWE-120
+Title: sprintf() writes without a bound
+Level: warning
+Severity: 7.5
+Precision: medium
+Languages: c
+Engine: builtin
+Description: sprintf() writes without a bound; a longer formatted result overflows
+ the destination buffer. Use snprintf().
+Test-File: src/test.c
+Bad: void f(char *s) { char b[8]; sprintf(b, "%s", s); }
+Good: void f(char *s) { char b[8]; snprintf(b, sizeof b, "%s", s); }
+
+Id: RC3004
+Slug: format-string
+CWE: CWE-134
+Title: printf() uses a non-literal format string
+Level: error
+Severity: 9.0
+Precision: medium
+Languages: c
+Engine: builtin
+Description: printf() or Rprintf() is called with a format string that is not a
+ literal, so format specifiers from the data are interpreted.
+Test-File: src/test.c
+Bad: void f(char *s) { printf(s); }
+Good: void f(char *s) { printf("%s", s); }
+
+Id: RC3005
+Slug: c-command-injection
+CWE: CWE-78
+Title: system() runs a non-literal command
+Level: error
+Severity: 9.8
+Precision: medium
+Languages: c
+Engine: builtin
+Description: system() or popen() is called with a command that is not a literal, so
+ the data reaches a shell.
+Test-File: src/test.c
+Bad: void f(char *cmd) { system(cmd); }
+Good: void f(void) { system("ls"); }
+
+Id: RC3006
+Slug: predictable-temp-name
+CWE: CWE-377
+Title: mktemp() creates a predictable temporary name
+Level: warning
+Severity: 5.0
+Precision: high
+Languages: c
+Engine: builtin
+Description: mktemp() or tmpnam() returns a predictable name; use mkstemp() or a
+ platform temporary file API.
+Test-File: src/test.c
+Bad: void f(char *t) { mktemp(t); }
+Good: void f(char *t) { int fd = mkstemp(t); }
+
+Id: RC1009
+Slug: zip-slip
+CWE: CWE-22
+Title: Archive extraction can escape the target directory
+Level: error
+Severity: 8.1
+Precision: high
+Languages: r
+Engine: builtin
+Kind: path
+Sink: utils::untar:1
+ utils::unzip:1
+Description: untar() or unzip() extracts an archive whose entry names are not
+ validated, so a crafted archive can write outside the target
+ directory.
+Test-File: test.R
+Bad: untar(commandArgs(TRUE)[1], exdir = tempdir())
+Good: untar("data.tar", exdir = tempdir())
+
+Id: RC1010
+Slug: tls-verification-off
+CWE: CWE-295
+Title: TLS certificate verification is disabled
+Level: error
+Severity: 7.4
+Precision: high
+Languages: r
+Engine: builtin
+Description: ssl_verifypeer or ssl_verifyhost is set to 0, which disables
+ certificate validation for the request.
+Test-File: test.R
+Bad: httr::config(ssl_verifypeer = 0)
+Good: httr::config(ssl_verifypeer = 1)
+
+Id: RC1011
+Slug: weak-rng
+CWE: CWE-330
+Title: A non-cryptographic RNG builds a secret
+Level: warning
+Severity: 5.9
+Precision: medium
+Languages: r
+Engine: builtin
+Description: sample(), runif() or rnorm() builds a value whose name says it is a
+ secret; the Mersenne-Twister stream is predictable. Use
+ openssl::rand_bytes().
+Test-File: test.R
+Bad: token <- sample(1e6, 1)
+Good: token <- openssl::rand_bytes(16)
+
+Id: RC1012
+Slug: insecure-tempfile
+CWE: CWE-377
+Title: A temporary file is created in a shared directory
+Level: warning
+Severity: 5.0
+Precision: high
+Languages: r
+Engine: builtin
+Kind: path
+Sink: base::tempfile:2
+Description: tempfile() writes into a shared or attacker-controlled directory; use
+ the default tempdir() or a directory with restrictive permissions.
+Test-File: test.R
+Bad: tempfile(tmpdir = "/tmp")
+Good: tempfile()
+
+Id: RC1013
+Slug: world-writable
+CWE: CWE-732
+Title: A file is made world-writable
+Level: warning
+Severity: 6.5
+Precision: high
+Languages: r
+Engine: builtin
+Description: Sys.chmod() sets mode 0777, so every local user can write the file.
+Test-File: test.R
+Bad: Sys.chmod("x", mode = "0777")
+Good: Sys.chmod("x", mode = "0600")
+
+Id: RC1014
+Slug: shiny-xss
+CWE: CWE-79
+Title: Request data is rendered as HTML
+Level: error
+Severity: 6.1
+Precision: medium
+Languages: r
+Engine: builtin
+Kind: html
+Sink: htmltools::HTML:1
+ shiny::HTML:1
+Description: shiny::HTML() or htmltools::HTML() renders data from a request without
+ escaping, which is cross-site scripting.
+Test-File: test.R
+Bad: server <- function(input, output) output$x <- renderUI(HTML(input$name))
+Good: server <- function(input, output) output$x <- renderUI(htmltools::htmlEscape(input$name))
+
+Id: RC1015
+Slug: ssrf
+CWE: CWE-918
+Title: Request data controls an outbound URL
+Level: error
+Severity: 7.2
+Precision: medium
+Languages: r
+Engine: builtin
+Kind: url
+Sink: httr::GET:1
+ httr::POST:1
+ httr::VERB:2
+ curl::curl_fetch_memory:1
+Description: The URL passed to httr or curl comes from request data, so the server
+ can be made to reach internal addresses.
+Test-File: test.R
+Bad: server <- function(input, output) httr::GET(input$url)
+Good: server <- function(input, output) httr::GET("https://api.example.org")
+
+Id: RC1016
+Slug: redos
+CWE: CWE-1333
+Title: Request data controls a regular expression
+Level: warning
+Severity: 5.3
+Precision: medium
+Languages: r
+Engine: builtin
+Kind: regex
+Sink: base::grepl:1
+ base::gsub:1
+ base::sub:1
+ stringr::str_detect:2
+ stringr::str_replace:2
+ stringr::str_replace_all:2
+Description: The pattern passed to grepl(), gsub() or stringr comes from request
+ data, so a crafted pattern can backtrack catastrophically.
+Test-File: test.R
+Bad: server <- function(input, output) grepl(input$re, x)
+Good: server <- function(input, output) grepl("^[a-z]+$", input$x)
+

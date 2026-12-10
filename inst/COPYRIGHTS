@@ -1,0 +1,85 @@
+rcanary bundles third-party code in src/ts. rcanary itself is proprietary
+(see LICENSE); each component below keeps its own licence, whose full text
+ships next to it in src/ts/<dir>/LICENSE. src/ts/PINS records the upstream
+commit of each component.
+
+Component: tree-sitter runtime (src/ts/lib)
+Upstream: https://github.com/tree-sitter/tree-sitter
+Copyright (c) 2018 Max Brunsfeld
+License: MIT
+
+Component: ICU UTF-8/UTF-16 macros used by the runtime (src/ts/lib/src/unicode)
+Upstream: https://github.com/unicode-org/icu
+Copyright: (c) 1991-2019 Unicode, Inc.
+License: Unicode-DFS-2016 (ICU licence; text in src/ts/lib/src/unicode/LICENSE)
+
+Component: python grammar (src/ts/python)
+Upstream: https://github.com/tree-sitter/tree-sitter-python
+Copyright (c) 2016 Max Brunsfeld
+License: MIT
+
+Component: c grammar (src/ts/c)
+Upstream: https://github.com/tree-sitter/tree-sitter-c
+Copyright (c) 2014 Max Brunsfeld
+License: MIT
+
+Component: cpp grammar (src/ts/cpp)
+Upstream: https://github.com/tree-sitter/tree-sitter-cpp
+Copyright (c) 2014 Max Brunsfeld
+License: MIT
+
+Component: javascript grammar (src/ts/javascript)
+Upstream: https://github.com/tree-sitter/tree-sitter-javascript
+Copyright (c) 2014 Max Brunsfeld
+License: MIT
+
+Component: typescript grammar (src/ts/typescript)
+Upstream: https://github.com/tree-sitter/tree-sitter-typescript
+Copyright (c) 2017 Max Brunsfeld
+License: MIT
+
+Component: java grammar (src/ts/java)
+Upstream: https://github.com/tree-sitter/tree-sitter-java
+Copyright (c) 2017 Ayman Nadeem
+License: MIT
+
+Component: php grammar (src/ts/php)
+Upstream: https://github.com/tree-sitter/tree-sitter-php
+Copyright (c) 2017 Josh Vera, GitHub
+License: MIT
+
+Component: go grammar (src/ts/go)
+Upstream: https://github.com/tree-sitter/tree-sitter-go
+Copyright (c) 2014 Max Brunsfeld
+License: MIT
+
+Component: bash grammar (src/ts/bash)
+Upstream: https://github.com/tree-sitter/tree-sitter-bash
+Copyright (c) 2017 Max Brunsfeld
+License: MIT
+
+Component: rust grammar (src/ts/rust)
+Upstream: https://github.com/tree-sitter/tree-sitter-rust
+Copyright (c) 2017 Maxim Sokolov
+License: MIT
+
+Component: html grammar (src/ts/html)
+Upstream: https://github.com/tree-sitter/tree-sitter-html
+Copyright (c) 2014 Max Brunsfeld
+License: MIT
+
+Component: dockerfile grammar (src/ts/dockerfile)
+Upstream: https://github.com/camdencheek/tree-sitter-dockerfile
+Copyright (c) 2021 Camden Cheek
+License: MIT
+
+Component: yaml grammar (src/ts/yaml)
+Upstream: https://github.com/tree-sitter-grammars/tree-sitter-yaml
+Copyright (c) 2024 tree-sitter-grammars contributors
+License: MIT
+
+Component: r grammar (src/ts/r)
+Upstream: https://github.com/r-lib/tree-sitter-r
+Copyright (c) 2025 tree-sitter-r authors
+License: MIT
+

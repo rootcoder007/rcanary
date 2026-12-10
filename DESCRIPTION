@@ -2,8 +2,14 @@ Package: rcanary
 Title: Semantic Code Analysis and Taint Tracking for R
 Version: 0.0.1
 Authors@R:
-    person("Vansh Singh", "Ruhela", , "vsruhela@proton.me",
-           role = c("aut", "cre"))
+    c(person("Vansh Singh", "Ruhela", , "vsruhela@proton.me",
+             role = c("aut", "cre")),
+      person("Max", "Brunsfeld", role = c("ctb", "cph"),
+             comment = "tree-sitter runtime and grammars in src/ts"),
+      person("tree-sitter grammar authors", role = c("ctb", "cph"),
+             comment = "grammars in src/ts; see inst/COPYRIGHTS"),
+      person("Unicode, Inc.", role = "cph",
+             comment = "ICU macros in src/ts/lib/src/unicode"))
 Description: Extracts a positioned syntax tree from R source, resolves
     names and propagates taint from untrusted inputs to dangerous sinks,
     then reports findings as SARIF 2.1.0 for GitHub code scanning, as a
@@ -13,6 +19,9 @@ Description: Extracts a positioned syntax tree from R source, resolves
     problems that break 'R CMD check'. It reads R, R Markdown, Quarto and
     Sweave sources and has no runtime dependencies beyond base R.
 License: file LICENSE
+Copyright: rcanary is proprietary; the vendored tree-sitter runtime and
+    grammars under src/ts are MIT-licensed and the ICU macros are under
+    the Unicode licence. See inst/COPYRIGHTS.
 URL: https://github.com/rootcoder007/rcanary
 BugReports: https://github.com/rootcoder007/rcanary/issues
 Depends:
