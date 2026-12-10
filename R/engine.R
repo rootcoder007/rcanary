@@ -270,7 +270,7 @@ rc_rule_db <- function() {
     stringsAsFactors = FALSE
   )
   if (anyDuplicated(meta$id)) {
-    stop("duplicate rule ids: ", paste(meta$id[duplicated(meta$id)], collapse = ", "),
+    stop("duplicate rule ids: ", toString(meta$id[duplicated(meta$id)]),
          call. = FALSE)
   }
   detectors <- list()
@@ -286,7 +286,8 @@ rc_rule_db <- function() {
       kinds[[id]] <- kind
     }
     for (s in rc_split_lines(get(rec, "Sink"))) {
-      m <- regmatches(s, regexec("^(?:([^:]+)::)?([^:]+):([0-9A-Za-z_.,*]+)$", s, perl = TRUE))[[1L]]
+      sink_re <- "^(?:([^:]+)::)?([^:]+):([0-9A-Za-z_.,*]+)$"
+      m <- regmatches(s, regexec(sink_re, s, perl = TRUE))[[1L]]
       if (length(m) != 4L) {
         stop(sprintf("rule %s: bad sink '%s'", id, s), call. = FALSE)
       }
@@ -755,8 +756,9 @@ rc_run_rules <- function(path, root, exclude_path, ctx, errors, quiet,
     if (is.na(lang)) {
       next
     }
-    mine <- Filter(function(d) any(d$langs %in% c(lang, "*")) &&
-                     !d$kind %in% c("path", "absent", "xfile"), dets)
+    mine <- Filter(function(d) {
+      any(d$langs %in% c(lang, "*")) && !d$kind %in% c("path", "absent", "xfile")
+    }, dets)
     if (!length(mine)) {
       next
     }

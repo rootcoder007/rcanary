@@ -13,9 +13,9 @@ with_rules <- function(dcf, code, file) {
   old <- options(rcanary.rules_dir = rules)
   on.exit({
     options(old)
-    rm(list = ls(rcanary:::rc_rule_cache), envir = rcanary:::rc_rule_cache)
+    rm(list = ls(rc_rule_cache), envir = rc_rule_cache)
   })
-  rm(list = ls(rcanary:::rc_rule_cache), envir = rcanary:::rc_rule_cache)
+  rm(list = ls(rc_rule_cache), envir = rc_rule_cache)
   rcanary_scan(src, quiet = TRUE)
 }
 
@@ -57,8 +57,10 @@ test_that("a flow detector follows assignments within a file", {
 
 test_that("file-level conditions gate a detector", {
   d <- "python rc \\bpickle\\.loads\\s*\\( && \\bimport\\s+pickle !! hmac"
-  expect_true("RC9901" %in% with_rules(rule(d), "import pickle\npickle.loads(b)", "a.py")$findings$rule)
-  expect_false("RC9901" %in% with_rules(rule(d), "import pickle, hmac\npickle.loads(b)", "a.py")$findings$rule)
+  bare <- with_rules(rule(d), "import pickle\npickle.loads(b)", "a.py")
+  signed <- with_rules(rule(d), "import pickle, hmac\npickle.loads(b)", "a.py")
+  expect_true("RC9901" %in% bare$findings$rule)
+  expect_false("RC9901" %in% signed$findings$rule)
 })
 
 test_that("every CWE is a rule or a checklist item", {
@@ -74,7 +76,7 @@ test_that("scan results list the checklist items as needing confirmation", {
   writeLines("x <- 1", file.path(dir, "a.R"))
   res <- rcanary_scan(dir, quiet = TRUE)
   expect_identical(nrow(res$checklist), 6L)
-  expect_match(rcanary:::rcanary_text(res), "need confirmation")
+  expect_match(rcanary_text(res), "need confirmation")
   expect_length(rcanary_sarif(res)$runs[[1]]$properties$needsConfirmation, 6L)
 })
 
@@ -105,7 +107,8 @@ test_that("layer rules read a .rcanary-layers map when one is present", {
   dir.create(file.path(dir, "store"), recursive = TRUE)
   dir.create(file.path(dir, "screens"))
   writeLines("data: ^store/", file.path(dir, ".rcanary-layers"))
-  writeLines("orders <- function(con) DBI::dbGetQuery(con, 'SELECT 1')", file.path(dir, "store", "q.R"))
+  writeLines("orders <- function(con) DBI::dbGetQuery(con, 'SELECT 1')",
+             file.path(dir, "store", "q.R"))
   writeLines("x <- DBI::dbGetQuery(con, 'SELECT 1')", file.path(dir, "screens", "a.R"))
   id <- rcanary_rules()$id[rcanary_rules()$slug == "data-access-bypasses-manager"]
   hits <- rcanary_scan(dir, include = id, quiet = TRUE)$findings

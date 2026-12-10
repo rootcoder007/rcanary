@@ -22,7 +22,8 @@ test_that("command injection is followed outside R", {
             c("const h = req.query.host;", "exec('ping ' + h);"),
             c("const h = 'localhost';", "exec('ping ' + h);"))
   flow_case("RC1001", "A.java",
-            c("String h = request.getParameter(\"h\");", "Runtime.getRuntime().exec(\"ping \" + h);"),
+            c("String h = request.getParameter(\"h\");",
+              "Runtime.getRuntime().exec(\"ping \" + h);"),
             c("String h = \"localhost\";", "Runtime.getRuntime().exec(\"ping \" + h);"))
   flow_case("RC1001", "a.php",
             c("<?php", "$h = $_GET['h'];", "system('ping ' . $h);"),
@@ -37,7 +38,8 @@ test_that("SQL built from request data is reported, parameters are not", {
             c("const id = req.params.id;", "db.query(`SELECT * FROM t WHERE id = ${id}`);"),
             c("const id = req.params.id;", "db.query('SELECT * FROM t WHERE id = ?', [id]);"))
   flow_case("RC1003", "main.go",
-            c("id := r.URL.Query().Get(\"id\")", "db.Query(fmt.Sprintf(\"SELECT * FROM t WHERE id = %s\", id))"),
+            c("id := r.URL.Query().Get(\"id\")",
+              "db.Query(fmt.Sprintf(\"SELECT * FROM t WHERE id = %s\", id))"),
             c("id := r.URL.Query().Get(\"id\")", "db.Query(\"SELECT * FROM t WHERE id = $1\", id)"))
 })
 

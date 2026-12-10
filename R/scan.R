@@ -162,7 +162,7 @@ print.rcanary_result <- function(x, ...) {
   }
   if (length(x$checklist) && nrow(x$checklist)) {
     cat(sprintf("%d weakness(es) need confirmation (not checked by code): %s\n",
-                nrow(x$checklist), paste(x$checklist$cwe, collapse = ", ")))
+                nrow(x$checklist), toString(x$checklist$cwe)))
   }
   invisible(x)
 }

@@ -5,8 +5,9 @@
 # frame of findings (file, line). They are deliberately simple: name-based
 # graphs and set differences, no type resolution.
 
-rc_x_empty <- function() data.frame(file = character(), line = integer(),
-                                    stringsAsFactors = FALSE)
+rc_x_empty <- function() {
+  data.frame(file = character(), line = integer(), stringsAsFactors = FALSE)
+}
 
 rc_x_hits <- function(file, line) {
   if (!length(file)) {
@@ -41,8 +42,11 @@ rc_x_grep <- function(texts, pattern, which = NULL) {
 }
 
 rc_x_docs <- function(rels) {
-  rels[grepl("(^|/)(README[^/]*|NEWS[^/]*|[^/]+\\.(md|Rmd|qmd|Rd|rst|txt))$|(^|/)(man|vignettes|docs)/",
-             rels, ignore.case = TRUE)]
+  docs_re <- paste0(
+    "(^|/)(README[^/]*|NEWS[^/]*|[^/]+\\.(md|Rmd|qmd|Rd|rst|txt))$",
+    "|(^|/)(man|vignettes|docs)/"
+  )
+  rels[grepl(docs_re, rels, ignore.case = TRUE)]
 }
 
 rc_x_code <- function(rels, langs) {
@@ -77,7 +81,8 @@ rc_x_layer_of <- function(rels, layers) {
     top <- sub("/.*$", "", sub("^R/", "", rels))
     known <- c("ui", "view", "views", "controller", "controllers", "service",
                "services", "db", "data", "dao", "model", "models", "api")
-    return(ifelse(top %in% known & grepl("/", sub("^R/", "", rels)), top, NA_character_))
+    nested <- grepl("/", sub("^R/", "", rels), fixed = TRUE)
+    return(ifelse(top %in% known & nested, top, NA_character_))
   }
   vapply(rels, function(r) {
     hit <- names(layers)[vapply(layers, function(re) grepl(re, r, perl = TRUE), logical(1))]
@@ -89,13 +94,18 @@ rc_xfile_checks <- list(
   "undocumented-env-var" = function(texts, rels, langs) {
     code <- rc_x_code(rels, langs)
     vars <- rc_x_grep(texts, paste0(
-      "(?:Sys\\.getenv\\(\\s*[\"']|os\\.(?:environ\\[\\s*|getenv\\(\\s*|environ\\.get\\(\\s*)[\"']|",
+      "(?:Sys\\.getenv\\(\\s*[\"']|",
+      "os\\.(?:environ\\[\\s*|getenv\\(\\s*|environ\\.get\\(\\s*)[\"']|",
       "\\bgetenv\\(\\s*\"|process\\.env\\.)([A-Z][A-Z0-9_]{2,})"
     ), code)
-    standard <- "^(HOME|PATH|USER|TMPDIR|TEMP|TMP|LANG|TZ|CI|NOT_CRAN|R_[A-Z_]+|GITHUB_[A-Z_]+|SHELL|PWD|LC_[A-Z]+)$"
+    standard <- paste0(
+      "^(HOME|PATH|USER|TMPDIR|TEMP|TMP|LANG|TZ|CI|NOT_CRAN|R_[A-Z_]+|",
+      "GITHUB_[A-Z_]+|SHELL|PWD|LC_[A-Z]+)$"
+    )
     vars <- vars[!grepl(standard, vars$value), , drop = FALSE]
     docs <- paste(unlist(texts[rc_x_docs(rels)]), collapse = "\n")
-    vars <- vars[!vapply(vars$value, function(v) grepl(v, docs, fixed = TRUE), logical(1)), , drop = FALSE]
+    documented <- vapply(vars$value, function(v) grepl(v, docs, fixed = TRUE), logical(1))
+    vars <- vars[!documented, , drop = FALSE]
     vars <- vars[!duplicated(vars$value), , drop = FALSE]
     rc_x_hits(vars$file, vars$line)
   },
@@ -270,10 +280,14 @@ rc_xfile_checks <- list(
 
   "call-arity" = function(texts, rels, langs) {
     csrc <- rels[langs %in% c("c", "cpp")]
-    reg <- rc_x_grep(texts, "\\{\\s*\"(\\w+)\"\\s*,\\s*\\(DL_FUNC\\)\\s*&?\\s*\\w+\\s*,\\s*(\\d+)\\s*\\}", csrc)
+    reg_re <- paste0(
+      "\\{\\s*\"(\\w+)\"\\s*,\\s*\\(DL_FUNC\\)\\s*&?\\s*\\w+\\s*,",
+      "\\s*(\\d+)\\s*\\}"
+    )
+    reg <- rc_x_grep(texts, reg_re, csrc)
     nargs <- integer()
     for (f in unique(reg$file)) {
-      m <- regmatches(texts[[f]], regexec("\\{\\s*\"(\\w+)\"\\s*,\\s*\\(DL_FUNC\\)\\s*&?\\s*\\w+\\s*,\\s*(\\d+)\\s*\\}", texts[[f]], perl = TRUE))
+      m <- regmatches(texts[[f]], regexec(reg_re, texts[[f]], perl = TRUE))
       for (x in m) if (length(x) == 3L) nargs[[x[[2L]]]] <- as.integer(x[[3L]])
     }
     if (!length(nargs)) {
@@ -284,12 +298,14 @@ rc_xfile_checks <- list(
     for (f in rfiles) {
       lines <- texts[[f]]
       for (i in grep("\\.(Call|External)\\s*\\(", lines)) {
-        m <- regmatches(lines[[i]], regexec("\\.(?:Call|External)\\s*\\(\\s*[\"']?(\\w+)[\"']?\\s*(,[^)]*)?\\)", lines[[i]], perl = TRUE))[[1L]]
+        call_re <- "\\.(?:Call|External)\\s*\\(\\s*[\"']?(\\w+)[\"']?\\s*(,[^)]*)?\\)"
+        m <- regmatches(lines[[i]], regexec(call_re, lines[[i]], perl = TRUE))[[1L]]
         if (length(m) != 3L) next
         sym <- m[[2L]]
         key <- if (sym %in% names(nargs)) sym else sub("^C_", "", sym)
         if (!key %in% names(nargs)) next
-        args <- if (nzchar(m[[3L]])) length(strsplit(substring(m[[3L]], 2L), ",")[[1L]]) else 0L
+        rest <- substring(m[[3L]], 2L)
+        args <- if (nzchar(m[[3L]])) length(strsplit(rest, ",", fixed = TRUE)[[1L]]) else 0L
         if (args != nargs[[key]]) {
           out[[length(out) + 1L]] <- data.frame(file = f, line = i, stringsAsFactors = FALSE)
         }
@@ -351,7 +367,10 @@ rc_x_graph <- function(texts, rels, langs) {
 
 rc_x_inherit <- function(texts, rels, langs) {
   pats <- c(
-    r = "(?:setClass\\(\\s*[\"'](\\w+)[\"'][^)]*contains\\s*=\\s*[\"'](\\w+)[\"']|(\\w+)\\s*<-\\s*R6::?R6Class\\([^)]*inherit\\s*=\\s*(\\w+))",
+    r = paste0(
+      "(?:setClass\\(\\s*[\"'](\\w+)[\"'][^)]*contains\\s*=\\s*[\"'](\\w+)[\"']|",
+      "(\\w+)\\s*<-\\s*R6::?R6Class\\([^)]*inherit\\s*=\\s*(\\w+))"
+    ),
     java = "class\\s+(\\w+)\\s+extends\\s+(\\w+)",
     cpp = "(?:class|struct)\\s+(\\w+)\\s*:\\s*(?:public|protected|private)?\\s*(\\w+)",
     python = "^\\s*class\\s+(\\w+)\\s*\\(\\s*(\\w+)"
@@ -413,9 +432,10 @@ rc_xfile_checks[["generated-runtime"]] <- function(texts, rels, langs) {
   out <- list()
   for (g in gen) {
     hit <- rels[grepl(g[["file"]], rels)]
-    if (length(hit) && !grepl(paste0("(LinkingTo|Imports|Depends):[^\n]*(\n\\s[^\n]*)*", g[["runtime"]]),
-                              decl, perl = TRUE)) {
-      out[[length(out) + 1L]] <- data.frame(file = hit[[1L]], line = 1L, stringsAsFactors = FALSE)
+    field_re <- paste0("(LinkingTo|Imports|Depends):[^\n]*(\n\\s[^\n]*)*", g[["runtime"]])
+    if (length(hit) && !grepl(field_re, decl, perl = TRUE)) {
+      out[[length(out) + 1L]] <- data.frame(file = hit[[1L]], line = 1L,
+                                            stringsAsFactors = FALSE)
     }
   }
   if (length(out)) do.call(rbind, out) else rc_x_empty()

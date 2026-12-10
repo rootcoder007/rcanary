@@ -157,15 +157,15 @@ rcanary_gitlab <- function(result) {
 # Text and GitHub Actions output.
 rcanary_text <- function(result) {
   findings <- result$findings
-  out <- if (!nrow(findings)) {
-    sprintf("rcanary: no findings in %d file(s)\n", length(result$files))
-  } else {
+  out <- if (nrow(findings)) {
     lines <- sprintf(
       "%s:%d:%d: %s %s %s",
       findings$file, findings$line, findings$col,
       findings$level, findings$rule, findings$message
     )
     paste0(paste(lines, collapse = "\n"), "\n")
+  } else {
+    sprintf("rcanary: no findings in %d file(s)\n", length(result$files))
   }
   paste0(out, rc_checklist_text(result))
 }

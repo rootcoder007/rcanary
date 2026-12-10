@@ -53,8 +53,9 @@ rcanary_cwe <- function() {
   ids <- vapply(tab$cwe, function(c) {
     paste(sort(unique(resolve(c))), collapse = ",")
   }, "", USE.NAMES = FALSE)
-  status <- ifelse(tab$class == "checklist", "checklist",
-                   ifelse(nzchar(ids), "rule", "not covered"))
+  status <- rep("not covered", length(ids))
+  status[nzchar(ids)] <- "rule"
+  status[tab$class == "checklist"] <- "checklist"
   out <- data.frame(cwe = tab$cwe, name = tab$name, abstraction = tab$abstraction,
                     status = status, rules = ids, question = tab$question,
                     stringsAsFactors = FALSE)

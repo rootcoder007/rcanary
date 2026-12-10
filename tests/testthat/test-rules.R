@@ -16,7 +16,9 @@ write_fixture <- function(dir, file, code) {
   for (k in seq_along(marks)) {
     path <- file.path(dir, sub("^==> (.+) <==$", "\\1", lines[[marks[[k]]]]))
     body <- if (ends[[k]] > marks[[k]]) lines[(marks[[k]] + 1L):ends[[k]]] else character()
-    if (grepl("\\.(php|phtml)$", path) && !any(grepl("<\\?php", body))) body <- c("<?php", body)
+    if (grepl("\\.(php|phtml)$", path) && !any(grepl("<?php", body, fixed = TRUE))) {
+      body <- c("<?php", body)
+    }
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     writeLines(body, path, useBytes = TRUE)
   }
@@ -25,13 +27,13 @@ write_fixture <- function(dir, file, code) {
 # Bad and Good may hold several files, each after a line `==> path <==`.
 rule_fixture <- function(rec, which) {
   dir <- tempfile("rule")
-  write_fixture(dir, rec[["Test-File"]], rcanary:::rc_dcf_text(rec[[which]]))
+  write_fixture(dir, rec[["Test-File"]], rc_dcf_text(rec[[which]]))
   hits <- rcanary_scan(dir, include = rec[["Id"]], quiet = TRUE)
   unlink(dir, recursive = TRUE)
   hits
 }
 
-db <- rcanary:::rc_rule_db()
+db <- rc_rule_db()
 
 test_that("every rule has a unique id and slug and a bad example", {
   expect_false(anyDuplicated(db$meta$id) > 0)
