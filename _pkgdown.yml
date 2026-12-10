@@ -9,9 +9,10 @@ reference:
     contents:
       - rcanary_scan
   - title: Rules and reports
-    desc: The catalogue and the output formats.
+    desc: The catalogue, CWE coverage and the output formats.
     contents:
       - rcanary_rules
+      - rcanary_cwe
       - rcanary_sarif
       - rcanary_gitlab
   - title: Dependencies
@@ -28,6 +29,11 @@ reference:
     contents:
       - rcanary_parse
       - rcanary_slice
+  - title: Other languages
+    desc: Tree-sitter node tables and the languages rcanary reads.
+    contents:
+      - rcanary_tree
+      - rcanary_languages
   - title: Command line
     desc: The CLI entry points.
     contents:

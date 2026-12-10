@@ -237,7 +237,11 @@ rc_rule_db <- function() {
   fields <- c("Bad", "Good", "Detect", "Sink")
   recs <- list()
   for (file in rc_rule_files()) {
-    d <- read.dcf(file, keep.white = fields)
+    # Older R rejects comment lines in DCF; drop them before parsing.
+    lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
+    con <- textConnection(lines[!startsWith(lines, "#")])
+    d <- read.dcf(con, keep.white = fields)
+    close(con)
     family <- sub("\\.dcf$", "", basename(file))
     for (i in seq_len(nrow(d))) {
       rec <- as.list(d[i, ])

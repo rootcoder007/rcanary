@@ -11,9 +11,9 @@
 ^packaging$
 ^\.pre-commit-hooks\.yaml$
 ^README\.Rmd$
-^LICENSE\.md$
 ^bench$
 ^cran-comments\.md$
 ^site$
 ^src/.*\.o$
 ^src/.*\.so$
+^\.covrignore$
