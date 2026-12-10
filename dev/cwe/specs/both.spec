@@ -133,7 +133,7 @@ bad: f <- tempfile(); writeLines(tok, f); Sys.chmod(f, "0666")
 good: f <- tempfile(); writeLines(tok, f); Sys.chmod(f, "0600")
 
 @ swallowed-error
-r rc \btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|\{\s*\}|invisible\s*\(\s*\))\s*\)
+r rc (?m)^[ \t]*+(?>(?:(\w+)\s*<-\s*)?)[^\n]*?\btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|\{\s*\}|invisible\s*\(\s*\))\s*\)(?!\s*\n[ \t]*if\s*\(\s*!?\s*(?:is\.null|is\.na|inherits)\s*\(\s*\1\b)
 r rc (?m)^\s*try\s*\([^\n]*silent\s*=\s*TRUE\s*\)\s*$
 cpp rc \bcatch\s*\(\s*(?:\.\.\.|const\s+std::exception\s*&\s*\w*)\s*\)\s*\{\s*\}
 bad: res <- tryCatch(dbExecute(con, sql), error = function(e) NULL)

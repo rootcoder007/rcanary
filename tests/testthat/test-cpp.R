@@ -2,10 +2,11 @@
 
 scan_cpp <- function(lines, name = "src/x.cpp") {
   dir <- tempfile("rcanary")
-  dir.create(file.path(dir, "src"), recursive = TRUE)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(file.path(dir, "src"), recursive = TRUE))
   writeLines(c("Package: demo", "Version: 0.0.1"), file.path(dir, "DESCRIPTION"))
   path <- file.path(dir, name)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  stopifnot(dir.exists(dirname(path)) || dir.create(dirname(path), recursive = TRUE))
   writeLines(lines, path)
   rcanary_scan(dir, quiet = TRUE)
 }
@@ -66,7 +67,7 @@ test_that("a suppression comment clears one C finding", {
 
 test_that("rule filters apply to C findings", {
   dir <- tempfile("rcanary")
-  dir.create(file.path(dir, "src"), recursive = TRUE)
+  stopifnot(dir.create(file.path(dir, "src"), recursive = TRUE))
   writeLines(c("Package: demo", "Version: 0.0.1"), file.path(dir, "DESCRIPTION"))
   writeLines(c(
     "void f(const char *s) {",

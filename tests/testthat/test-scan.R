@@ -2,7 +2,8 @@
 
 test_that("R Markdown chunks keep their document line numbers", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(dir))
   writeLines(c(
     "---",
     "title: demo",
@@ -19,7 +20,7 @@ test_that("R Markdown chunks keep their document line numbers", {
 
 test_that("Quarto and Sweave chunks are read too", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines(c(
     "# Title",
     "",
@@ -40,7 +41,7 @@ test_that("Quarto and Sweave chunks are read too", {
 
 test_that("unparseable files are reported as errors, not findings", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines("f <- function(", file.path(dir, "broken.R"))
   result <- rcanary_scan(dir, quiet = TRUE)
   expect_identical(nrow(result$errors), 1L)
@@ -50,8 +51,10 @@ test_that("unparseable files are reported as errors, not findings", {
 
 test_that("dependencies and build output are skipped", {
   dir <- tempfile("rcanary")
-  dir.create(file.path(dir, "renv"), recursive = TRUE)
-  dir.create(file.path(dir, "R"), recursive = TRUE)
+  stopifnot(
+    dir.create(file.path(dir, "renv"), recursive = TRUE),
+    dir.create(file.path(dir, "R"), recursive = TRUE)
+  )
   writeLines("system(commandArgs(TRUE))", file.path(dir, "renv", "x.R"))
   writeLines("x <- 1", file.path(dir, "R", "x.R"))
   result <- rcanary_scan(dir, quiet = TRUE)
@@ -60,7 +63,7 @@ test_that("dependencies and build output are skipped", {
 
 test_that("min_level filters what is returned", {
   dir <- tempfile("rcanary")
-  dir.create(file.path(dir, "R"), recursive = TRUE)
+  stopifnot(dir.create(file.path(dir, "R"), recursive = TRUE))
   writeLines(c("setwd('/tmp')", "system(commandArgs(TRUE))"),
              file.path(dir, "R", "x.R"))
   all <- rcanary_scan(dir, quiet = TRUE)
@@ -71,7 +74,7 @@ test_that("min_level filters what is returned", {
 
 test_that("include and exclude select rules", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines(c("setwd('/tmp')", "system(commandArgs(TRUE))"),
              file.path(dir, "x.R"))
   only <- rcanary_scan(dir, include = "RC1001", quiet = TRUE)
@@ -94,4 +97,28 @@ test_that("a clean scan is an empty, typed result", {
   expect_true(all(c("rule", "file", "line", "level") %in%
                     names(result$findings)))
   expect_output(print(result), "0 findings")
+})
+
+test_that("several scan paths are reported relative to their common folder", {
+  top <- tempfile("rcanary")
+  on.exit(unlink(top, recursive = TRUE), add = TRUE)
+  stopifnot(
+    dir.create(file.path(top, "R"), recursive = TRUE),
+    dir.create(file.path(top, "tests"), recursive = TRUE)
+  )
+  writeLines("system(commandArgs(TRUE))", file.path(top, "R", "a.R"))
+  writeLines("system(commandArgs(TRUE))", file.path(top, "tests", "b.R"))
+  res <- rcanary_scan(file.path(top, c("R", "tests")), quiet = TRUE)
+  expect_setequal(unique(res$findings$file), c("R/a.R", "tests/b.R"))
+})
+
+test_that("a swallowed error is flagged unless the next line checks it", {
+  bare <- scan_code("f <- function(u) {",
+                    "  x <- tryCatch(readLines(u), error = function(e) NULL)",
+                    "  x", "}")
+  expect_true(all(c("RC4130", "RC4620") %in% bare$findings$rule))
+  held <- scan_code("f <- function(u) {",
+                    "  x <- tryCatch(readLines(u), error = function(e) NULL)",
+                    "  if (is.null(x)) stop(\"cannot read \", u)", "  x", "}")
+  expect_false(any(c("RC4130", "RC4620") %in% held$findings$rule))
 })

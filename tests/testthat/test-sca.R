@@ -61,7 +61,8 @@ empty_findings_frame <- function() {
 
 test_that("dependency fields are parsed with their version constraints", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(dir))
   write_sca_description(dir)
 
   deps <- internal("rc_parse_deps", dir)
@@ -92,7 +93,7 @@ test_that("dependency fields are parsed with their version constraints", {
 
 test_that("a path to a DESCRIPTION file is accepted", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   file <- write_sca_description(dir)
 
   expect_identical(internal("rc_parse_deps", file), internal("rc_parse_deps", dir))
@@ -100,7 +101,7 @@ test_that("a path to a DESCRIPTION file is accepted", {
 
 test_that("a missing DESCRIPTION yields an empty typed frame", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
 
   deps <- internal("rc_parse_deps", dir)
   expect_named(deps, c("package", "version", "source"))
@@ -112,7 +113,7 @@ test_that("a missing DESCRIPTION yields an empty typed frame", {
 test_that("renv.lock pins are read as packages with versions", {
   skip_if_not_installed("jsonlite")
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   write_sca_lock(dir)
 
   lock <- internal("rc_read_renv", dir)
@@ -126,7 +127,7 @@ test_that("renv.lock pins are read as packages with versions", {
 
 test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   write_sca_description(dir)
   seen <- new.env(parent = emptyenv())
 
@@ -163,7 +164,7 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
 test_that("the locked version wins over the declared constraint", {
   skip_if_not_installed("jsonlite")
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   write_sca_description(dir)
   write_sca_lock(dir)
   seen <- new.env(parent = emptyenv())
@@ -183,7 +184,7 @@ test_that("the locked version wins over the declared constraint", {
 
 test_that("a clean project returns no findings", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   write_sca_description(dir)
 
   old <- options(rcanary.osv_query = function(pkgs) empty_findings_frame())
@@ -196,7 +197,7 @@ test_that("a clean project returns no findings", {
 
 test_that("a directory without dependencies is checked without a request", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
 
   findings <- rcanary_sca(dir)
   expect_named(findings, names(empty_findings_frame()))
@@ -239,7 +240,7 @@ test_that("advisory details are flattened into severity and fixed columns", {
 })
 test_that("requirements.txt pins are read and ranges are skipped", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines(c(
     "# comment",
     "cli==3.6.2",
@@ -257,7 +258,7 @@ test_that("requirements.txt pins are read and ranges are skipped", {
 
 test_that("poetry and uv locks are read from the package blocks", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines(c(
     "[[package]]",
     'name = "mcp"',
@@ -285,7 +286,7 @@ test_that("poetry and uv locks are read from the package blocks", {
 test_that("Pipfile.lock versions are read", {
   skip_if_not_installed("jsonlite")
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines(c(
     "{",
     '  "default": {',
@@ -302,7 +303,7 @@ test_that("Pipfile.lock versions are read", {
 
 test_that("rcanary_sca queries R and Python packages with their ecosystem", {
   dir <- tempfile("rcanary-sca")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   write_sca_description(dir)
   writeLines("mcp==1.29.0", file.path(dir, "requirements.txt"))
   seen <- new.env(parent = emptyenv())

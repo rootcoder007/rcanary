@@ -381,9 +381,18 @@ rc_discover <- function(path, exclude_path = NULL) {
 }
 
 rc_root <- function(path) {
-  first <- path[[1L]]
-  root <- if (dir.exists(first)) first else dirname(first)
-  normalizePath(root, winslash = "/", mustWork = FALSE)
+  # the deepest folder holding every path given, so each file is reported
+  # relative to one place (`scan R tests` gives R/x.R and tests/y.R)
+  dirs <- ifelse(dir.exists(path), path, dirname(path))
+  dirs <- normalizePath(dirs, winslash = "/", mustWork = FALSE)
+  parts <- strsplit(dirs, "/", fixed = TRUE)
+  n <- min(lengths(parts))
+  same <- vapply(seq_len(n), function(i) {
+    length(unique(vapply(parts, `[[`, "", i))) == 1L
+  }, logical(1L))
+  keep <- if (all(same)) n else which(!same)[[1L]] - 1L
+  root <- paste(parts[[1L]][seq_len(keep)], collapse = "/")
+  if (nzchar(root)) root else "/"
 }
 
 rc_relative <- function(path, root) {

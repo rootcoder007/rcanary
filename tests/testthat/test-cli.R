@@ -16,13 +16,14 @@ test_that("the rules command lists the catalogue", {
 
 test_that("scan exits 1 on findings and 0 when clean", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(dir))
   writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
   expect_identical(rcanary_cli(c("scan", dir, "--quiet")), 1L)
   expect_identical(rcanary_cli(c("scan", dir, "--exit-zero", "--quiet")), 0L)
 
   clean <- tempfile("rcanary")
-  dir.create(clean)
+  stopifnot(dir.create(clean))
   writeLines("x <- 1", file.path(clean, "a.R"))
   expect_identical(rcanary_cli(c("scan", clean, "--quiet")), 0L)
 })
@@ -30,7 +31,7 @@ test_that("scan exits 1 on findings and 0 when clean", {
 test_that("--format sarif writes a report that parses", {
   skip_if_not_installed("jsonlite")
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
   out <- tempfile(fileext = ".sarif")
   status <- rcanary_cli(c("scan", dir, "--format", "sarif", "--output", out,
@@ -48,7 +49,7 @@ test_that("unknown options and bad values exit 2", {
 
 test_that("github format emits workflow annotations", {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
   text <- capture.output(rcanary_cli(c("scan", dir, "--format", "github",
                                        "--quiet")))
@@ -57,9 +58,9 @@ test_that("github format emits workflow annotations", {
 
 test_that("multiple paths are accepted", {
   a <- tempfile("rcanary")
-  dir.create(a)
+  stopifnot(dir.create(a))
   b <- tempfile("rcanary")
-  dir.create(b)
+  stopifnot(dir.create(b))
   writeLines("system(commandArgs(TRUE))", file.path(a, "a.R"))
   writeLines("eval(parse(text = '1'))", file.path(b, "b.R"))
   out <- tempfile(fileext = ".json")

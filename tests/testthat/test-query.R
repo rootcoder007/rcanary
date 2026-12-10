@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-query_source <- function(lines) {
+# The file outlives this helper and is removed when the calling test ends.
+query_source <- function(lines, env = parent.frame()) {
   path <- tempfile(fileext = ".R")
   writeLines(lines, path, useBytes = TRUE)
+  do.call(on.exit, list(bquote(unlink(.(path))), add = TRUE), envir = env)
   path
 }
 

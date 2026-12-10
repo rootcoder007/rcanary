@@ -2,9 +2,10 @@
 
 scan_lines <- function(lines, name = "test.R") {
   dir <- tempfile("rcanary")
-  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(dir))
   path <- file.path(dir, name)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  stopifnot(dir.exists(dirname(path)) || dir.create(dirname(path), recursive = TRUE))
   writeLines(lines, path, useBytes = TRUE)
   rcanary_scan(dir, quiet = TRUE)
 }

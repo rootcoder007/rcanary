@@ -2628,7 +2628,7 @@ Level: note
 Precision: low
 Languages: r, python
 Engine: detect
-Detect: r rc \btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|-1)\s*\)
+Detect: r rc (?m)^[ \t]*+(?>(?:(\w+)\s*<-\s*)?)[^\n]*?\btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|-1)\s*\)(?!\s*\n[ \t]*if\s*\(\s*!?\s*(?:is\.null|is\.na|inherits)\s*\(\s*\1\b)
  python rc (?m)^\s*except[^\n]*:\s*\n\s+return\s+None\b
 Description: Inconsistency report per package: R functions that both signal errors
  and return sentinel values on failure (return(NULL)/NA/-1 inside

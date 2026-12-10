@@ -887,7 +887,7 @@ bad: res$setCookie("password", pw, expiration = 30 * 86400)
 good: res$setCookie("sid", sid, http = TRUE, secure = TRUE)
 
 @ inconsistent-error-handling precision=low
-r rc \btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|-1)\s*\)
+r rc (?m)^[ \t]*+(?>(?:(\w+)\s*<-\s*)?)[^\n]*?\btryCatch\s*\([^\n]*\berror\s*=\s*function\s*\(\s*\w*\s*\)\s*(?:NULL|NA|-1)\s*\)(?!\s*\n[ \t]*if\s*\(\s*!?\s*(?:is\.null|is\.na|inherits)\s*\(\s*\1\b)
 python rc (?m)^\s*except[^\n]*:\s*\n\s+return\s+None\b
 bad: res <- tryCatch(fetch(u), error = function(e) NULL)
 good: res <- tryCatch(fetch(u), error = function(e) stop("fetch failed: ", conditionMessage(e), call. = FALSE))

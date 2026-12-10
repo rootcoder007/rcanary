@@ -2,6 +2,7 @@
 
 slice_code <- function(code, line, col = 1L, control = TRUE) {
   path <- tempfile(fileext = ".R")
+  on.exit(unlink(path, recursive = TRUE), add = TRUE)
   writeLines(code, path)
   rcanary_slice(path, line, col, control = control)
 }

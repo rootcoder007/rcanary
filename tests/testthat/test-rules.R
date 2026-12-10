@@ -19,7 +19,7 @@ write_fixture <- function(dir, file, code) {
     if (grepl("\\.(php|phtml)$", path) && !any(grepl("<?php", body, fixed = TRUE))) {
       body <- c("<?php", body)
     }
-    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    stopifnot(dir.exists(dirname(path)) || dir.create(dirname(path), recursive = TRUE))
     writeLines(body, path, useBytes = TRUE)
   }
 }

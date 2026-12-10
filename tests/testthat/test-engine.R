@@ -5,10 +5,11 @@
 
 with_rules <- function(dcf, code, file) {
   rules <- tempfile("rules")
-  dir.create(rules)
+  on.exit(unlink(rules, recursive = TRUE), add = TRUE)
+  stopifnot(dir.create(rules))
   writeLines(dcf, file.path(rules, "t.dcf"))
   src <- tempfile("src")
-  dir.create(src)
+  stopifnot(dir.create(src))
   writeLines(code, file.path(src, file))
   old <- options(rcanary.rules_dir = rules)
   on.exit({
@@ -72,7 +73,7 @@ test_that("every CWE is a rule or a checklist item", {
 
 test_that("scan results list the checklist items as needing confirmation", {
   dir <- tempfile()
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines("x <- 1", file.path(dir, "a.R"))
   res <- rcanary_scan(dir, quiet = TRUE)
   expect_identical(nrow(res$checklist), 6L)
@@ -82,7 +83,7 @@ test_that("scan results list the checklist items as needing confirmation", {
 
 test_that("quality rules run only when asked for", {
   dir <- tempfile()
-  dir.create(dir)
+  stopifnot(dir.create(dir))
   writeLines("f <- function() 1", file.path(dir, "a.R"))
   prologue <- rcanary_rules()$id[rcanary_rules()$slug == "missing-file-prologue"]
   expect_false(prologue %in% rcanary_scan(dir, quiet = TRUE)$findings$rule)
@@ -104,8 +105,10 @@ test_that("every CWE in view 1000 has a rule, refs or a checklist question", {
 
 test_that("layer rules read a .rcanary-layers map when one is present", {
   dir <- tempfile()
-  dir.create(file.path(dir, "store"), recursive = TRUE)
-  dir.create(file.path(dir, "screens"))
+  stopifnot(
+    dir.create(file.path(dir, "store"), recursive = TRUE),
+    dir.create(file.path(dir, "screens"))
+  )
   writeLines("data: ^store/", file.path(dir, ".rcanary-layers"))
   writeLines("orders <- function(con) DBI::dbGetQuery(con, 'SELECT 1')",
              file.path(dir, "store", "q.R"))
@@ -118,7 +121,7 @@ test_that("layer rules read a .rcanary-layers map when one is present", {
 test_that("a finding led by masked blanks sits on the line of its first token", {
   scan1 <- function(src) {
     dir <- tempfile("src")
-    dir.create(dir)
+    stopifnot(dir.create(dir))
     writeLines(src, file.path(dir, "x.R"))
     rcanary_scan(dir, quiet = TRUE)$findings
   }
