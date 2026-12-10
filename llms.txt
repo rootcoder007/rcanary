@@ -250,6 +250,10 @@ three.
 
 ## Limits
 
+Measured results on 60 CRAN packages and on the R security advisories,
+including what it misses, are in
+[docs/precision.md](https://rootcoder007.github.io/rcanary/docs/precision.md).
+
 - R taint follows the control flow of each scope: `x <- value` replaces
   what `x` held, and the branches of an `if` and the passes of a loop
   are joined. It does not evaluate conditions, so a branch that can

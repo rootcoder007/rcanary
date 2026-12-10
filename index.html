@@ -347,6 +347,7 @@
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
+<p>Measured results on 60 CRAN packages and on the R security advisories, including what it misses, are in <a href="docs/precision.html">docs/precision.md</a>.</p>
 <ul>
 <li><p>R taint follows the control flow of each scope: <code>x &lt;- value</code> replaces what <code>x</code> held, and the branches of an <code>if</code> and the passes of a loop are joined. It does not evaluate conditions, so a branch that can never run still counts, and an assignment inside a call argument or into an element (<code>x[i] &lt;- v</code>) only ever adds taint. There is no points-to analysis.</p></li>
 <li><p>Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. A call into an exported Rcpp function (<code>// [[Rcpp::export]]</code>) is followed into its C++ body, one function deep, to the command-execution calls (<code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>, <code>popen()</code>, the <code>exec*()</code> family) its parameters reach; other calls into compiled code, and calls into another package, return no taint.</p></li>
