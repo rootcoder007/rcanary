@@ -255,8 +255,12 @@ three.
   false positives when a variable is overwritten with clean data.
 
 - Inter-procedural calls are followed through functions defined in the
-  scanned package, with a depth cap of ten and a recursion guard. Calls
-  into compiled code or another package return no taint.
+  scanned package, with a depth cap of ten and a recursion guard. A call
+  into an exported Rcpp function (`// [[Rcpp::export]]`) is followed
+  into its C++ body, one function deep, to the command-execution calls
+  ([`system()`](https://rdrr.io/r/base/system.html), `popen()`, the
+  `exec*()` family) its parameters reach; other calls into compiled
+  code, and calls into another package, return no taint.
 
 - Sources are modelled, not discovered:
   [`commandArgs()`](https://rdrr.io/r/base/commandArgs.html),
@@ -283,6 +287,11 @@ three.
 - Whole-repository rules (include cycles, undocumented environment
   variables, `.Call` arity) compare names across files; they do not
   resolve modules the way a compiler does.
+
+- `vulnerable-dependency` and `unmaintained-dependency` match a short
+  built-in list; the check against OSV advisories is
+  [`rcanary_sca()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sca.md),
+  which needs the network.
 
 - Hardware rules read Verilog/SystemVerilog and VHDL by signal names
   (`lock`, `key`, `dbg_en`); they cannot know what a signal means in
@@ -350,6 +359,10 @@ R CMD build . && R CMD check --as-cran rcanary_*.tar.gz
 | `bench/` | benchmarks |
 | `action.yml`, `.pre-commit-hooks.yaml` | the GitHub Action and the pre-commit hook |
 | `.github/workflows/` | CI: R CMD check, lint, coverage, goodpractice, srr, the self-scan, pkgdown |
+
+How the code is laid out, how rules are written and what a pull request
+needs:
+[.github/CONTRIBUTING.md](https://rootcoder007.github.io/rcanary/CONTRIBUTING.md).
 
 Documentation: <https://rootcoder007.github.io/rcanary/>
 

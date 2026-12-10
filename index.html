@@ -349,11 +349,12 @@
 </h2>
 <ul>
 <li><p>Flow-insensitive within a scope: a variable is tainted if any assignment to it is tainted. That over-approximates and can produce false positives when a variable is overwritten with clean data.</p></li>
-<li><p>Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. Calls into compiled code or another package return no taint.</p></li>
+<li><p>Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. A call into an exported Rcpp function (<code>// [[Rcpp::export]]</code>) is followed into its C++ body, one function deep, to the command-execution calls (<code><a href="https://rdrr.io/r/base/system.html" class="external-link">system()</a></code>, <code>popen()</code>, the <code>exec*()</code> family) its parameters reach; other calls into compiled code, and calls into another package, return no taint.</p></li>
 <li><p>Sources are modelled, not discovered: <code><a href="https://rdrr.io/r/base/commandArgs.html" class="external-link">commandArgs()</a></code>, <code><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv()</a></code>, <code><a href="https://rdrr.io/r/base/readline.html" class="external-link">readline()</a></code>, <code><a href="https://rdrr.io/r/base/scan.html" class="external-link">scan()</a></code>, <code><a href="https://rdrr.io/r/utils/menu.html" class="external-link">menu()</a></code>, <code><a href="https://rdrr.io/r/base/file.choose.html" class="external-link">file.choose()</a></code>, <code>readLines("stdin")</code>, and Shiny/Plumber request objects. Add a rule pack if your input layer is different.</p></li>
 <li><p>A control-flow graph, reaching definitions and a slice with control dependence exist (<code><a href="reference/rcanary_slice.html">rcanary_slice()</a></code>), but the taint engine does not use them yet: it still over-approximates across assignments, and there is no points-to analysis.</p></li>
 <li><p>Outside the R taint engine, most rules are patterns over one file with comments (and, where the rule says so, string contents) blanked; <code>flow</code> rules follow assignments line by line within a file. They do not see types, aliases or calls into other files. Rules marked <code>low</code> precision are heuristics: expect false positives and misses.</p></li>
 <li><p>Whole-repository rules (include cycles, undocumented environment variables, <code>.Call</code> arity) compare names across files; they do not resolve modules the way a compiler does.</p></li>
+<li><p><code>vulnerable-dependency</code> and <code>unmaintained-dependency</code> match a short built-in list; the check against OSV advisories is <code><a href="reference/rcanary_sca.html">rcanary_sca()</a></code>, which needs the network.</p></li>
 <li><p>Hardware rules read Verilog/SystemVerilog and VHDL by signal names (<code>lock</code>, <code>key</code>, <code>dbg_en</code>); they cannot know what a signal means in your design.</p></li>
 </ul>
 </div>
@@ -429,6 +430,7 @@
 </tr>
 </tbody>
 </table>
+<p>How the code is laid out, how rules are written and what a pull request needs: <a href="CONTRIBUTING.html">.github/CONTRIBUTING.md</a>.</p>
 <p>Documentation: <a href="https://rootcoder007.github.io/rcanary/" class="uri">https://rootcoder007.github.io/rcanary/</a></p>
 </div>
 <div class="section level2">
@@ -458,6 +460,12 @@
 </ul>
 </div>
 
+<div class="community">
+<h2 data-toc-skip>Community</h2>
+<ul class="list-unstyled">
+<li><a href="CONTRIBUTING.html">Contributing guide</a></li>
+</ul>
+</div>
 
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
