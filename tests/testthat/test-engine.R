@@ -99,3 +99,15 @@ test_that("every CWE in view 1000 has a rule, refs or a checklist question", {
   expect_true(all(nzchar(tab$question[chk])), label = "checklist rows carry a question")
   expect_true(all(nzchar(cwe$rules[!chk])), label = "rule rows resolve to rule ids")
 })
+
+test_that("layer rules read a .rcanary-layers map when one is present", {
+  dir <- tempfile()
+  dir.create(file.path(dir, "store"), recursive = TRUE)
+  dir.create(file.path(dir, "screens"))
+  writeLines("data: ^store/", file.path(dir, ".rcanary-layers"))
+  writeLines("orders <- function(con) DBI::dbGetQuery(con, 'SELECT 1')", file.path(dir, "store", "q.R"))
+  writeLines("x <- DBI::dbGetQuery(con, 'SELECT 1')", file.path(dir, "screens", "a.R"))
+  id <- rcanary_rules()$id[rcanary_rules()$slug == "data-access-bypasses-manager"]
+  hits <- rcanary_scan(dir, include = id, quiet = TRUE)$findings
+  expect_identical(hits$file, "screens/a.R")
+})

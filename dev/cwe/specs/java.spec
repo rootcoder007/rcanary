@@ -53,7 +53,7 @@ bad: $_SESSION['uid'] = $row['id'];
 good: session_regenerate_id(true); $_SESSION['uid'] = $row['id'];
 
 @ catch-npe
-java rc \bcatch\s*\(\s*(?:final\s+)?NullPointerException\b
+java q (catch_clause (catch_formal_parameter (catch_type (type_identifier) @t (#eq? @t "NullPointerException")))) @hit
 csharp rc \bcatch\s*\(\s*NullReferenceException\b
 bad: try { name = user.getName(); } catch (NullPointerException e) { name = ""; }
 good: name = user == null ? "" : user.getName();
@@ -128,7 +128,7 @@ bad: protected void finalize() { close(); }
 good: protected void finalize() throws Throwable { try { close(); } finally { super.finalize(); } }
 
 @ thread-run-not-start
-java rc \bnew\s+Thread\s*\([^;]*\)\s*\.\s*run\s*\(\s*\)
+java q (method_invocation object: (object_creation_expression type: (type_identifier) @t (#eq? @t "Thread")) name: (identifier) @n (#eq? @n "run")) @hit
 java rc \b(\w+)\s*=\s*new\s+Thread\s*\([^;]*;[\s\S]{0,200}?\b\1\.run\s*\(\s*\)
 bad: new Thread(task).run();
 good: new Thread(task).start();
@@ -188,7 +188,7 @@ bad: public void finalize() { close(); }
 good: protected void finalize() throws Throwable { super.finalize(); }
 
 @ empty-synchronized-block
-java rc \bsynchronized\s*\([^)]*\)\s*\{\s*\}
+java q (synchronized_statement (block) @b (#match? @b "^\\{\\s*\\}$")) @hit
 csharp rc \block\s*\([^)]*\)\s*\{\s*\}
 c,cpp rc #pragma\s+omp\s+critical[^\n]*\n\s*\{\s*\}
 bad: synchronized (lock) { }

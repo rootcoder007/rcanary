@@ -128,7 +128,7 @@ bad: agent = create_pandas_dataframe_agent(llm, df, allow_dangerous_code=True)
 good: agent = create_pandas_dataframe_agent(llm, df)
 
 @ security-warning-suppressed lang=python
-python rc \burllib3\.disable_warnings\s*\(
+python q (call function: (attribute) @f (#eq? @f "urllib3.disable_warnings")) @hit
 python rc \bwarnings\.(?:filterwarnings|simplefilter)\s*\(\s*["']\s*["'](?:\s*\)|\s*,\s*(?:category\s*=\s*)?\w*Insecure)
 r rc \bsuppressWarnings\s*\([^\n]*\b(?:GET|POST|download\.file|curl_fetch_\w+)\s*\(
 javascript,typescript rc \bNODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']0["']

@@ -59,6 +59,32 @@ rc_x_namespace_exports <- function(texts) {
   rc_x_grep(texts[ns], "^\\s*export\\(\\s*([A-Za-z.][\\w.]*)\\s*\\)")
 }
 
+# Optional layer map: a file `.rcanary-layers` in the scanned tree with
+# lines `name: regex` (matched against relative paths). The layer called
+# `data` is the data-access layer. Without the file, directory names are
+# used: ui, view(s), controller(s), service(s), db, data, dao, model(s), api.
+rc_x_layers <- function(texts) {
+  f <- names(texts)[basename(names(texts)) == ".rcanary-layers"]
+  if (!length(f)) {
+    return(NULL)
+  }
+  lines <- grep("^\\s*[A-Za-z_]\\w*\\s*:", texts[[f[[1L]]]], value = TRUE)
+  stats::setNames(trimws(sub("^[^:]*:", "", lines)), trimws(sub(":.*$", "", lines)))
+}
+
+rc_x_layer_of <- function(rels, layers) {
+  if (is.null(layers)) {
+    top <- sub("/.*$", "", sub("^R/", "", rels))
+    known <- c("ui", "view", "views", "controller", "controllers", "service",
+               "services", "db", "data", "dao", "model", "models", "api")
+    return(ifelse(top %in% known & grepl("/", sub("^R/", "", rels)), top, NA_character_))
+  }
+  vapply(rels, function(r) {
+    hit <- names(layers)[vapply(layers, function(re) grepl(re, r, perl = TRUE), logical(1))]
+    if (length(hit)) hit[[1L]] else NA_character_
+  }, "", USE.NAMES = FALSE)
+}
+
 rc_xfile_checks <- list(
   "undocumented-env-var" = function(texts, rels, langs) {
     code <- rc_x_code(rels, langs)
@@ -206,12 +232,16 @@ rc_xfile_checks <- list(
   },
 
   "data-access-outside-manager" = function(texts, rels, langs) {
-    layer <- "(^|/)(db|data|dao|repository|repositories|store|storage|models?)(/|\\.|_)"
-    if (!any(grepl(layer, rels))) {
+    layers <- rc_x_layers(texts)
+    in_data <- if (!is.null(layers) && "data" %in% names(layers)) {
+      grepl(layers[["data"]], rels, perl = TRUE)
+    } else {
+      grepl("(^|/)(db|data|dao|repository|repositories|store|storage|models?)(/|\\.|_)", rels)
+    }
+    if (!any(in_data)) {
       return(rc_x_empty())
     }
-    code <- rc_x_code(rels, langs)
-    code <- code[!grepl(layer, code)]
+    code <- intersect(rc_x_code(rels, langs), rels[!in_data])
     hits <- rc_x_grep(texts, paste0(
       "\\b(dbConnect|dbGetQuery|dbExecute|dbSendQuery|mongolite::mongo|",
       "sqlite3\\.connect|cursor\\.execute|executeQuery|sqlite3_exec)\\s*\\("
@@ -221,19 +251,16 @@ rc_xfile_checks <- list(
   },
 
   "shared-callable-across-layers" = function(texts, rels, langs) {
-    layers <- c("ui", "view", "views", "controller", "controllers", "service",
-                "services", "db", "data", "dao", "model", "models", "api")
-    top <- function(r) sub("/.*$", "", sub("^R/", "", r))
     rfiles <- rels[langs %in% "r"]
+    layer <- stats::setNames(rc_x_layer_of(rfiles, rc_x_layers(texts)), rfiles)
     defs <- rc_x_grep(texts, "^\\s*([A-Za-z.][\\w.]*)\\s*<-\\s*function\\b", rfiles)
     out <- list()
     for (i in seq_len(nrow(defs))) {
-      name <- defs$value[[i]]
-      pat <- paste0("\\b", gsub(".", "\\.", name, fixed = TRUE), "\\s*\\(")
+      pat <- paste0("\\b", gsub(".", "\\.", defs$value[[i]], fixed = TRUE), "\\s*\\(")
       callers <- rfiles[vapply(rfiles, function(f) {
         f != defs$file[[i]] && any(grepl(pat, texts[[f]], perl = TRUE))
       }, logical(1))]
-      used <- unique(intersect(top(callers), layers))
+      used <- unique(stats::na.omit(layer[callers]))
       if (length(used) >= 2L) {
         out[[length(out) + 1L]] <- defs[i, c("file", "line")]
       }

@@ -324,7 +324,7 @@ Level: warning
 Precision: high
 Languages: cpp
 Engine: detect
-Detect: cpp rc \bdelete\s+this\s*;
+Detect: cpp q (delete_expression (this)) @hit
 Description: `delete this` statement in a member function Checked here: cpp.
 Test-File: test.cpp
 Bad: void Obj::release() { delete this; }

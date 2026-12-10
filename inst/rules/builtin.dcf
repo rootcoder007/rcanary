@@ -7,8 +7,13 @@ Title: Untrusted input reaches a shell command
 Level: error
 Severity: 9.8
 Precision: high
-Languages: r
+Languages: r, python, javascript, typescript, java, php, go
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \b(?:os\.system|os\.popen|subprocess\.(?:call|run|Popen|check_output|check_call|getoutput))\s*\( || \bshlex\.quote\s*\(
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \b(?:child_process\.)?(?:exec|execSync)\s*\(
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \bRuntime\.getRuntime\s*\(\s*\)\s*\.exec\s*\(|\bnew\s+ProcessBuilder\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \b(?:system|exec|shell_exec|passthru|popen|proc_open)\s*\( || \bescapeshell(?:arg|cmd)\s*\(
+ go flow \.URL\.Query\s*\(\s*\)|\.(?:Post)?FormValue\s*\(|\bos\.Args\b => \bexec\.Command(?:Context)?\s*\(\s*\"(?:sh|bash|cmd)\"
 Kind: command
 Sink: base::system:1
  base::system2:1,2
@@ -27,8 +32,11 @@ Title: Untrusted input is evaluated as R code
 Level: error
 Severity: 9.3
 Precision: high
-Languages: r
+Languages: r, python, javascript, typescript, php
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \b(?:eval|exec)\s*\( || \bast\.literal_eval\s*\(
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \beval\s*\(|\bnew\s+Function\s*\(|\bvm\.runIn\w*\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \b(?:eval|assert|create_function)\s*\(
 Kind: eval
 Sink: base::eval:1
  base::evalq:1
@@ -49,8 +57,13 @@ Title: Untrusted input is interpolated into SQL
 Level: error
 Severity: 9.8
 Precision: high
-Languages: r
+Languages: r, python, javascript, typescript, java, php, go
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \.execute(?:many)?\s*\(\s*(?:f[\"']|(?:\"[^\"\n]*\"|'[^'\n]*')\s*(?:\+|%|\.format\s*\()|\w+\s*\))
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \.(?:query|raw)\s*\(\s*(?:`[^`\n]*\$\{|[\"'][^\"'\n]*[\"']\s*\+)
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \.(?:executeQuery|executeUpdate|execute|prepareStatement|createStatement\(\)\.execute\w*)\s*\(\s*\"[^\"\n]*\"\s*\+
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => (?:\bmysqli?_query\s*\([^,]*,|->query\s*\()\s*[\"'][^\"'\n]*[\"']\s*\.
+ go flow \.URL\.Query\s*\(\s*\)|\.(?:Post)?FormValue\s*\(|\bos\.Args\b => \.(?:Query|QueryRow|Exec)\s*\(\s*(?:fmt\.Sprintf\s*\(|\"[^\"\n]*\"\s*\+)
 Kind: sql
 Sink: DBI::dbGetQuery:2
  DBI::dbExecute:2
@@ -72,8 +85,13 @@ Title: Untrusted input is used as a file path
 Level: warning
 Severity: 7.5
 Precision: medium
-Languages: r
+Languages: r, python, javascript, typescript, java, php, go
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \bopen\s*\(|\bos\.(?:remove|unlink)\s*\(|\bsend_file\s*\( || \b(?:os\.path\.basename|secure_filename)\s*\(
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \bfs\.(?:readFile|readFileSync|createReadStream|writeFile|writeFileSync|unlink|unlinkSync)\s*\(|\bres\.sendFile\s*\( || \bpath\.basename\s*\(
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \bnew\s+File(?:InputStream|OutputStream|Reader|Writer)?\s*\(|\bPaths\.get\s*\( || \bFilenameUtils\.getName\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \b(?:fopen|file_get_contents|file_put_contents|readfile|unlink|include|include_once|require|require_once)\b\s*\(? || \bbasename\s*\(
+ go flow \.URL\.Query\s*\(\s*\)|\.(?:Post)?FormValue\s*\(|\bos\.Args\b => \bos\.(?:Open|OpenFile|ReadFile|WriteFile|Remove)\s*\(|\bhttp\.ServeFile\s*\( || \bfilepath\.Base\s*\(
 Kind: path
 Sink: utils::read.csv:1
  utils::read.table:1
@@ -97,8 +115,11 @@ Title: Untrusted input is deserialized
 Level: error
 Severity: 8.8
 Precision: medium
-Languages: r
+Languages: r, python, java, php
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \b(?:pickle|cPickle|marshal|dill)\.loads?\s*\(|\byaml\.load\s*\((?![^)]*SafeLoader)
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \.readObject\s*\(|\bnew\s+ObjectInputStream\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \bunserialize\s*\(
 Kind: deser
 Sink: base::readRDS:1
  base::load:1
@@ -396,8 +417,12 @@ Title: Request data is rendered as HTML
 Level: error
 Severity: 6.1
 Precision: medium
-Languages: r
+Languages: r, python, javascript, typescript, java, php
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \b(?:Markup|render_template_string|make_response)\s*\( || \b(?:escape|html\.escape)\s*\(
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \.(?:innerHTML|outerHTML)\s*=|\bdocument\.write\s*\(|\bres\.send\s*\( || \b(?:escapeHtml|DOMPurify\.sanitize|encodeURIComponent)\s*\(
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \.getWriter\s*\(\s*\)\s*\.(?:print|println|write)\s*\( || \b(?:escapeHtml4|Encode\.forHtml|HtmlUtils\.htmlEscape)\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \b(?:echo|print)\b || \bhtml(?:specialchars|entities)\s*\(
 Kind: html
 Sink: htmltools::HTML:1
  shiny::HTML:1
@@ -414,8 +439,13 @@ Title: Request data controls an outbound URL
 Level: error
 Severity: 7.2
 Precision: medium
-Languages: r
+Languages: r, python, javascript, typescript, java, php, go
 Engine: builtin
+Detect: python flow \brequest\.(?:args|form|values|json|data|files|cookies|headers|GET|POST)\b|\bsys\.argv\b|\binput\s*\( => \brequests\.(?:get|post|put|delete|request)\s*\(|\burlopen\s*\(
+ javascript,typescript flow \breq\.(?:query|body|params|headers|cookies)\b|\bprocess\.argv\b => \bfetch\s*\(|\baxios(?:\.\w+)?\s*\(|\bhttps?\.get\s*\(
+ java flow \.get(?:Parameter|Header|QueryString|Cookies)\s*\( => \bnew\s+URL\s*\(
+ php flow \$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES)\b => \bcurl_init\s*\(|\bfile_get_contents\s*\(
+ go flow \.URL\.Query\s*\(\s*\)|\.(?:Post)?FormValue\s*\(|\bos\.Args\b => \bhttp\.(?:Get|Post|Head)\s*\(
 Kind: url
 Sink: httr::GET:1
  httr::POST:1

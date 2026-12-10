@@ -174,7 +174,7 @@ Level: warning
 Precision: high
 Languages: java, csharp
 Engine: detect
-Detect: java rc \bcatch\s*\(\s*(?:final\s+)?NullPointerException\b
+Detect: java q (catch_clause (catch_formal_parameter (catch_type (type_identifier) @t (#eq? @t "NullPointerException")))) @hit
  csharp rc \bcatch\s*\(\s*NullReferenceException\b
 Description: catch (NullPointerException e) in Java; catch (NullReferenceException)
  in C# Checked here: java, csharp.
@@ -411,7 +411,7 @@ Level: warning
 Precision: high
 Languages: java
 Engine: detect
-Detect: java rc \bnew\s+Thread\s*\([^;]*\)\s*\.\s*run\s*\(\s*\)
+Detect: java q (method_invocation object: (object_creation_expression type: (type_identifier) @t (#eq? @t "Thread")) name: (identifier) @n (#eq? @n "run")) @hit
  java rc \b(\w+)\s*=\s*new\s+Thread\s*\([^;]*;[\s\S]{0,200}?\b\1\.run\s*\(\s*\)
 Description: .run() invoked on a variable or expression declared/constructed as
  Thread (or subclass) outside that class's own run(). Checked here:
@@ -588,7 +588,7 @@ Level: note
 Precision: high
 Languages: java, csharp, c, cpp
 Engine: detect
-Detect: java rc \bsynchronized\s*\([^)]*\)\s*\{\s*\}
+Detect: java q (synchronized_statement (block) @b (#match? @b "^\\{\\s*\\}$")) @hit
  csharp rc \block\s*\([^)]*\)\s*\{\s*\}
  c,cpp rc #pragma\s+omp\s+critical[^\n]*\n\s*\{\s*\}
 Description: Java synchronized (x) { } with an empty body; C#: lock (x) { }; C/C++:

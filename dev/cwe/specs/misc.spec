@@ -101,7 +101,7 @@ bad: SELECT * FROM users WHERE LOWER(email) = ?;
 good: SELECT * FROM users WHERE email_lower = ?;
 
 @ delete-this lang=cpp
-cpp rc \bdelete\s+this\s*;
+cpp q (delete_expression (this)) @hit
 bad: void Obj::release() { delete this; }
 good: void Obj::release() { refcount--; }
 
