@@ -27,6 +27,10 @@ for spec in python:tree-sitter-python c:tree-sitter-c cpp:tree-sitter-cpp \
   cp "$SRC/$repo/LICENSE" src/ts/$lang/LICENSE
   printf '%s %s %s\n' "$lang" "$repo" "$(git -C "$SRC/$repo" rev-parse HEAD)" >> src/ts/PINS
 done
+# R packages may not write to stderr from compiled code: the runtime's
+# allocation-failure messages and its debug graph default are dropped.
+sed -i '/fprintf(stderr, "tree-sitter failed to/d' src/ts/lib/src/alloc.c
+sed -i 's/if (!f) f = stderr;/if (!f) return false;/' src/ts/lib/src/stack.c
 for lang in typescript php; do
   cp "$SRC/tree-sitter-$lang/common/scanner.h" src/ts/$lang/common_scanner.h
   sed -i 's|"../../common/scanner.h"|"common_scanner.h"|' src/ts/$lang/scanner.c

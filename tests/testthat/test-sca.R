@@ -206,7 +206,8 @@ test_that("a directory without dependencies is checked without a request", {
 test_that("rc_osv_query returns an empty typed frame without packages", {
   empty <- empty_findings_frame()
   expect_identical(internal("rc_osv_query", empty[, c("package", "version")]), empty)
-  expect_identical(internal("rc_osv_query", data.frame(package = "cli")), empty)
+  one <- data.frame(package = "cli", stringsAsFactors = FALSE)
+  expect_identical(internal("rc_osv_query", one), empty)
 })
 
 test_that("advisory details are flattened into severity and fixed columns", {

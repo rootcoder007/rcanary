@@ -362,7 +362,8 @@ rc_x_graph <- function(texts, rels, langs) {
     }
   }
   if (length(edges)) do.call(rbind, edges) else
-    data.frame(from = character(), to = character(), line = integer())
+    data.frame(from = character(), to = character(), line = integer(),
+               stringsAsFactors = FALSE)
 }
 
 rc_x_inherit <- function(texts, rels, langs) {
