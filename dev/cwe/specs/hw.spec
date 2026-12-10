@@ -301,7 +301,7 @@ bad: assign cpu1_rst_n = por_n;
 good: assign cpu1_rst_n = por_n & acl_locked;
 
 @ hdl-writable-reserved-bits lang=verilog precision=low
-verilog re (?m)^\s*\w+\s*<=\s*p?wdata\s*;\s*//[^\n]*\breserved\b
+verilog raw (?m)^\s*\w+\s*<=\s*p?wdata\s*;\s*//[^\n]*\breserved\b
 bad: ctrl_q <= pwdata; // bits [31:8] reserved
 good: ctrl_q[7:0] <= pwdata[7:0]; // bits [31:8] reserved
 

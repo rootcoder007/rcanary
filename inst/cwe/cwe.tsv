@@ -57,7 +57,7 @@ CWE-67	Improper Handling of Windows Device Names	Variant	rule
 CWE-69	Improper Handling of Windows ::DATA Alternate Data Stream	Variant	rule		
 CWE-72	Improper Handling of Apple HFS+ Alternate Data Stream Path	Variant	rule		
 CWE-73	External Control of File Name or Path	Base	rule		
-CWE-74	Improper Neutralization of Special Elements in Output Used by a Downstream Component	Class	aggregate	RC1001,RC3005,RC1002,RC1008,RC1003,RC1014,command-injection,eval-injection,sql-injection,shiny-xss,xml-injection,crlf-injection,log-injection	
+CWE-74	Improper Neutralization of Special Elements in Output Used by a Downstream Component	Class	aggregate	RC1001,RC3005,RC1002,RC1008,RC1003,RC1014,command-injection,eval-injection,sql-injection,shiny-xss,xml-injection,crlf-injection,log-injection,argument-injection,ldap-injection	
 CWE-75	Failure to Sanitize Special Elements into a Different Plane	Class	aggregate	CWE-76,CWE-74,RC1001,RC1003	
 CWE-76	Improper Neutralization of Equivalent Special Elements	Base	rule		
 CWE-77	Improper Neutralization of Special Elements used in a Command	Class	rule		
@@ -105,7 +105,7 @@ CWE-121	Stack-based Buffer Overflow	Variant	rule
 CWE-122	Heap-based Buffer Overflow	Variant	rule		
 CWE-123	Write-what-where Condition	Base	rule		
 CWE-124	Buffer Underwrite	Base	rule		
-CWE-125	Out-of-bounds Read	Base	aggregate	CWE-129,CWE-193,CWE-191,CWE-158,CWE-126,CWE-127,CWE-231,unchecked-r-index,strlen-minus-one,raw-as-cstring,buffer-overread-length,buffer-underread,scalar-arg-unchecked	
+CWE-125	Out-of-bounds Read	Base	aggregate	CWE-129,CWE-193,CWE-191,CWE-158,CWE-126,CWE-127,CWE-231,unchecked-r-index,off-by-one-loop,strlen-minus-one,raw-as-cstring,buffer-overread-length,buffer-underread,scalar-arg-unchecked	
 CWE-126	Buffer Over-read	Variant	rule		
 CWE-127	Buffer Under-read	Variant	rule		
 CWE-128	Wrap-around Error	Base	rule		
@@ -134,7 +134,7 @@ CWE-155	Improper Neutralization of Wildcards or Matching Symbols	Variant	rule
 CWE-156	Improper Neutralization of Whitespace	Variant	rule		
 CWE-157	Failure to Sanitize Paired Delimiters	Variant	rule		
 CWE-158	Improper Neutralization of Null Byte or NUL Character	Variant	rule		
-CWE-159	Improper Handling of Invalid Use of Special Elements	Class	aggregate	CWE-158,CWE-170,CWE-164,CWE-182,CWE-160,CWE-166,CWE-167,raw-as-cstring,strncpy-no-nul,single-pass-strip,strip-dotdot,unchecked-delimiter-search,split-without-limit	
+CWE-159	Improper Handling of Invalid Use of Special Elements	Class	aggregate	CWE-158,CWE-170,CWE-164,CWE-182,CWE-160,CWE-166,CWE-167,raw-as-cstring,strncpy-no-nul,single-pass-strip,strip-dotdot,join-absolute-path,unchecked-delimiter-search,split-without-limit	
 CWE-160	Improper Neutralization of Leading Special Elements	Variant	rule		
 CWE-161	Improper Neutralization of Multiple Leading Special Elements	Variant	rule		
 CWE-162	Improper Neutralization of Trailing Special Elements	Variant	rule		
@@ -171,10 +171,10 @@ CWE-195	Signed to Unsigned Conversion Error	Variant	rule
 CWE-196	Unsigned to Signed Conversion Error	Variant	rule		
 CWE-197	Numeric Truncation Error	Base	rule		
 CWE-198	Use of Incorrect Byte Ordering	Variant	rule		
-CWE-200	Exposure of Sensitive Information to an Unauthorized Actor	Class	aggregate	CWE-209,CWE-211,CWE-214,CWE-219,CWE-208,CWE-201,CWE-212,CWE-207,CWE-798,RC1006,secret-in-output,unsanitized-errors-to-client,write-under-www,secret-in-response,workspace-dump	
+CWE-200	Exposure of Sensitive Information to an Unauthorized Actor	Class	aggregate	CWE-209,CWE-211,CWE-214,CWE-219,CWE-208,CWE-201,CWE-212,CWE-207,CWE-798,RC1006,secret-in-output,unsanitized-errors-to-client,secret-in-argv,write-under-www,nonconstant-time-compare,secret-in-response,workspace-dump,server-banner-disclosure	
 CWE-201	Insertion of Sensitive Information Into Sent Data	Base	rule		
 CWE-202	Exposure of Sensitive Information Through Data Queries	Base	aggregate		
-CWE-203	Observable Discrepancy	Base	aggregate	CWE-208,CWE-204,CWE-205,CWE-206,CWE-207,login-user-enumeration,auth-early-return,early-exit-compare	
+CWE-203	Observable Discrepancy	Base	aggregate	CWE-208,CWE-204,CWE-205,CWE-206,CWE-207,nonconstant-time-compare,login-user-enumeration,auth-early-return,early-exit-compare,server-banner-disclosure	
 CWE-204	Observable Response Discrepancy	Base	rule		
 CWE-205	Observable Behavioral Discrepancy	Base	rule		
 CWE-206	Observable Internal Behavioral Discrepancy	Variant	rule		
@@ -194,7 +194,7 @@ CWE-222	Truncation of Security-relevant Information	Base	rule
 CWE-223	Omission of Security-relevant Information	Base	rule		
 CWE-224	Obscured Security-relevant Information by Alternate Name	Base	rule		
 CWE-226	Sensitive Information in Resource Not Removed Before Reuse	Base	rule		
-CWE-228	Improper Handling of Syntactically Invalid Structure	Class	aggregate	CWE-229,CWE-230,CWE-231,CWE-232,CWE-233,CWE-234,CWE-235,CWE-236,unguarded-request-field,na-string-unchecked,scalar-arg-unchecked,switch-no-default,format-arg-count,query-string-concat,mass-assignment-args	
+CWE-228	Improper Handling of Syntactically Invalid Structure	Class	aggregate	CWE-229,CWE-230,CWE-231,CWE-232,CWE-233,CWE-234,CWE-235,CWE-236,unguarded-request-field,na-string-unchecked,scalar-arg-unchecked,switch-no-default,call-arity-mismatch,format-arg-count,query-string-concat,mass-assignment-args	
 CWE-229	Improper Handling of Values	Base	rule		
 CWE-230	Improper Handling of Missing Values	Variant	rule		
 CWE-231	Improper Handling of Extra Values	Variant	rule		
@@ -203,7 +203,7 @@ CWE-233	Improper Handling of Parameters	Base	rule
 CWE-234	Failure to Handle Missing Parameter	Variant	rule		
 CWE-235	Improper Handling of Extra Parameters	Variant	rule		
 CWE-236	Improper Handling of Undefined Parameters	Variant	rule		
-CWE-237	Improper Handling of Structural Elements	Base	aggregate	length-field-unchecked	
+CWE-237	Improper Handling of Structural Elements	Base	aggregate	incomplete-element,length-field-unchecked	
 CWE-238	Improper Handling of Incomplete Structural Elements	Variant	rule		
 CWE-239	Failure to Handle Incomplete Element	Variant	rule		
 CWE-240	Improper Handling of Inconsistent Structural Elements	Class	aggregate		
@@ -228,21 +228,21 @@ CWE-263	Password Aging with Long Expiration	Base	rule
 CWE-266	Incorrect Privilege Assignment	Base	rule		
 CWE-267	Privilege Defined With Unsafe Actions	Base	rule		
 CWE-268	Privilege Chaining	Base	rule		
-CWE-269	Improper Privilege Management	Class	aggregate	privilege-not-dropped,unchecked-setuid	
+CWE-269	Improper Privilege Management	Class	aggregate	elevated-command,privilege-not-dropped,unchecked-setuid,over-broad-privilege-grant,unsafe-privilege-definition	
 CWE-270	Privilege Context Switching Error	Base	rule		
 CWE-271	Privilege Dropping / Lowering Errors	Class	aggregate	privilege-not-dropped,unchecked-setuid	
 CWE-272	Least Privilege Violation	Base	rule		
 CWE-273	Improper Check for Dropped Privileges	Base	rule		
-CWE-274	Improper Handling of Insufficient Privileges	Base	aggregate		
+CWE-274	Improper Handling of Insufficient Privileges	Base	aggregate	unchecked-return	
 CWE-276	Incorrect Default Permissions	Base	rule		
 CWE-277	Insecure Inherited Permissions	Variant	rule		
 CWE-278	Insecure Preserved Inherited Permissions	Variant	rule		
 CWE-279	Incorrect Execution-Assigned Permissions	Variant	rule		
-CWE-280	Improper Handling of Insufficient Permissions or Privileges	Base	aggregate		
+CWE-280	Improper Handling of Insufficient Permissions or Privileges	Base	aggregate	unchecked-return	
 CWE-281	Improper Preservation of Permissions	Base	rule		
 CWE-282	Improper Ownership Management	Class	aggregate	unverified-ownership	
 CWE-283	Unverified Ownership	Base	rule		
-CWE-284	Improper Access Control	Pillar	aggregate	RC1013,RC1006,RC1010,world-writable,hardcoded-secret,tls-verification-off,unauthenticated-route,ip-based-auth	
+CWE-284	Improper Access Control	Pillar	aggregate	RC1013,RC1006,RC1010,world-writable,hardcoded-secret,tls-verification-off,over-broad-privilege-grant,unauthenticated-route,ip-based-auth	
 CWE-285	Improper Authorization	Class	aggregate		
 CWE-286	Incorrect User Management	Class	rule		
 CWE-287	Improper Authentication	Class	aggregate	RC1006,RC1010,hardcoded-secret,tls-verification-off,ip-based-auth,referer-auth,unauthenticated-route	
@@ -257,7 +257,7 @@ CWE-296	Improper Following of a Certificate's Chain of Trust	Base	rule
 CWE-297	Improper Validation of Certificate with Host Mismatch	Variant	rule		
 CWE-298	Improper Validation of Certificate Expiration	Variant	rule		
 CWE-299	Improper Check for Certificate Revocation	Base	rule		
-CWE-300	Channel Accessible by Non-Endpoint	Class	aggregate	RC1010,tls-verification-off,broken-chain-of-trust,cert-expiry-ignored	
+CWE-300	Channel Accessible by Non-Endpoint	Class	aggregate	RC1010,tls-verification-off,cleartext-http,broken-chain-of-trust,cert-expiry-ignored	
 CWE-301	Reflection Attack in an Authentication Protocol	Base	rule		
 CWE-302	Authentication Bypass by Assumed-Immutable Data	Base	rule		
 CWE-303	Incorrect Implementation of Authentication Algorithm	Base	rule		
@@ -267,7 +267,7 @@ CWE-306	Missing Authentication for Critical Functionality	Base	rule
 CWE-307	Improper Restriction of Excessive Authentication Attempts	Base	rule		
 CWE-308	Use of Single-factor Authentication	Base	rule		
 CWE-309	Use of Password System for Primary Authentication	Base	rule		
-CWE-311	Missing Encryption of Sensitive Data	Class	aggregate	cleartext-secret-storage,secret-in-cookie,password-weak-encoding	
+CWE-311	Missing Encryption of Sensitive Data	Class	aggregate	cleartext-secret-storage,cleartext-http,secret-in-cookie,password-weak-encoding	
 CWE-312	Cleartext Storage of Sensitive Information	Base	rule		
 CWE-313	Cleartext Storage in a File or on Disk	Variant	rule		
 CWE-314	Cleartext Storage in the Registry	Variant	rule		
@@ -286,7 +286,7 @@ CWE-327	Use of a Broken or Risky Cryptographic Algorithm	Class	aggregate	RC1007,
 CWE-328	Use of Weak Hash	Base	rule		
 CWE-329	Generation of Predictable IV with CBC Mode	Variant	rule		
 CWE-330	Use of Insufficiently Random Values	Class	rule		
-CWE-331	Insufficient Entropy	Base	aggregate	RC1011,short-random-secret,weak-rng	
+CWE-331	Insufficient Entropy	Base	aggregate	RC1011,short-random-secret,weak-rng,predictable-seed	
 CWE-332	Insufficient Entropy in PRNG	Variant	rule		
 CWE-333	Improper Handling of Insufficient Entropy in TRNG	Variant	rule		
 CWE-334	Small Space of Random Values	Base	rule		
@@ -295,7 +295,7 @@ CWE-336	Same Seed in Pseudo-Random Number Generator (PRNG)	Variant	rule
 CWE-337	Predictable Seed in Pseudo-Random Number Generator (PRNG)	Variant	rule		
 CWE-338	Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)	Base	rule		
 CWE-339	Small Seed Space in PRNG	Variant	rule		
-CWE-340	Generation of Predictable Numbers or Identifiers	Class	aggregate	RC1011,weak-rng,time-based-token	
+CWE-340	Generation of Predictable Numbers or Identifiers	Class	aggregate	RC1011,predictable-seed,weak-rng,time-based-token,fixed-seed	
 CWE-341	Predictable from Observable State	Base	rule		
 CWE-342	Predictable Exact Value from Previous Values	Base	rule		
 CWE-343	Predictable Value Range from Previous Values	Base	rule		
@@ -315,7 +315,7 @@ CWE-357	Insufficient UI Warning of Dangerous Operations	Base	rule
 CWE-358	Improperly Implemented Security Check for Standard	Base	aggregate	RC1010	
 CWE-359	Exposure of Private Personal Information to an Unauthorized Actor	Base	rule		
 CWE-360	Trust of System Event Data	Base	rule		
-CWE-362	Concurrent Execution using Shared Resource with Improper Synchronization	Class	aggregate	CWE-363,CWE-364,CWE-366,CWE-367,CWE-413,CWE-414,CWE-432,symlink-race-open,unsafe-signal-handler,r-api-in-thread,unchecked-lock-acquire,signal-without-mask	
+CWE-362	Concurrent Execution using Shared Resource with Improper Synchronization	Class	aggregate	CWE-363,CWE-364,CWE-366,CWE-367,CWE-413,CWE-414,CWE-432,symlink-race-open,unsafe-signal-handler,r-api-in-thread,check-then-use-file,unlocked-shared-write,unchecked-lock-acquire,signal-without-mask	
 CWE-363	Race Condition Enabling Link Following	Base	rule		
 CWE-364	Signal Handler Race Condition	Base	rule		
 CWE-366	Race Condition within a Thread	Base	rule		
@@ -360,7 +360,7 @@ CWE-419	Unprotected Primary Channel	Base	rule
 CWE-420	Unprotected Alternate Channel	Base	rule		
 CWE-421	Race Condition During Access to Alternate Channel	Base	rule		
 CWE-422	Unprotected Windows Messaging Channel	Variant	rule		
-CWE-424	Improper Protection of Alternate Path	Class	aggregate	CWE-419,CWE-420,CWE-425,CWE-444	
+CWE-424	Improper Protection of Alternate Path	Class	aggregate	CWE-419,CWE-420,CWE-425,CWE-444,unprotected-admin-channel,unprotected-alternate-channel,missing-route-authz,lenient-http-parsing	
 CWE-425	Direct Request	Base	rule		
 CWE-426	Untrusted Search Path	Base	rule		
 CWE-427	Uncontrolled Search Path Element	Base	rule		
@@ -370,14 +370,14 @@ CWE-431	Missing Handler	Base	rule
 CWE-432	Dangerous Signal Handler not Disabled During Sensitive Operations	Base	rule		
 CWE-433	Unparsed Raw Web Content Delivery	Variant	rule		
 CWE-434	Unrestricted Upload of File with Dangerous Type	Base	rule		
-CWE-435	Improper Interaction Between Multiple Correctly-Behaving Entities	Pillar	aggregate	CWE-436,CWE-439,CWE-440	
-CWE-436	Interpretation Conflict	Class	aggregate	CWE-444,CWE-437,CWE-430	
+CWE-435	Improper Interaction Between Multiple Correctly-Behaving Entities	Pillar	aggregate	CWE-436,CWE-439,CWE-440,lenient-http-parsing,regex-html-sanitizer,wrong-handler-mapping,unpinned-dependency,untested-export	
+CWE-436	Interpretation Conflict	Class	aggregate	CWE-444,CWE-437,CWE-430,lenient-http-parsing,regex-html-sanitizer,wrong-handler-mapping	
 CWE-437	Incomplete Model of Endpoint Features	Base	rule		
 CWE-439	Behavioral Change in New Version or Environment	Base	rule		
 CWE-440	Expected Behavior Violation	Base	rule		
 CWE-441	Unintended Proxy or Intermediary	Class	aggregate	CWE-918,RC1015	
 CWE-444	Inconsistent Interpretation of HTTP Requests	Base	rule		
-CWE-446	UI Discrepancy for Security Feature	Class	aggregate	CWE-447,CWE-448,CWE-357,unused-security-option,silent-deprecated-option	
+CWE-446	UI Discrepancy for Security Feature	Class	aggregate	CWE-447,CWE-448,CWE-357,unused-security-option,silent-deprecated-option,security-warning-suppressed	
 CWE-447	Unimplemented or Unsupported Feature in UI	Base	rule		
 CWE-448	Obsolete Feature in UI	Base	rule		
 CWE-449	The UI Performs the Wrong Action	Base	rule		
@@ -407,7 +407,7 @@ CWE-476	NULL Pointer Dereference	Base	rule
 CWE-477	Use of Obsolete Function	Base	rule		
 CWE-478	Missing Default Case in Multiple Condition Expression	Base	rule		
 CWE-479	Signal Handler Use of a Non-reentrant Function	Variant	rule		
-CWE-480	Use of Incorrect Operator	Base	aggregate	CWE-481,CWE-482,CWE-597,CWE-595,assign-in-condition,comparison-no-effect,string-literal-pointer-compare	
+CWE-480	Use of Incorrect Operator	Base	aggregate	CWE-481,CWE-482,CWE-597,CWE-595,assign-in-condition,comparison-no-effect,string-literal-pointer-compare,object-reference-compare	
 CWE-481	Assigning instead of Comparing	Variant	rule		
 CWE-482	Comparing instead of Assigning	Variant	rule		
 CWE-483	Incorrect Block Delimitation	Base	rule		
@@ -465,7 +465,7 @@ CWE-548	Exposure of Information Through Directory Listing	Variant	rule
 CWE-549	Missing Password Field Masking	Base	rule		
 CWE-550	Server-generated Error Message Containing Sensitive Information	Variant	rule		
 CWE-551	Incorrect Behavior Order: Authorization Before Parsing and Canonicalization	Base	rule		
-CWE-552	Files or Directories Accessible to External Parties	Base	aggregate	RC1013,broad-static-path,world-writable	
+CWE-552	Files or Directories Accessible to External Parties	Base	aggregate	RC1013,vcs-dir-exposed,core-dump-exposure,acl-file-exposed,backup-file-exposed,directory-listing-enabled,broad-static-path,world-writable	
 CWE-553	Command Shell in Externally Accessible Directory	Variant	rule		
 CWE-554	ASP.NET Misconfiguration: Not Using Input Validation Framework	Variant	rule		
 CWE-555	J2EE Misconfiguration: Plaintext Password in Configuration File	Variant	rule		
@@ -483,7 +483,7 @@ CWE-568	finalize() Method Without super.finalize()	Variant	rule
 CWE-570	Expression is Always False	Base	rule		
 CWE-571	Expression is Always True	Base	rule		
 CWE-572	Call to Thread run() instead of start()	Variant	rule		
-CWE-573	Improper Following of Specification by Caller	Class	aggregate	RC1010,getlogin-call,umask-chmod-style,ssl-ctx-after-ssl-new,tls-verification-off,free-non-heap	
+CWE-573	Improper Following of Specification by Caller	Class	aggregate	RC1010,getlogin-call,umask-chmod-style,ssl-ctx-after-ssl-new,tls-verification-off,finalize-no-super,clone-no-super,equals-without-hashcode,explicit-finalize,free-non-heap	
 CWE-574	EJB Bad Practices: Use of Synchronization Primitives	Variant	rule		
 CWE-575	EJB Bad Practices: Use of AWT Swing	Variant	rule		
 CWE-576	EJB Bad Practices: Use of Java I/O	Variant	rule		
@@ -517,7 +517,7 @@ CWE-606	Unchecked Input for Loop Condition	Base	rule
 CWE-607	Public Static Final Field References Mutable Object	Variant	rule		
 CWE-608	Struts: Non-private Field in ActionForm Class	Variant	rule		
 CWE-609	Double-Checked Locking	Base	rule		
-CWE-610	Externally Controlled Reference to a Resource in Another Sphere	Class	aggregate	CWE-601,CWE-611,CWE-706,CWE-673,RC1004,RC1009,RC1015,path-traversal,zip-slip,open-redirect,tainted-sphere-definition	
+CWE-610	Externally Controlled Reference to a Resource in Another Sphere	Class	aggregate	CWE-601,CWE-611,CWE-706,CWE-673,RC1004,RC1009,RC1015,path-traversal,zip-slip,open-redirect,tainted-library-load,tainted-sphere-definition	
 CWE-611	Improper Restriction of XML External Entity Reference	Base	rule		
 CWE-612	Improper Authorization of Index Containing Sensitive Information	Base	rule		
 CWE-614	Sensitive Cookie in HTTPS Session Without 'Secure' Attribute	Variant	rule		
@@ -556,8 +556,8 @@ CWE-653	Improper Isolation or Compartmentalization	Class	aggregate
 CWE-654	Reliance on a Single Factor in a Security Decision	Base	rule		
 CWE-655	Insufficient Psychological Acceptability	Class	rule		
 CWE-656	Reliance on Security Through Obscurity	Class	rule		
-CWE-657	Violation of Secure Design Principles	Class	aggregate	CWE-602,CWE-636,CWE-637,CWE-638,CWE-653,CWE-654,CWE-655,CWE-656,client-side-only-enforcement,fail-open-handler,complex-security-function,inconsistent-route-auth,homemade-obfuscation	
-CWE-662	Improper Synchronization	Class	aggregate	CWE-609,CWE-663,CWE-667,CWE-764,CWE-765,non-reentrant-in-thread,lock-not-released,double-lock,double-unlock	
+CWE-657	Violation of Secure Design Principles	Class	aggregate	CWE-602,CWE-636,CWE-637,CWE-638,CWE-653,CWE-654,CWE-655,CWE-656,client-side-only-enforcement,fail-open-handler,complex-security-function,inconsistent-route-auth,docs-advise-disabling-security,homemade-obfuscation	
+CWE-662	Improper Synchronization	Class	aggregate	CWE-609,CWE-663,CWE-667,CWE-764,CWE-765,double-checked-locking,non-reentrant-in-thread,lock-not-released,double-lock,double-unlock	
 CWE-663	Use of a Non-reentrant Function in a Concurrent Context	Base	rule		
 CWE-664	Improper Control of a Resource Through its Lifetime	Pillar	aggregate	CWE-665,CWE-666,CWE-667,CWE-668,CWE-672,CWE-675,CWE-762,RC2001,RC1012,RC1013,RC1006,improper-initialization,lock-not-released,use-after-release,double-release,mismatched-dealloc	
 CWE-665	Improper Initialization	Class	rule		
@@ -583,7 +583,7 @@ CWE-687	Function Call With Incorrectly Specified Argument Value	Variant	rule
 CWE-688	Function Call With Incorrect Variable or Reference as Argument	Variant	rule		
 CWE-689	Permission Race Condition During Resource Copy	Compound	rule		
 CWE-690	Unchecked Return Value to NULL Pointer Dereference	Compound	rule		
-CWE-691	Insufficient Control Flow Management	Pillar	aggregate	CWE-670,CWE-674,CWE-696,CWE-698,CWE-705,CWE-606,suspicious-control-flow,unbounded-recursion,validate-before-canonicalize,tainted-loop-bound	
+CWE-691	Insufficient Control Flow Management	Pillar	aggregate	CWE-670,CWE-674,CWE-696,CWE-698,CWE-705,CWE-606,suspicious-control-flow,unbounded-recursion,validate-before-canonicalize,execution-after-redirect,longjmp-over-cpp-destructors,tainted-loop-bound	
 CWE-692	Incomplete Denylist to Cross-Site Scripting	Compound	rule		
 CWE-693	Protection Mechanism Failure	Pillar	aggregate	CWE-614,CWE-649,CWE-757,CWE-759,RC1006,RC1007,RC1010,RC1011,hardcoded-secret,weak-hash,tls-verification-off,weak-rng,cookie-without-secure,unauthenticated-encryption,weak-protocol-negotiation,unsalted-password-hash	
 CWE-694	Use of Multiple Resources with Duplicate Identifier	Base	rule		
@@ -591,11 +591,11 @@ CWE-695	Use of Low-Level Functionality	Base	rule
 CWE-696	Incorrect Behavior Order	Class	rule		
 CWE-697	Incorrect Comparison	Pillar	aggregate	CWE-625,unanchored-validation-regex	
 CWE-698	Execution After Redirect (EAR)	Base	rule		
-CWE-703	Improper Check or Handling of Exceptional Conditions	Pillar	aggregate	CWE-754,CWE-755,CWE-690,unchecked-return-value,unchecked-null-return	
+CWE-703	Improper Check or Handling of Exceptional Conditions	Pillar	aggregate	CWE-754,CWE-755,CWE-690,unchecked-return-value,swallowed-error,unchecked-null-return	
 CWE-704	Incorrect Type Conversion or Cast	Class	rule		
 CWE-705	Incorrect Control Flow Scoping	Class	rule		
 CWE-706	Use of Incorrectly-Resolved Name or Reference	Class	aggregate	RC1004,RC1009,path-traversal,zip-slip	
-CWE-707	Improper Neutralization	Pillar	aggregate	CWE-643,CWE-652,CWE-644,CWE-692,RC1001,RC1002,RC1003,RC1014,RC1016,RC3004,RC3005,command-injection,eval-injection,sql-injection,shiny-xss,format-string,c-command-injection,xpath-injection,header-script-injection,denylist-xss-filter	
+CWE-707	Improper Neutralization	Pillar	aggregate	CWE-643,CWE-652,CWE-644,CWE-692,RC1001,RC1002,RC1003,RC1014,RC1016,RC3004,RC3005,command-injection,eval-injection,sql-injection,shiny-xss,format-string,c-command-injection,xpath-injection,xquery-injection,header-script-injection,denylist-xss-filter	
 CWE-708	Incorrect Ownership Assignment	Base	rule		
 CWE-710	Improper Adherence to Coding Standards	Pillar	aggregate	CWE-695,CWE-758,CWE-694,RC2002,RC2003,RC2004,library-in-package,attach-in-package,forbidden-low-level-call,reliance-on-unspecified-behavior	
 CWE-732	Incorrect Permission Assignment for Critical Resource	Class	rule		
@@ -680,7 +680,7 @@ CWE-909	Missing Initialization of Resource	Class	aggregate	CWE-908,CWE-824,unini
 CWE-910	Use of Expired File Descriptor	Base	rule		
 CWE-911	Improper Update of Reference Count	Base	rule		
 CWE-912	Hidden Functionality	Class	aggregate	backdoor-compare,time-bomb,trojan-indicators	
-CWE-913	Improper Control of Dynamically-Managed Code Resources	Class	aggregate	CWE-914,CWE-915,CWE-917,RC1002,RC1005,RC1008,eval-injection,unsafe-deserialization,dynamic-cpp-compilation,tainted-variable-name,mass-assignment	
+CWE-913	Improper Control of Dynamically-Managed Code Resources	Class	aggregate	CWE-914,CWE-915,CWE-917,RC1002,RC1005,RC1008,eval-injection,unsafe-deserialization,dynamic-cpp-compilation,tainted-variable-name,mass-assignment,expression-language-injection	
 CWE-914	Improper Control of Dynamically-Identified Variables	Base	rule		
 CWE-915	Improperly Controlled Modification of Dynamically-Determined Object Attributes	Base	rule		
 CWE-916	Use of Password Hash With Insufficient Computational Effort	Base	rule		
@@ -689,7 +689,7 @@ CWE-918	Server-Side Request Forgery	Base	rule
 CWE-920	Improper Restriction of Power Consumption	Base	rule		
 CWE-921	Storage of Sensitive Data in a Mechanism without Access Control	Base	rule		
 CWE-922	Insecure Storage of Sensitive Information	Class	aggregate	CWE-921,CWE-522,RC1006,RC1013,secret-to-shared-storage	
-CWE-923	Improper Restriction of Communication Channel to Intended Endpoints	Class	aggregate	CWE-940,CWE-941,CWE-942,permissive-cors	
+CWE-923	Improper Restriction of Communication Channel to Intended Endpoints	Class	aggregate	CWE-940,CWE-941,CWE-942,postmessage-wildcard-target,permissive-cors	
 CWE-924	Improper Enforcement of Message Integrity During Transmission in a Communication Channel	Base	rule		
 CWE-925	Improper Verification of Intent by Broadcast Receiver	Variant	rule		
 CWE-926	Improper Export of Android Application Components	Variant	rule		
@@ -727,9 +727,9 @@ CWE-1055	Multiple Inheritance from Concrete Classes	Base	rule
 CWE-1056	Invokable Control Element with Variadic Parameters	Base	rule		
 CWE-1057	Data Access Operations Outside of Expected Data Manager Component	Base	rule		
 CWE-1058	Invokable Control Element in Multi-Thread Context with non-Final Static Storable or Member Element	Base	rule		
-CWE-1059	Insufficient Technical Documentation	Class	aggregate	CWE-1053,undocumented-io,undocumented-errors	
+CWE-1059	Insufficient Technical Documentation	Class	aggregate	CWE-1053,missing-design-doc,incomplete-design-doc,undocumented-io,undocumented-env-var,undocumented-callable,undocumented-errors	
 CWE-1060	Excessive Number of Inefficient Server-Side Data Accesses	Base	rule		
-CWE-1061	Insufficient Encapsulation	Class	aggregate	CWE-1090	
+CWE-1061	Insufficient Encapsulation	Class	aggregate	CWE-1090,foreign-member-access,parent-refs-child	
 CWE-1062	Parent Class with References to Child Class	Base	rule		
 CWE-1063	Creation of Class Instance within a Static Code Block	Base	rule		
 CWE-1064	Invokable Control Element with Signature Containing an Excessive Number of Parameters	Base	rule		
@@ -744,9 +744,9 @@ CWE-1072	Data Resource Access without Use of Connection Pooling	Base	rule
 CWE-1073	Non-SQL Invokable Control Element with Excessive Number of Data Resource Accesses	Base	rule		
 CWE-1074	Class with Excessively Deep Inheritance	Base	rule		
 CWE-1075	Unconditional Control Flow Transfer outside of Switch Block	Base	rule		
-CWE-1076	Insufficient Adherence to Expected Conventions	Class	aggregate	CWE-1078,inconsistent-naming,inconsistent-comment-style,magic-number	
+CWE-1076	Insufficient Adherence to Expected Conventions	Class	aggregate	CWE-1078,inconsistent-naming,inconsistent-comment-style,inconsistent-whitespace,missing-file-prologue,magic-number	
 CWE-1077	Floating Point Comparison with Incorrect Operator	Variant	rule		
-CWE-1078	Inappropriate Source Code Style or Formatting	Class	aggregate	inconsistent-comment-style	
+CWE-1078	Inappropriate Source Code Style or Formatting	Class	aggregate	inconsistent-comment-style,inconsistent-whitespace,missing-file-prologue	
 CWE-1079	Parent Class without Virtual Destructor Method	Base	rule		
 CWE-1080	Source Code File with Excessive Number of Lines of Code	Base	rule		
 CWE-1082	Class Instance Self Destruction Control Element	Base	rule		
@@ -905,7 +905,7 @@ CWE-1325	Improperly Controlled Sequential Memory Allocation	Base	rule
 CWE-1326	Missing Immutable Root of Trust in Hardware	Base	aggregate	CWE-1282,CWE-1274,immutable-data-writable,hdl-boot-mem-writable	
 CWE-1327	Binding to an Unrestricted IP Address	Base	rule		
 CWE-1328	Security Version Number Mutable to Older Versions	Base	rule		
-CWE-1329	Reliance on Component That is Not Updateable	Class	aggregate	CWE-1277	
+CWE-1329	Reliance on Component That is Not Updateable	Class	aggregate	CWE-1277,firmware-no-update-path	
 CWE-1330	Remanent Data Readable after Memory Erase	Variant	rule		
 CWE-1331	Improper Isolation of Shared Resources in Network On Chip (NoC)	Base	rule		
 CWE-1332	Improper Handling of Faults that Lead to Instruction Skips	Base	rule		
@@ -923,7 +923,7 @@ CWE-1384	Improper Handling of Physical or Environmental Conditions	Class	aggrega
 CWE-1385	Missing Origin Validation in WebSockets	Variant	rule		
 CWE-1386	Insecure Operation on Windows Junction / Mount Point	Base	rule		
 CWE-1389	Incorrect Parsing of Numbers with Different Radices	Base	rule		
-CWE-1390	Weak Authentication	Class	aggregate	CWE-1392,CWE-1393,CWE-1394,CWE-1469,CWE-1254,RC1006,hardcoded-secret,default-credential,default-password,default-crypto-key,early-exit-secret-compare	
+CWE-1390	Weak Authentication	Class	aggregate	CWE-1392,CWE-1393,CWE-1394,CWE-1469,CWE-1254,RC1006,hardcoded-secret,default-credential,default-password,default-crypto-key,credential-expiry-unchecked,early-exit-secret-compare	
 CWE-1391	Use of Weak Credentials	Class	aggregate	CWE-1392,CWE-1393,CWE-1394,RC1006,hardcoded-secret,default-credential,default-password,default-crypto-key	
 CWE-1392	Use of Default Credentials	Base	rule		
 CWE-1393	Use of Default Password	Base	rule		
@@ -941,9 +941,9 @@ CWE-1429	Missing Security-Relevant Feedback for Unexecuted Operations in Hardwar
 CWE-1431	Driving Intermediate Cryptographic State/Results to Hardware Module Outputs	Base	rule		
 CWE-1434	Insecure Setting of Generative AI/ML Model Inference Parameters	Base	rule		
 CWE-1461	Hardware Simulation / Synthesis Mismatch	Base	rule		
-CWE-1462	Improper Session Management	Class	aggregate	CWE-1463,CWE-1465,CWE-1466,CWE-1467,CWE-1275,shared-auth-token,cookie-samesite-missing	
+CWE-1462	Improper Session Management	Class	aggregate	CWE-1463,CWE-1465,CWE-1466,CWE-1467,CWE-1275,session-timeout-missing,logout-no-session-invalidate,credential-change-no-session-revoke,shared-auth-token,cookie-samesite-missing	
 CWE-1463	Insufficient Session Timeout Value	Base	rule		
-CWE-1464	Improper Session Invalidation	Base	aggregate	CWE-1465,CWE-1466	
+CWE-1464	Improper Session Invalidation	Base	aggregate	CWE-1465,CWE-1466,logout-no-session-invalidate,credential-change-no-session-revoke	
 CWE-1465	Improper Session Invalidation after User Logout	Variant	rule		
 CWE-1466	Improper Session Invalidation after Authentication Credential Change	Variant	rule		
 CWE-1467	Use of Singular Authentication Artifact for Multiple User Sessions	Base	rule		

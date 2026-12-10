@@ -15,6 +15,7 @@
 #         and not SANITISER. Line-based and intra-file.
 #   path  a PCRE over the relative path of every file in the scan.
 #   absent  fires once, on the scan root, when no relative path matches.
+#   xfile a named whole-repository check from R/xfile.R.
 #
 # Any body may end in ` !! REGEX` (fire only if the masked file does not
 # match) and ` && REGEX` (fire only if it does). Continuation lines start
@@ -28,18 +29,18 @@ rc_lang_table <- function() {
       "go", "bash", "rust", "html", "dockerfile", "yaml", "csharp", "ruby",
       "verilog", "vhdl", "kotlin", "perl", "sql", "xml", "nginx", "apache",
       "ini", "properties", "toml", "json", "systemd", "make", "text",
-      "dcf", "swift", "scala", "hcl", "groovy", "lua"
+      "dcf", "swift", "scala", "hcl", "groovy", "lua", "markdown"
     ),
     ts = c(
       "r", "python", "c", "cpp", "javascript", "typescript", "java", "php",
-      "go", "bash", "rust", "html", "dockerfile", "yaml", rep(NA, 23)
+      "go", "bash", "rust", "html", "dockerfile", "yaml", rep(NA, 24)
     ),
     comment = c(
       "hash", "hash", "c", "c", "c", "c", "c", "c",
       "c", "hash", "c", "xml", "hash", "hash", "c", "hash",
       "verilog", "dash", "c", "hash", "sql", "xml", "hash", "hash",
       "ini", "ini", "hash", "none", "hash", "hash", "none",
-      "hash", "c", "c", "hash", "c", "dash"
+      "hash", "c", "c", "hash", "c", "dash", "none"
     ),
     stringsAsFactors = FALSE
   )
@@ -68,7 +69,8 @@ rc_lang_ext <- c(
   service = "systemd", socket = "systemd", timer = "systemd",
   mk = "make", txt = "text", swift = "swift", scala = "scala",
   tf = "hcl", hcl = "hcl", gradle = "groovy", groovy = "groovy",
-  lua = "lua"
+  lua = "lua", defs = "ini", md = "markdown", markdown = "markdown",
+  rst = "markdown", rgs = "ini", reg = "ini", inf = "ini"
 )
 
 # Language of a file from its name; NA when no rule can read it.
@@ -218,7 +220,7 @@ rc_parse_detectors <- function(text, id) {
       req <- paste(parts[-1L], collapse = " && ")
     }
     kind <- m[[3L]]
-    if (!kind %in% c("q", "re", "rc", "raw", "flow", "path", "absent")) {
+    if (!kind %in% c("q", "re", "rc", "raw", "flow", "path", "absent", "xfile")) {
       stop(sprintf("rule %s: unknown detector kind '%s'", id, kind), call. = FALSE)
     }
     list(rule = id, langs = strsplit(m[[2L]], ",", fixed = TRUE)[[1L]],
@@ -748,7 +750,7 @@ rc_run_rules <- function(path, root, exclude_path, ctx, errors, quiet,
       next
     }
     mine <- Filter(function(d) any(d$langs %in% c(lang, "*")) &&
-                     !d$kind %in% c("path", "absent"), dets)
+                     !d$kind %in% c("path", "absent", "xfile"), dets)
     if (!length(mine)) {
       next
     }
@@ -763,5 +765,6 @@ rc_run_rules <- function(path, root, exclude_path, ctx, errors, quiet,
     }
   }
   rc_run_path_rules(rels, Filter(function(d) d$kind %in% c("path", "absent"), dets), ctx)
+  rc_run_xfile(files, rels, langs, Filter(function(d) d$kind == "xfile", dets), ctx)
   list(errors = errors, files = scanned)
 }

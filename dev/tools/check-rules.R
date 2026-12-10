@@ -8,13 +8,26 @@ suppressMessages(library(rcanary))
 options(rcanary.rules_dir = normalizePath("inst/rules"))
 db <- rcanary:::rc_rule_db()
 recs <- Filter(function(r) grepl(fam, r$Family), db$records)
+write_fixture <- function(dir, file, code) {
+  lines <- strsplit(code, "\n", fixed = TRUE)[[1L]]
+  marks <- grep("^==> (.+) <==$", lines)
+  if (!length(marks)) {
+    marks <- 0L
+    lines <- c(paste0("==> ", file, " <=="), lines)
+    marks <- 1L
+  }
+  ends <- c(marks[-1L] - 1L, length(lines))
+  for (k in seq_along(marks)) {
+    path <- file.path(dir, sub("^==> (.+) <==$", "\\1", lines[[marks[[k]]]]))
+    body <- if (ends[[k]] > marks[[k]]) lines[(marks[[k]] + 1L):ends[[k]]] else character()
+    if (grepl("\\.(php|phtml)$", path) && !any(grepl("<\\?php", body))) body <- c("<?php", body)
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    writeLines(body, path, useBytes = TRUE)
+  }
+}
 run <- function(rec, which) {
-  code <- rcanary:::rc_dcf_text(rec[[which]])
-  file <- rec[["Test-File"]]
-  if (grepl("\\.(php|phtml)$", file) && !grepl("<\\?php", code)) code <- paste0("<?php\n", code)
-  dir <- tempfile("rule"); path <- file.path(dir, file)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  writeLines(code, path, useBytes = TRUE)
+  dir <- tempfile("rule")
+  write_fixture(dir, rec[["Test-File"]], rcanary:::rc_dcf_text(rec[[which]]))
   r <- rcanary_scan(dir, include = rec$Id, quiet = TRUE)
   unlink(dir, recursive = TRUE)
   r

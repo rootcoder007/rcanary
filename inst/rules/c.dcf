@@ -691,7 +691,7 @@ Good: return preverify_ok;
 
 Id: RC5039
 Slug: revocation-check-off
-CWE: CWE-299
+CWE: CWE-299, CWE-370
 Title: Improper Check for Certificate Revocation
 Level: warning
 Precision: medium

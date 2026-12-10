@@ -147,7 +147,7 @@ go rc \bInsecureSkipVerify\s*:\s*true
 c,cpp rc \bX509_V_ERR_CERT_(?:HAS_EXPIRED|NOT_YET_VALID)\s*\)\s*\{?\s*return\s+1\b
 java rc catch\s*\(\s*Certificate(?:Expired|NotYetValid)Exception\s+\w+\s*\)\s*\{\s*\}
 
-@ revocation-check-off lang=java
+@ revocation-check-off lang=java also=CWE-370
 java rc \bsetRevocationEnabled\s*\(\s*false\s*\)
 java,properties re com\.sun\.net\.ssl\.checkRevocation\W+false
 nginx re (?m)^\s*ssl_stapling\s+off\s*;

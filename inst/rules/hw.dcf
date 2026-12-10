@@ -952,7 +952,7 @@ Level: warning
 Precision: low
 Languages: verilog
 Engine: detect
-Detect: verilog re (?m)^\s*\w+\s*<=\s*p?wdata\s*;\s*//[^\n]*\breserved\b
+Detect: verilog raw (?m)^\s*\w+\s*<=\s*p?wdata\s*;\s*//[^\n]*\breserved\b
 Description: Register fields named rsvd/reserved (from field maps, SystemRDL, or
  slice comments) that are assigned from bus write data, or full-width
  `reg <= wdata` writes to registers whose definition declares reserved
