@@ -67,7 +67,7 @@ bad: system("sudo apt-get install -y libssl-dev")
 good: stop("install libssl-dev with your package manager")
 
 @ unchecked-return
-r rc (?m)^\s*(?:file\.copy|file\.rename|file\.remove|dir\.create|Sys\.chmod)\s*\([^\n]*\)\s*;?\s*$
+r rc (?m)^(?<!,\n)(?<!\(\n)[ \t]*(?:file\.copy|file\.rename|file\.remove|dir\.create|Sys\.chmod)\s*\([^\n]*\)\s*;?\s*$
 c,cpp rc (?m)(?:^|[;{}])\s*(?:chdir|chroot|fread|fwrite|read|write|malloc|calloc|getrandom)\s*\([^;]*\)\s*;
 bad: file.copy(src, dst)
 good: if (!file.copy(src, dst)) stop("copy failed")

@@ -122,3 +122,11 @@ test_that("a swallowed error is flagged unless the next line checks it", {
                     "  if (is.null(x)) stop(\"cannot read \", u)", "  x", "}")
   expect_false(any(c("RC4130", "RC4620") %in% held$findings$rule))
 })
+
+test_that("an unchecked call is flagged, one passed as an argument is not", {
+  bare <- scan_code("f <- function(d) {", "  dir.create(d)", "}")
+  expect_true("RC4610" %in% bare$findings$rule)
+  used <- scan_code("f <- function(d) {", "  stopifnot(",
+                    "    dir.create(d)", "  )", "}")
+  expect_false("RC4610" %in% used$findings$rule)
+})

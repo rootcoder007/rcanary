@@ -191,7 +191,7 @@ Level: warning
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
-Detect: r rc (?m)^\s*(?:file\.copy|file\.rename|file\.remove|dir\.create|Sys\.chmod)\s*\([^\n]*\)\s*;?\s*$
+Detect: r rc (?m)^(?<!,\n)(?<!\(\n)[ \t]*(?:file\.copy|file\.rename|file\.remove|dir\.create|Sys\.chmod)\s*\([^\n]*\)\s*;?\s*$
  c,cpp rc (?m)(?:^|[;{}])\s*(?:chdir|chroot|fread|fwrite|read|write|malloc|calloc|getrandom)\s*\([^;]*\)\s*;
 Description: C:
  setuid/setgid/chdir/chroot/fread/fwrite/read/write/malloc/calloc/getrandom
