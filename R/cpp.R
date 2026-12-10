@@ -248,3 +248,201 @@ rc_discover_c <- function(path, exclude_path = NULL) {
   }
   sort(out)
 }
+
+# Exported Rcpp functions -------------------------------------------------
+#
+# For each `// [[Rcpp::export]]` function in a C++ file, the parameters
+# that reach a command-execution call in its body. Inside the function a
+# value is followed through assignments, declarations, `+=` and `<<` that
+# name a tainted variable (flow-insensitive, one function deep). The R side
+# (rc_check_dotcall) treats `.Call()` of the function's symbol as a sink at
+# those argument positions, so a tainted R value passed through the
+# generated wrapper is reported. Ceiling: no calls between C++ functions,
+# no aliases through pointers or references taken later.
+
+rc_cpp_cmd <- c("system", "popen", "execl", "execlp", "execle", "execv",
+                "execvp", "execvpe")
+
+rc_cpp_exports <- function(files) {
+  rows <- list()
+  for (f in grep("\\.(cc|cpp|cxx)$", files, ignore.case = TRUE, value = TRUE)) {
+    original <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"),
+                      collapse = "\n")
+    att <- gregexpr("//[[:space:]]*\\[\\[Rcpp::export[^]\n]*\\]\\]", original,
+                    perl = TRUE)[[1L]]
+    if (att[[1L]] == -1L) {
+      next
+    }
+    masked <- rc_c_mask(original)
+    newlines <- rc_c_newlines(original)
+    for (k in seq_along(att)) {
+      fn <- rc_cpp_function(masked, att[[k]] + attr(att, "match.length")[[k]])
+      if (is.null(fn)) {
+        next
+      }
+      calls <- rc_c_calls(fn$body)
+      calls <- calls[calls$name %in% rc_cpp_cmd, , drop = FALSE]
+      for (i in seq_along(fn$params)) {
+        tainted <- rc_cpp_closure(fn$body, fn$params[[i]])
+        for (j in seq_len(nrow(calls))) {
+          close <- rc_c_close(fn$body, calls$open[[j]])
+          argtext <- substr(fn$body, calls$open[[j]] + 1L,
+                            if (is.na(close)) nchar(fn$body) else close - 1L)
+          if (rc_cpp_mentions(argtext, tainted)) {
+            line <- rc_c_line_col(newlines, fn$from + calls$start[[j]] - 1L)
+            rows[[length(rows) + 1L]] <- data.frame(
+              fn = fn$name, pos = i, sink = calls$name[[j]], file = f,
+              line = line[["line"]], stringsAsFactors = FALSE
+            )
+            break
+          }
+        }
+      }
+    }
+  }
+  if (!length(rows)) {
+    return(data.frame(fn = character(), pos = integer(), sink = character(),
+                      file = character(), line = integer(),
+                      stringsAsFactors = FALSE))
+  }
+  do.call(rbind, rows)
+}
+
+# The function declared after `from`: its name, parameter names and body
+# (masked text, with the body's offset).
+rc_cpp_function <- function(masked, from) {
+  rest <- substr(masked, from, nchar(masked))
+  m <- regexpr("([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\\(", rest, perl = TRUE)
+  if (m == -1L) {
+    return(NULL)
+  }
+  name <- sub("[[:space:]]*\\($", "", regmatches(rest, m))
+  open <- from - 1L + m + attr(m, "match.length") - 1L
+  close <- rc_c_close(masked, open)
+  if (is.na(close)) {
+    return(NULL)
+  }
+  brace <- regexpr("{", substr(masked, close, nchar(masked)), fixed = TRUE)
+  if (brace == -1L) {
+    return(NULL)
+  }
+  b0 <- close + brace - 1L
+  b1 <- rc_c_close_brace(masked, b0)
+  if (is.na(b1)) {
+    return(NULL)
+  }
+  list(name = name,
+       params = rc_cpp_params(substr(masked, open + 1L, close - 1L)),
+       body = substr(masked, b0, b1), from = b0)
+}
+
+rc_c_close_brace <- function(masked, open) {
+  chars <- strsplit(substr(masked, open, nchar(masked)), "", fixed = TRUE)[[1L]]
+  depth <- cumsum((chars == "{") - (chars == "}"))
+  end <- which(depth == 0L)[1L]
+  if (is.na(end)) NA_integer_ else open + end - 1L
+}
+
+# Parameter names of a C++ parameter list, in order; commas inside
+# template arguments or defaults do not split.
+rc_cpp_params <- function(text) {
+  chars <- strsplit(text, "", fixed = TRUE)[[1L]]
+  if (!length(chars) || !nzchar(trimws(text)) || trimws(text) == "void") {
+    return(character())
+  }
+  depth <- cumsum(chars %in% c("(", "<", "{", "[") -
+                    chars %in% c(")", ">", "}", "]"))
+  cut <- which(chars == "," & depth == 0L)
+  parts <- substring(text, c(1L, cut + 1L), c(cut - 1L, nchar(text)))
+  parts <- sub("=.*$", "", parts)
+  m <- regmatches(parts, regexpr("[A-Za-z_][A-Za-z0-9_]*[[:space:]]*$", parts))
+  trimws(m)
+}
+
+rc_cpp_mentions <- function(text, names) {
+  length(names) > 0L &&
+    grepl(paste0("\\b(", paste(names, collapse = "|"), ")\\b"), text,
+          perl = TRUE)
+}
+
+# Every variable of `body` that a value of `param` reaches.
+rc_cpp_closure <- function(body, param) {
+  stmts <- strsplit(body, "[;{}]")[[1L]]
+  tainted <- param
+  repeat {
+    n <- length(tainted)
+    for (s in stmts) {
+      lhs <- NULL
+      if (grepl("<<", s, fixed = TRUE)) {
+        parts <- strsplit(s, "<<", fixed = TRUE)[[1L]]
+        rhs <- paste(parts[-1L], collapse = " ")
+        lhs <- parts[[1L]]
+      } else {
+        m <- regexpr("[^=!<>+*/%&|^-]?=[^=]", s, perl = TRUE)
+        if (m == -1L) {
+          next
+        }
+        lhs <- substr(s, 1L, m)
+        rhs <- substr(s, m + 1L, nchar(s))
+      }
+      lhs <- sub("[-+*/%&|^]$", "", trimws(lhs))
+      var <- regmatches(lhs, regexpr("[A-Za-z_][A-Za-z0-9_]*[[:space:]]*$", lhs))
+      if (length(var) && rc_cpp_mentions(rhs, tainted)) {
+        tainted <- union(tainted, trimws(var))
+      }
+    }
+    if (length(tainted) == n) {
+      return(tainted)
+    }
+  }
+}
+
+# `.Call(sym, ...)` where `sym` is an exported C++ function whose
+# parameters reach a command: each such argument is a sink.
+rc_check_dotcall <- function(ast, id, args, env, ctx, depth) {
+  ex <- ctx$cpp_exports
+  if (is.null(ex) || !nrow(ex) || !length(args)) {
+    return(invisible(NULL))
+  }
+  sym <- rc_leaf_text(ast, args[[1L]]$id)
+  if (is.na(sym)) {
+    return(invisible(NULL))
+  }
+  hits <- ex[startsWith(sym, "_") & endsWith(sym, paste0("_", ex$fn)), ,
+             drop = FALSE]
+  kind <- unname(rc_rule_kind()["RC1001"])
+  for (i in seq_len(nrow(hits))) {
+    p <- hits$pos[[i]] + 1L
+    if (p > length(args)) {
+      next
+    }
+    taint <- rc_eval(ast, args[[p]]$id, env, ctx, depth + 1L)
+    if (rc_is_tainted(taint, kind)) {
+      rc_add_finding(
+        ast, ctx, "RC1001", id,
+        sprintf("%s reaches %s() in the C++ function %s (%s:%d)",
+                rc_rule_label("RC1001"), hits$sink[[i]], hits$fn[[i]],
+                basename(hits$file[[i]]), hits$line[[i]]),
+        source = if (length(taint$ids)) taint$ids[[1L]] else NA_integer_
+      )
+    }
+  }
+  invisible(NULL)
+}
+
+# The text of a node that is a single symbol or string, without backticks
+# or quotes.
+rc_leaf_text <- function(ast, id) {
+  repeat {
+    kids <- rc_kids(ast, id)
+    if (length(kids) != 1L) {
+      break
+    }
+    id <- kids[[1L]]
+  }
+  if (length(rc_kids(ast, id))) {
+    return(NA_character_)
+  }
+  txt <- rc_txt(ast, id)
+  if (is.na(txt)) NA_character_ else gsub("^[`\"']|[`\"']$", "", txt)
+}

@@ -498,6 +498,9 @@ rc_check_node <- function(ast, id, env, ctx, depth) {
   rc_check_secret_call(ast, id, info, args, ctx)
   rc_check_weak_hash(ast, id, info, args, ctx)
   rc_check_patterns(ast, id, info, args, ctx)
+  if (identical(info$name, ".Call")) {
+    rc_check_dotcall(ast, id, args, env, ctx, depth)
+  }
 
   # rc_matches() wants the names equal, so only the sinks of this call's
   # name can match (a context built without the index tries them all)

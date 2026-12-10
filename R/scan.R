@@ -51,6 +51,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   }
 
   ctx <- rc_new_context()
+  ctx$cpp_exports <- rc_cpp_exports(c_files)
   asts <- list()
   errors <- list()
 

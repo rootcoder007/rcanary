@@ -199,12 +199,13 @@ A standalone comment clears the next line; a trailing comment clears its own lin
 ## Limits
 
 - Flow-insensitive within a scope: a variable is tainted if any assignment to it is tainted. That over-approximates and can produce false positives when a variable is overwritten with clean data.
-- Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. Calls into compiled code or another package return no taint.
+- Inter-procedural calls are followed through functions defined in the scanned package, with a depth cap of ten and a recursion guard. A call into an exported Rcpp function (`// [[Rcpp::export]]`) is followed into its C++ body, one function deep, to the command-execution calls (`system()`, `popen()`, the `exec*()` family) its parameters reach; other calls into compiled code, and calls into another package, return no taint.
 - Sources are modelled, not discovered: `commandArgs()`, `Sys.getenv()`, `readline()`, `scan()`, `menu()`, `file.choose()`, `readLines("stdin")`, and Shiny/Plumber request objects. Add a rule pack if your input layer is different.
 - A control-flow graph, reaching definitions and a slice with control dependence exist (`rcanary_slice()`), but the taint engine does not use them yet: it still over-approximates across assignments, and there is no points-to analysis.
 
 - Outside the R taint engine, most rules are patterns over one file with comments (and, where the rule says so, string contents) blanked; `flow` rules follow assignments line by line within a file. They do not see types, aliases or calls into other files. Rules marked `low` precision are heuristics: expect false positives and misses.
 - Whole-repository rules (include cycles, undocumented environment variables, `.Call` arity) compare names across files; they do not resolve modules the way a compiler does.
+- `vulnerable-dependency` and `unmaintained-dependency` match a short built-in list; the check against OSV advisories is `rcanary_sca()`, which needs the network.
 - Hardware rules read Verilog/SystemVerilog and VHDL by signal names (`lock`, `key`, `dbg_en`); they cannot know what a signal means in your design.
 
 ## Lifecycle
@@ -245,6 +246,8 @@ R CMD build . && R CMD check --as-cran rcanary_*.tar.gz
 | `bench/` | benchmarks |
 | `action.yml`, `.pre-commit-hooks.yaml` | the GitHub Action and the pre-commit hook |
 | `.github/workflows/` | CI: R CMD check, lint, coverage, goodpractice, srr, the self-scan, pkgdown |
+
+How the code is laid out, how rules are written and what a pull request needs: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 Documentation: https://rootcoder007.github.io/rcanary/
 

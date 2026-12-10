@@ -2,6 +2,17 @@
 
 The first version; not yet released.
 
+* Taint now follows a value from R into an exported Rcpp function
+  (`// [[Rcpp::export]]`): a `.Call()` of the function, as the generated
+  `RcppExports.R` wrapper makes it, is a command-injection sink (RC1001)
+  at each argument whose C++ parameter reaches `system()`, `popen()` or
+  an `exec*()` call, through assignments, `+=` and `<<` in the function.
+  The finding names the C++ function and line.
+* Scans run in time linear in the size of a file. Node lookups went by
+  name, which scans every name, and every call was compared with every
+  taint sink; both are indexed now. rlang 1.3.0 scans in 70 s instead of
+  627 s, with the same findings.
+
 * Multi-language analysis. The tree-sitter runtime and grammars for R,
   Python, C, C++, JavaScript, TypeScript, Java, PHP, Go, Bash, Rust, HTML,
   Dockerfile and YAML are vendored under `src/ts` (licences in
