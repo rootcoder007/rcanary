@@ -80,3 +80,13 @@ test_that("empty input parses to an empty tree", {
   expect_length(ast$roots, 0L)
   expect_identical(nrow(ast$pd), 0L)
 })
+
+test_that("node lookups by id give NA for an id the file does not have", {
+  ast <- rcanary_parse("f <- function(x) x + 1", "a.R")
+  ids <- ast$pd$id
+  expect_identical(rc_tok(ast, ids), unname(ast$token[as.character(ids)]))
+  expect_true(is.na(rc_tok(ast, 0L)))
+  expect_true(is.na(rc_txt(ast, max(ids) + 10L)))
+  expect_identical(rc_kids(ast, max(ids) + 10L), integer())
+  expect_identical(rc_kids(ast, NA_integer_), integer())
+})

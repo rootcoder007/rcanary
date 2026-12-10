@@ -362,7 +362,7 @@ rc_control_nodes <- function(ast, cfg, target) {
 # The statement that owns a branch node: an `if`'s condition belongs to its
 # `if` node, a loop header is its own.
 rc_branch_header <- function(ast, cfg, n) {
-  parent <- unname(ast$parent[as.character(n)])
+  parent <- rc_parent(ast, n)
   if (is.null(parent) || is.na(parent) || !(parent %in% cfg$nodes)) {
     return(n)
   }
@@ -375,7 +375,7 @@ rc_branch_header <- function(ast, cfg, n) {
 rc_enclosing_scope <- function(ast, id) {
   cur <- id
   while (TRUE) {
-    parent <- unname(ast$parent[as.character(cur)])
+    parent <- rc_parent(ast, cur)
     if (is.null(parent) || is.na(parent) || parent == 0L) {
       return(list(body = ast$roots, root = cur))
     }
@@ -393,7 +393,7 @@ rc_statement_node <- function(ast, cfg, id) {
     if (cur %in% cfg$nodes) {
       return(cur)
     }
-    parent <- unname(ast$parent[as.character(cur)])
+    parent <- rc_parent(ast, cur)
     if (is.null(parent) || is.na(parent) || parent == 0L) {
       return(NA_integer_)
     }

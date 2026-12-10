@@ -499,7 +499,14 @@ rc_check_node <- function(ast, id, env, ctx, depth) {
   rc_check_weak_hash(ast, id, info, args, ctx)
   rc_check_patterns(ast, id, info, args, ctx)
 
-  for (i in seq_len(nrow(ctx$sinks))) {
+  # rc_matches() wants the names equal, so only the sinks of this call's
+  # name can match (a context built without the index tries them all)
+  rows <- if (is.null(ctx$sink_rows)) {
+    seq_len(nrow(ctx$sinks))
+  } else if (is.character(info$name) && length(info$name) == 1L && !is.na(info$name)) {
+    ctx$sink_rows[[info$name]]
+  }
+  for (i in rows) {
     sink <- ctx$sinks[i, , drop = FALSE]
     if (!rc_matches(info$name, info$pkg, sink$name, sink$pkg)) {
       next

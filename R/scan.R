@@ -176,6 +176,8 @@ rc_new_context <- function() {
   ctx <- new.env(parent = emptyenv())
   ctx$rules <- rcanary_rules()
   ctx$sinks <- rc_sinks()
+  # each call is checked against the sinks of its own name only
+  ctx$sink_rows <- split(seq_len(nrow(ctx$sinks)), ctx$sinks$name)
   ctx$sources <- rc_sources()
   ctx$sanitizers <- rc_sanitizers()
   ctx$propagators <- rc_propagators()

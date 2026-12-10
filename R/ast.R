@@ -53,6 +53,24 @@ rcanary_parse <- function(text, file = "<text>") {
     kids = split(pd$id[ord], as.character(pd$parent[ord])),
     comments = comments
   )
+  # The accessors below index these by node id. The named vectors above
+  # stay as they were, but a lookup by name scans every name, which made a
+  # scan quadratic in the size of a file (rlang: 13 minutes).
+  n <- if (nrow(pd)) max(pd$id) else 0L
+  at <- integer(n)
+  at[pd$id] <- seq_len(nrow(pd))
+  at[at == 0L] <- NA_integer_
+  kidl <- vector("list", n)
+  kl <- split(pd$id[ord], pd$parent[ord])
+  pid <- as.integer(names(kl))
+  ok <- pid >= 1L & pid <= n
+  kidl[pid[ok]] <- kl[ok]
+  ast$at <- at
+  ast$kidl <- kidl
+  ast$v <- list(
+    token = pd$token, text = pd$text, parent = pd$parent,
+    line1 = pd$line1, col1 = pd$col1, line2 = pd$line2, col2 = pd$col2
+  )
   ast$roots <- pd$id[pd$parent == 0L]
   ast$roots <- ast$roots[order(
     ast$line1[as.character(ast$roots)],
@@ -69,32 +87,45 @@ print.rcanary_ast <- function(x, ...) {
 }
 
 rc_kids <- function(ast, id) {
-  out <- ast$kids[[as.character(id)]]
+  out <- if (length(id) == 1L && !is.na(id) && id >= 1L && id <= length(ast$kidl)) ast$kidl[[id]]
   if (is.null(out)) integer() else out
 }
 
+# The row of each id, NA for one the file does not have (as the lookup by
+# name gave)
+rc_at <- function(ast, id) {
+  i <- rep(NA_integer_, length(id))
+  ok <- !is.na(id) & id >= 1L & id <= length(ast$at)
+  i[ok] <- ast$at[id[ok]]
+  i
+}
+
 rc_tok <- function(ast, id) {
-  unname(ast$token[as.character(id)])
+  ast$v$token[rc_at(ast, id)]
 }
 
 rc_txt <- function(ast, id) {
-  unname(ast$text[as.character(id)])
+  ast$v$text[rc_at(ast, id)]
+}
+
+rc_parent <- function(ast, id) {
+  ast$v$parent[rc_at(ast, id)]
 }
 
 rc_line <- function(ast, id) {
-  unname(ast$line1[as.character(id)])
+  ast$v$line1[rc_at(ast, id)]
 }
 
 rc_col <- function(ast, id) {
-  unname(ast$col1[as.character(id)])
+  ast$v$col1[rc_at(ast, id)]
 }
 
 rc_end_line <- function(ast, id) {
-  unname(ast$line2[as.character(id)])
+  ast$v$line2[rc_at(ast, id)]
 }
 
 rc_end_col <- function(ast, id) {
-  unname(ast$col2[as.character(id)])
+  ast$v$col2[rc_at(ast, id)]
 }
 
 rc_is_function <- function(ast, id) {
