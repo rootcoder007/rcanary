@@ -2,24 +2,29 @@
 
 - **Rule:** `RC1003`
 - **Slug:** `sql-injection`
-- **CWE:** CWE-89
+- **CWE:** CWE-89, CWE-149, CWE-151
 - **Severity:** error
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-A value derived from an untrusted source is concatenated into a statement passed to a DBI query function.
+A value derived from an untrusted source is concatenated into a
+statement passed to a DBI query function.
+
+## Reported
+
+```
+DBI::dbGetQuery(con, paste0("SELECT * FROM t WHERE id = ", Sys.getenv("ID")))
+```
+
+## Not reported
+
+```
+DBI::dbGetQuery(con, "SELECT * FROM t WHERE id = ?", params = list(Sys.getenv("ID")))
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1003
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1003` in a comment on the line, or on the line above.
 

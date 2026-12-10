@@ -95,6 +95,7 @@ num <- function(x) as.integer(sub("CWE-", "", x))
 specs <- lapply(sort(list.files("dev/cwe/specs", "\\.spec$", full.names = TRUE)), parse_spec)
 used_ids <- unname(old_ids)
 claimed <- character()
+claim_slugs <- list()
 seen_slugs <- character()
 for (spec in specs) {
   fam <- spec$head$family
@@ -114,6 +115,7 @@ for (spec in specs) {
     if (!is.null(b$opts$also)) cwes <- unique(c(cwes, strsplit(b$opts$also, ",")[[1L]]))
     if (!length(cwes)) stop("no CWE for slug ", b$slug)
     claimed <- c(claimed, cwes)
+    for (cw in cwes) claim_slugs[[cw]] <- c(claim_slugs[[cw]], b$slug)
     first <- if (nrow(rows)) rows[1L, ] else NULL
     id <- old_ids[b$slug]
     if (is.na(id)) {
@@ -138,6 +140,7 @@ for (spec in specs) {
       paste0("Level: ", pick("level")), paste0("Precision: ", pick("precision")),
       paste0("Languages: ", paste(langs, collapse = ", ")),
       paste0("Engine: ", if (length(b$sink)) "taint" else "detect"),
+      if (!is.null(b$opts$profile)) paste0("Profile: ", b$opts$profile),
       if (!is.na(b$kind)) paste0("Kind: ", b$kind),
       if (length(b$sink)) paste0("Sink: ", paste(b$sink, collapse = "\n ")),
       if (length(b$sanitizer)) paste0("Sanitizer: ", paste(b$sanitizer, collapse = "\n ")),
@@ -181,6 +184,8 @@ refs <- vapply(seq_len(nrow(p)), function(i) {
          regmatches(txt, gregexpr("RC[0-9]{4}", txt))[[1L]])
   toks <- regmatches(txt, gregexpr("[a-z0-9]+(-[a-z0-9]+)+", txt))[[1L]]
   r <- c(r, intersect(toks, seen_slugs))
+  # An aggregate a rule claims directly resolves through that rule too.
+  r <- c(r, claim_slugs[[p$cwe[[i]]]])
   paste(unique(setdiff(r, p$cwe[[i]])), collapse = ",")
 }, "")
 tab <- data.frame(

@@ -1,0 +1,32 @@
+# RC8066: Improper Access Control Applied to Mirrored or Aliased Memory Regions
+
+- **Rule:** `RC8066`
+- **Slug:** `hdl-alias-bypasses-protection`
+- **CWE:** CWE-1257
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** verilog
+
+## What it reports
+
+Address decoder selecting a target using a subset of address bits
+(aliasing) while the protection/range check compares the full address
+(or different bits), so aliases bypass the check. Checked here:
+verilog.
+
+## Reported
+
+```
+sel = (addr[15:12] == 4'h2); prot_hit = (addr[31:12] == 20'h40002);
+```
+
+## Not reported
+
+```
+sel = (addr[31:12] == 20'h40002); prot_hit = (addr[31:12] == 20'h40002);
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC8066` in a comment on the line, or on the line above.
+

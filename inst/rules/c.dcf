@@ -248,7 +248,7 @@ Level: warning
 Precision: medium
 Languages: c, cpp
 Engine: detect
-Detect: c,cpp rc \bstrncpy\s*\(\s*(\w+)\s*,[^;]*;(?!\s*\1\s*\[[^\]]*\]\s*=)
+Detect: c,cpp rc (?s)\bstrncpy\s*\(\s*(\w+)\s*,[^;]*;(?!\s*\1\s*\[[^\]]*\]\s*=)(?:(?!\b\1\s*\[[^\]]*\]\s*=).){0,300}?\b(?:str\w+|\w*printf|puts|mkChar\w*|Rf_mkChar\w*)\s*\([^;]*\b\1\b
 Description: C/C++: strncpy(dst, src, n) not followed within the next 3 statements
  by an assignment dst[...] = '\0' or 0 (or by snprintf/strlcpy
  instead); also read()/fread()/memcpy into a char buffer later passed
@@ -1634,6 +1634,7 @@ Level: note
 Precision: low
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc \b(?:fork|getpwuid|strsep|memmem|timegm|_beginthread|CreateProcess[AW]?|GetModuleFileName[AW]?)\s*\( !! #\s*if(?:def|ndef)?\b[^\n]*(?:_WIN32|__unix__|__linux__|__APPLE__|_POSIX)
 Description: C/C++: calls to platform-specific functions (fork, sigaction, mmap,
  dlopen, getpwuid, strsep, strndup, memmem, timegm, getline, alloca,
@@ -2062,6 +2063,7 @@ Level: warning
 Precision: high
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc \b(?:exit|_exit|abort|srand|rand|random)\s*\(
  c,cpp rc \b(?:printf|puts|putchar)\s*\(
  c,cpp rc \bfprintf\s*\(\s*(?:stdout|stderr)\b
@@ -2140,6 +2142,7 @@ Level: warning
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \b1\s*:\s*(?:length|nrow|ncol|NROW|NCOL)\s*\(
  c,cpp rc \b(\w+)\s*=\s*\1\s*(?:\+\+|--)
  c,cpp rc \b(\w+)\s*\+\s*1\s*<\s*\1\b
@@ -2809,6 +2812,7 @@ Level: note
 Precision: low
 Languages: r, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \bsetClass\s*\(\s*"\s*"\s*,\s*(?:representation|slots)\s*\(\s*(?:[^(),]+(?:\([^()]*\))?\s*,\s*){30,}
  cpp rc (?s)\b(?:struct|class)\s+\w+\s*\{(?:[^{};]*;){31,}\s*\}
 Description: class/struct/S4 setClass/R6 with more than 30 members whose type is
@@ -2825,6 +2829,7 @@ Level: note
 Precision: high
 Languages: c, cpp, java, csharp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc (?m)^\s*(?:static\s+)?[\w*\s]+\b(\w+)\s*\([^;{)]*,\s*\.\.\.\s*\)\s*\{ !! __attribute__\s*\(\(\s*format
  java rc \b\w+\s*\.\.\.\s*\w+\s*\)\s*\{
  csharp rc \bparams\s+\w+\[\]\s+\w+
@@ -2861,6 +2866,7 @@ Level: note
 Precision: low
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc (?s)\b(\w+)\s*:(?!:).{0,300}?\bgoto\s+\1\s*;
 Description: goto (and setjmp/longjmp) outside a switch; forward goto to a cleanup
  label at function end is exempt Checked here: c, cpp.
@@ -2915,6 +2921,7 @@ Level: note
 Precision: low
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc \b\w+\s*\*\s*\*\s*\*\s*\w+
 Description: aggregate: pointer indirection depth >= 3 (int ***), struct nesting
  depth > 4, R nested list() literals or list-of-list structures deeper
@@ -2950,6 +2957,7 @@ Level: warning
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \breadBin\s*\((?![^)]*\bendian\s*=)[^)]*"\s*"[^)]*\)
  c,cpp rc \(\s*(?:int|long|unsigned)\s*\)\s*\(\s*\w+\s*\*\s*\)
 Description: C: pointer cast to int/long/unsigned (not intptr_t/uintptr_t),
@@ -2969,6 +2977,7 @@ Level: note
 Precision: low
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc \b(?:_mm\d*_\w+|__builtin_ia32_\w+|vld1q?_\w+)\s*\( !! #\s*if(?:def)?\b[^\n]*(?:__SSE|__AVX|__ARM_NEON|__x86_64__|__aarch64__)
  c,cpp rc \b(?:__asm__|asm)\s*(?:volatile\s*)?\(
 Description: inline asm, CPU intrinsics (immintrin.h, __builtin_ia32_*, arm_neon.h),
@@ -2989,6 +2998,7 @@ Level: note
 Precision: high
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp rc (?s)\bgoto\s+\w+\s*;(?:(?:(?!\n\}).)*?\bgoto\s+\w+\s*;){3}
 Description: more than 3 goto statements in one function (cleanup-label gotos
  counted) Checked here: c, cpp.
@@ -3004,6 +3014,7 @@ Level: note
 Precision: low
 Languages: c, cpp, java
 Engine: detect
+Profile: quality
 Detect: c,cpp,java rc (?s)\{\s*(?:int|double|long|char)\s+(\w+)\s*;(?:(?!\b\1\b).)*?\bfor\s*\([^)]*\)\s*\{[^{}]*\b\1\s*=[^{}]*\}(?:(?!\b\1\b)[^{}])*\}
 Description: local declared at function scope but used only inside one nested block
  (C/C++/Java); R package top-level object referenced by only one

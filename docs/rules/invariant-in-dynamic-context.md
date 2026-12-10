@@ -1,0 +1,33 @@
+# RC7017: Use of Invariant Value in Dynamically Changing Context
+
+- **Rule:** `RC7017`
+- **Slug:** `invariant-in-dynamic-context`
+- **CWE:** CWE-344
+- **Severity:** note
+- **Precision:** low
+- **Languages:** r, python, javascript, typescript, java, json
+
+## What it reports
+
+Environment-specific values hardcoded: literal absolute paths
+(/home/<user>, C:\\Users\\), literal hostnames/IPs for services, fixed
+salts/keys shared across deployments, DEBUG=True /
+NODE_ENV='development' in committed config. Checked here: r, python,
+javascript, typescript, java, json.
+
+## Reported
+
+```
+con <- dbConnect(Postgres(), host = "10.0.0.12")
+```
+
+## Not reported
+
+```
+con <- dbConnect(Postgres(), host = Sys.getenv("DB_HOST"))
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC7017` in a comment on the line, or on the line above.
+

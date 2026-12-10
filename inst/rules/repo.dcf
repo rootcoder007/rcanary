@@ -9,6 +9,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo absent (?i)(?:^|/)(?:ARCHITECTURE|DESIGN)(?:\.md|\.rst|\.txt)?$|(?:^|/)docs/(?:design|architecture)
 Description: no design document found: none of ARCHITECTURE.md, DESIGN.md,
  docs/design*, docs/architecture*, a vignette/doc page with an
@@ -28,6 +29,7 @@ Level: note
 Precision: low
 Languages: markdown
 Engine: detect
+Profile: quality
 Detect: markdown raw (?s)\A(?=.*^#)(?!.*(?i:data flow|control flow|initiali[sz]ation)).* && (?m)^#+\s*(?i:architecture|design)
 Description: design document exists but lacks sections on control flow, data flow,
  initialization, component relationships (heading keyword match)
@@ -55,6 +57,7 @@ Level: note
 Precision: low
 Languages: *
 Engine: detect
+Profile: quality
 Detect: * raw \A(?>(?:[ \t]*\n)*[^\n]*\S[^\n]*\n){1000}
 Description: source file with more than 1000 non-blank, non-comment lines
  (configurable) Checked here: *.
@@ -1070,6 +1073,7 @@ Level: note
 Precision: low
 Languages: r, python, c, cpp, java, javascript, typescript, go, bash, rust, php
 Engine: detect
+Profile: quality
 Detect: r,python,c,cpp,java,javascript,typescript,go,bash,rust,php raw (?m)^\t+\S[\s\S]*^ {2,}\S|^ {2,}\S[\s\S]*^\t+\S
 Description: mixed tabs and spaces for indentation within a file, trailing
  whitespace, indentation width differing from the file's majority
@@ -1093,6 +1097,7 @@ Level: note
 Precision: low
 Languages: r, python, c, cpp, java, javascript, typescript, go, bash, rust
 Engine: detect
+Profile: quality
 Detect: r,python,c,cpp,java,javascript,typescript,go,bash,rust raw \A(?![\s\S]{0,400}SPDX-License-Identifier)[\s\S]*\S
 Description: source file whose first comment block lacks the project prologue
  (default: SPDX-License-Identifier line; configurable regex) Checked
@@ -1180,6 +1185,7 @@ Level: warning
 Precision: low
 Languages: c, cpp, r
 Engine: detect
+Profile: quality
 Detect: c,cpp rc \b(?:gets|strcpy|strcat|sprintf|vsprintf|strtok|tmpnam|mktemp)\s*\(
  r rc \b(?:library|require)\s*\(\s*(?:XML|RCurl)\s*\)
 Description: configured deny-list of functions, packages and components (rcanary

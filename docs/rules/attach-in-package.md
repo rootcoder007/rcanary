@@ -5,21 +5,26 @@
 - **CWE:** CWE-710
 - **Severity:** warning
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-attach() puts a data frame or environment on the search path and shadows names.
+attach() puts a data frame or environment on the search path and
+shadows names.
+
+## Reported
+
+```
+f <- function(d) attach(d)
+```
+
+## Not reported
+
+```
+f <- function(d) with(d, a + b)
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC2003
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC2003` in a comment on the line, or on the line above.
 

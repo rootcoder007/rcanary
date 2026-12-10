@@ -5,21 +5,26 @@
 - **CWE:** CWE-710
 - **Severity:** note
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-library() or require() inside package code attaches a package that DESCRIPTION does not declare.
+library() or require() inside package code attaches a package that
+DESCRIPTION does not declare.
+
+## Reported
+
+```
+f <- function() library(dplyr)
+```
+
+## Not reported
+
+```
+f <- function() dplyr::filter(x, y)
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC2002
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC2002` in a comment on the line, or on the line above.
 

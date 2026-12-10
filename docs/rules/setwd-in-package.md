@@ -5,21 +5,26 @@
 - **CWE:** CWE-668
 - **Severity:** note
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-setwd() inside package code changes the process working directory and breaks other code.
+setwd() inside package code changes the process working directory and
+breaks other code.
+
+## Reported
+
+```
+f <- function() setwd("/tmp")
+```
+
+## Not reported
+
+```
+f <- function() withr::with_dir("/tmp", run())
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC2001
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC2001` in a comment on the line, or on the line above.
 

@@ -2,24 +2,28 @@
 
 - **Rule:** `RC1013`
 - **Slug:** `world-writable`
-- **CWE:** CWE-732
+- **CWE:** CWE-732, CWE-276
 - **Severity:** warning
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
 Sys.chmod() sets mode 0777, so every local user can write the file.
 
+## Reported
+
+```
+Sys.chmod("x", mode = "0777")
+```
+
+## Not reported
+
+```
+Sys.chmod("x", mode = "0600")
+```
+
 ## Suppress it
 
-```r
-# rcanary: ignore RC1013
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1013` in a comment on the line, or on the line above.
 

@@ -894,6 +894,7 @@ Level: note
 Precision: medium
 Languages: java
 Engine: detect
+Profile: quality
 Detect: java rc \b(?:Long|Integer|Double)\s+(\w+)\s*=\s*[^;]+;\s*for\s*\([^)]*\)\s*\{?\s*\1\s*\+=
 Description: boxed numeric types (Integer, Long, Double, object) used as loop
  accumulators or arithmetic operands inside loops; collections of boxed

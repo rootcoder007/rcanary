@@ -2,24 +2,29 @@
 
 - **Rule:** `RC1014`
 - **Slug:** `shiny-xss`
-- **CWE:** CWE-79
+- **CWE:** CWE-79, CWE-80, CWE-81, CWE-85, CWE-86, CWE-87
 - **Severity:** error
 - **Precision:** medium
+- **Languages:** r
 
 ## What it reports
 
-shiny::HTML() or htmltools::HTML() renders data from a request without escaping, which is cross-site scripting.
+shiny::HTML() or htmltools::HTML() renders data from a request without
+escaping, which is cross-site scripting.
+
+## Reported
+
+```
+server <- function(input, output) output$x <- renderUI(HTML(input$name))
+```
+
+## Not reported
+
+```
+server <- function(input, output) output$x <- renderUI(htmltools::htmlEscape(input$name))
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1014
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1014` in a comment on the line, or on the line above.
 

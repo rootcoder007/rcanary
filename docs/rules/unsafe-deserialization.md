@@ -5,21 +5,26 @@
 - **CWE:** CWE-502
 - **Severity:** error
 - **Precision:** medium
+- **Languages:** r
 
 ## What it reports
 
-readRDS(), load() or unserialize() is called on a path derived from untrusted input.
+readRDS(), load() or unserialize() is called on a path derived from
+untrusted input.
+
+## Reported
+
+```
+readRDS(commandArgs(TRUE)[1])
+```
+
+## Not reported
+
+```
+readRDS("model.rds")
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1005
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1005` in a comment on the line, or on the line above.
 

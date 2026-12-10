@@ -5,21 +5,26 @@
 - **CWE:** CWE-134
 - **Severity:** error
 - **Precision:** medium
+- **Languages:** c
 
 ## What it reports
 
-printf() or Rprintf() is called with a format string that is not a literal, so format specifiers from the data are interpreted.
+printf() or Rprintf() is called with a format string that is not a
+literal, so format specifiers from the data are interpreted.
+
+## Reported
+
+```
+void f(char *s) { printf(s); }
+```
+
+## Not reported
+
+```
+void f(char *s) { printf("%s", s); }
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC3004
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC3004` in a comment on the line, or on the line above.
 

@@ -1,0 +1,31 @@
+# RC5007: Buffer Under-read
+
+- **Rule:** `RC5007`
+- **Slug:** `buffer-underread`
+- **CWE:** CWE-127
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** c, cpp
+
+## What it reports
+
+Read via subscript s[i - k] / s[strlen(s) - 1] / *(p - 1), or a read
+loop decrementing a pointer (while (*p != c) p--), with no comparison
+against 0/start of buffer in the function Checked here: c, cpp.
+
+## Reported
+
+```
+while (*p != '/') p--;
+```
+
+## Not reported
+
+```
+while (p > path && *p != '/') p--;
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC5007` in a comment on the line, or on the line above.
+

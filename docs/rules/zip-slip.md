@@ -5,21 +5,27 @@
 - **CWE:** CWE-22
 - **Severity:** error
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-untar() or unzip() extracts an archive whose entry names are not validated, so a crafted archive can write outside the target directory.
+untar() or unzip() extracts an archive whose entry names are not
+validated, so a crafted archive can write outside the target
+directory.
+
+## Reported
+
+```
+untar(commandArgs(TRUE)[1], exdir = tempdir())
+```
+
+## Not reported
+
+```
+untar("data.tar", exdir = tempdir())
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1009
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1009` in a comment on the line, or on the line above.
 

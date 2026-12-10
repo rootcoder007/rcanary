@@ -282,7 +282,7 @@ python rc \brequest\.POST\s*\[ !! is_valid\s*\(
 bad: @PostMapping void add(@RequestBody User u) { repo.save(u); }
 good: @PostMapping void add(@Valid @RequestBody User u) { repo.save(u); }
 
-@ autoboxing-in-loop
+@ autoboxing-in-loop profile=quality
 java rc \b(?:Long|Integer|Double)\s+(\w+)\s*=\s*[^;]+;\s*for\s*\([^)]*\)\s*\{?\s*\1\s*\+=
 bad: Long sum = 0L; for (long v : a) sum += v;
 good: long sum = 0L; for (long v : a) sum += v;

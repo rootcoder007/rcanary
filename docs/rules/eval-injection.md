@@ -2,24 +2,30 @@
 
 - **Rule:** `RC1002`
 - **Slug:** `eval-injection`
-- **CWE:** CWE-95
+- **CWE:** CWE-95, CWE-94
 - **Severity:** error
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-A value derived from an untrusted source is passed to eval() or evalq(), allowing arbitrary code execution.
+A value derived from an untrusted source is passed to eval(),
+evalq(), or as the template of glue::glue(), glue::glue_data() or
+stringr::str_glue(), which evaluate the braces as R code.
+
+## Reported
+
+```
+eval(parse(text = readline()))
+```
+
+## Not reported
+
+```
+eval(quote(1 + 1))
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1002
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1002` in a comment on the line, or on the line above.
 

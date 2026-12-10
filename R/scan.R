@@ -14,6 +14,9 @@
 #' @param ignore Honour `# rcanary: ignore` comments. Defaults to `TRUE`.
 #' @param exclude_path Regular expression of paths to skip.
 #' @param quiet Suppress progress messages.
+#' @param quality Also run the code-quality rules (`profile == "quality"` in
+#'   [rcanary_rules()]): complexity, style, documentation and design checks
+#'   that report on most code bases. Rules named in `include` always run.
 #' @return A `rcanary_result`: a list with `findings`, `files`, `errors`,
 #'   `rules` and `checklist`. `checklist` lists the weaknesses no static
 #'   check can decide; they need confirmation by a person and are never
@@ -27,14 +30,15 @@
 #' @export
 rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
                          min_level = "note", ignore = TRUE,
-                         exclude_path = NULL, quiet = TRUE) {
+                         exclude_path = NULL, quiet = TRUE, quality = FALSE) {
   stopifnot(
     is.character(path), length(path) >= 1L, !anyNA(path),
     is.null(include) || is.character(include),
     is.null(exclude) || is.character(exclude),
     is.logical(ignore), length(ignore) == 1L, !is.na(ignore),
     is.null(exclude_path) || (is.character(exclude_path) && length(exclude_path) == 1L),
-    is.logical(quiet), length(quiet) == 1L, !is.na(quiet)
+    is.logical(quiet), length(quiet) == 1L, !is.na(quiet),
+    is.logical(quality), length(quality) == 1L, !is.na(quality)
   )
   min_level <- match.arg(min_level, c("note", "warning", "error"))
   level_rank <- c(note = 1L, warning = 2L, error = 3L)
@@ -106,7 +110,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   }
 
   ran <- rc_run_rules(path, root, exclude_path, ctx, errors, quiet,
-                      rules = include)
+                      rules = include, quality = quality)
   errors <- ran$errors
 
   findings <- rc_bind_findings(ctx)

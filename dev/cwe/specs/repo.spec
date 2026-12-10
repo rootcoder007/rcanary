@@ -2,27 +2,27 @@
 family: repo
 base: 7700
 
-@ missing-design-doc lang=r precision=low
+@ missing-design-doc lang=r precision=low profile=quality
 repo absent (?i)(?:^|/)(?:ARCHITECTURE|DESIGN)(?:\.md|\.rst|\.txt)?$|(?:^|/)docs/(?:design|architecture)
 bad: f <- function() 1
 good: ==> R/a.R <==¶f <- function() 1¶==> ARCHITECTURE.md <==¶# Architecture
 
-@ incomplete-design-doc lang=markdown file=ARCHITECTURE.md precision=low
+@ incomplete-design-doc lang=markdown file=ARCHITECTURE.md precision=low profile=quality
 markdown raw (?s)\A(?=.*^#)(?!.*(?i:data flow|control flow|initiali[sz]ation)).* && (?m)^#+\s*(?i:architecture|design)
 bad: # Architecture¶¶Components: parser, engine, report.
 good: # Architecture¶¶## Data flow¶Files go to the parser, then the engine.¶¶## Control flow¶The CLI drives one scan.¶¶## Initialization¶Rules load once.
 
-@ long-source-file lang=python precision=low
+@ long-source-file lang=python precision=low profile=quality
 * raw \A(?>(?:[ \t]*\n)*[^\n]*\S[^\n]*\n){1000}
 bad: x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1¶x = 1
 good: x = 1
 
-@ inconsistent-whitespace lang=r precision=low
+@ inconsistent-whitespace lang=r precision=low profile=quality
 r,python,c,cpp,java,javascript,typescript,go,bash,rust,php raw (?m)^\t+\S[\s\S]*^ {2,}\S|^ {2,}\S[\s\S]*^\t+\S
 bad: f <- function() {¶	x <- 1¶    y <- 2¶}
 good: f <- function() {¶  x <- 1¶  y <- 2¶}
 
-@ missing-file-prologue lang=r precision=low
+@ missing-file-prologue lang=r precision=low profile=quality
 r,python,c,cpp,java,javascript,typescript,go,bash,rust raw \A(?![\s\S]{0,400}SPDX-License-Identifier)[\s\S]*\S
 bad: f <- function() 1
 good: # SPDX-License-Identifier: MIT¶f <- function() 1
@@ -47,7 +47,7 @@ text,toml re (?mi)^\s*(?:pycrypto|nose|pyopenssl==0\.|python-jose)\b
 bad: Package: demo¶Imports: rgdal
 good: Package: demo¶Imports: sf
 
-@ prohibited-api lang=c precision=low
+@ prohibited-api lang=c precision=low profile=quality
 c,cpp rc \b(?:gets|strcpy|strcat|sprintf|vsprintf|strtok|tmpnam|mktemp)\s*\(
 r rc \b(?:library|require)\s*\(\s*(?:XML|RCurl)\s*\)
 bad: void f(char *d, const char *s) { strcpy(d, s); }

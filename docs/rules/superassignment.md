@@ -5,21 +5,26 @@
 - **CWE:** CWE-710
 - **Severity:** note
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-<<- writes to a variable in an enclosing environment, which makes behaviour depend on call order.
+<<- writes to a variable in an enclosing environment, which makes
+behaviour depend on call order.
+
+## Reported
+
+```
+f <- function() counter <<- 1
+```
+
+## Not reported
+
+```
+f <- function() counter <- 1
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC2004
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC2004` in a comment on the line, or on the line above.
 

@@ -5,21 +5,27 @@
 - **CWE:** CWE-94
 - **Severity:** error
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-A value derived from an untrusted source is passed to Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or inline::cfunction(), which compiles and runs arbitrary C++.
+A value derived from an untrusted source is passed to
+Rcpp::sourceCpp(), Rcpp::cppFunction(), Rcpp::evalCpp() or
+inline::cfunction(), which compiles and runs arbitrary C++.
+
+## Reported
+
+```
+Rcpp::cppFunction(readline())
+```
+
+## Not reported
+
+```
+Rcpp::cppFunction("int one() { return 1; }")
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1008
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1008` in a comment on the line, or on the line above.
 

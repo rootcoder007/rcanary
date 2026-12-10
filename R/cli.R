@@ -83,7 +83,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   opts <- list(
     format = "text", output = NULL, include = NULL, exclude = NULL,
     min_level = "note", ignore = TRUE, exclude_path = NULL,
-    exit_zero = FALSE, quiet = TRUE
+    exit_zero = FALSE, quiet = TRUE, quality = FALSE
   )
   paths <- character()
   i <- 1L
@@ -108,6 +108,9 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
       i <- i + 1L
     } else if (identical(arg, "--exit-zero")) {
       opts$exit_zero <- TRUE
+      i <- i + 1L
+    } else if (identical(arg, "--quality")) {
+      opts$quality <- TRUE
       i <- i + 1L
     } else if (identical(arg, "--verbose")) {
       opts$quiet <- FALSE
@@ -137,6 +140,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     rcanary_scan(
       paths,
       include = rc_split(opts$include),
+      quality = opts$quality,
       exclude = rc_split(opts$exclude),
       min_level = opts$min_level,
       ignore = opts$ignore,
@@ -207,6 +211,7 @@ rc_usage <- function() {
     "  --exclude-path REGEX                    skip paths matching REGEX\n",
     "  --no-ignore                             ignore '# rcanary: ignore' comments\n",
     "  --exit-zero                             exit 0 even with findings\n",
+    "  --quality                               also run the code-quality rules\n",
     "  --verbose                               print progress\n\n",
     "exit status: 0 clean, 1 findings, 2 usage error\n"
   )

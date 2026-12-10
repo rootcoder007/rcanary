@@ -5,21 +5,26 @@
 - **CWE:** CWE-918
 - **Severity:** error
 - **Precision:** medium
+- **Languages:** r
 
 ## What it reports
 
-The URL passed to httr or curl comes from request data, so the server can be made to reach internal addresses.
+The URL passed to httr or curl comes from request data, so the server
+can be made to reach internal addresses.
+
+## Reported
+
+```
+server <- function(input, output) httr::GET(input$url)
+```
+
+## Not reported
+
+```
+server <- function(input, output) httr::GET("https://api.example.org")
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1015
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1015` in a comment on the line, or on the line above.
 

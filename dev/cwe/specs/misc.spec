@@ -65,7 +65,7 @@ r rc \bR6Class\s*\([^)]*public\s*=\s*list\s*\([^)]*\b\w*(?i:password|secret|toke
 bad: class Session { public: std::string token; };
 good: class Session { private: std::string token; };
 
-@ static-mutable-member lang=cpp
+@ static-mutable-member lang=cpp profile=quality
 cpp rc \bclass\s+\w+\s*\{[^{}]*\bstatic\s+(?!const\b|constexpr\b)(?:int|long|double|bool|std::\w+|char\s*\*)\s+\w+\s*;
 java,csharp rc \bclass\s+\w+[^{]*\{[^{}]*\b(?:public|protected)\s+static\s+(?!final\b|readonly\b)(?:int|long|double|boolean|bool|String|string)\s+\w+\s*[;=]
 bad: class Cfg { public: static int level; };
@@ -78,23 +78,23 @@ cpp rc (?s)\bclass\s+(\w+)\s*\{\s*public\s*:\s*~\1\s*\(\s*\)\s*;.*?\b(?:class|st
 bad: struct Shape { virtual double area(); ~Shape(); };
 good: struct Shape { virtual double area(); virtual ~Shape(); };
 
-@ sql-excessive-joins lang=r
+@ sql-excessive-joins lang=r profile=quality
 r,python,java,sql re (?i)(?:\bJOIN\b[^;"']*){6}
 bad: dbGetQuery(con, "SELECT * FROM a JOIN b ON a.id = b.id JOIN c ON c.id = b.id JOIN d ON d.id = c.id JOIN e ON e.id = d.id JOIN f ON f.id = e.id JOIN g ON g.id = f.id")
 good: dbGetQuery(con, "SELECT * FROM a JOIN b ON a.id = b.id")
 
-@ multiple-concrete-inheritance lang=cpp precision=low
+@ multiple-concrete-inheritance lang=cpp precision=low profile=quality
 cpp rc \b(?:class|struct)\s+\w+\s*:\s*public\s+\w+\s*,\s*public\s+\w+\s*\{
 python rc (?m)^class\s+\w+\s*\(\s*(?!\w*(?:Mixin|ABC|Protocol)\b)\w+\s*,\s*(?!\w*(?:Mixin|ABC|Protocol)\b)\w+\s*\)\s*:
 bad: class D : public Socket, public Logger { };
 good: class D : public Socket { Logger log; };
 
-@ parent-refs-child lang=cpp
+@ parent-refs-child lang=cpp profile=quality
 cpp,java rc (?s)\bclass\s+(\w+)\s*\{(?:(?!\bclass\b)[^}])*?\b(\w+)\s*\*?\s*\w+\s*\([^)]*\)\s*;.*?\bclass\s+\2\s*(?::\s*public\s+|extends\s+)\1\b
 bad: class Shape { Circle *asCircle(); }; class Circle : public Shape {};
 good: class Shape { virtual double area(); }; class Circle : public Shape {};
 
-@ sql-nonsargable-predicate lang=sql
+@ sql-nonsargable-predicate lang=sql profile=quality
 sql,r,python,java re (?i)\bWHERE\s+(?:LOWER|UPPER|CAST|TRIM|DATE|YEAR)\s*\(\s*\w+
 sql,r,python,java re (?i)\bLIKE\s+'%
 bad: SELECT * FROM users WHERE LOWER(email) = ?;
@@ -105,7 +105,7 @@ cpp rc \bdelete\s+this\s*;
 bad: void Obj::release() { delete this; }
 good: void Obj::release() { refcount--; }
 
-@ sql-unbounded-range-scan lang=sql precision=low
+@ sql-unbounded-range-scan lang=sql precision=low profile=quality
 sql,r,python,java re (?i)\bSELECT\s+\*\s+FROM\s+\w+\s+WHERE\s+\w+\s*(?:>|<|BETWEEN)\s*[^;"']*(?:;|["'])(?<!LIMIT\s\d{1,9};)
 bad: SELECT * FROM events WHERE ts > ?;
 good: SELECT id FROM events WHERE ts > ? ORDER BY ts LIMIT 100;
@@ -115,12 +115,12 @@ cpp rc \bclass\s+(\w+)\s*\{[^{}]*\b\w+\s*\*\s*\w+\s*;[^{}]*~\1\s*\(\s*\)\s*\{\s*
 bad: class Buf { char *p; public: ~Buf() { delete[] p; } };
 good: class Buf { char *p; public: Buf(const Buf &) = delete; Buf &operator=(const Buf &) = delete; ~Buf() { delete[] p; } };
 
-@ too-many-indexes lang=sql
+@ too-many-indexes lang=sql profile=quality
 sql re (?is)(?:CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\b.*?){1}(?:CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+\1\b.*?){10}
 bad: CREATE INDEX i1 ON orders(a);¶CREATE INDEX i2 ON orders(b);¶CREATE INDEX i3 ON orders(c);¶CREATE INDEX i4 ON orders(d);¶CREATE INDEX i5 ON orders(e);¶CREATE INDEX i6 ON orders(f);¶CREATE INDEX i7 ON orders(g);¶CREATE INDEX i8 ON orders(h);¶CREATE INDEX i9 ON orders(i);¶CREATE INDEX i10 ON orders(j);¶CREATE INDEX i11 ON orders(k);
 good: CREATE INDEX i1 ON orders(a);¶CREATE INDEX i2 ON orders(b);
 
-@ foreign-member-access lang=r precision=low
+@ foreign-member-access lang=r precision=low profile=quality
 r rc \bsetMethod\s*\(\s*"\s*"\s*,\s*"\s*"\s*,\s*function\s*\(\s*(\w+)[^)]*\)\s*\1@\w+@
 python rc \b(?!self\b)\w+\._(?!_)\w+\b(?=[^\n]*\bdef\b)|\bdef\s+\w+\s*\(\s*self\s*,\s*(\w+)\s*\)\s*:[^\n]*\b\2\._(?!_)\w+
 bad: setMethod("total", "Cart", function(x) x@acct@balance)
@@ -165,7 +165,7 @@ sink: base::get:1
 bad: $name = $_GET["v"]; echo $$name;
 good: $allowed = ["a" => $a]; echo $allowed[$_GET["v"]] ?? "";
 
-@ sql-routine-many-tables lang=sql precision=low
+@ sql-routine-many-tables lang=sql precision=low profile=quality
 sql re (?is)\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:PROCEDURE|FUNCTION|TRIGGER)\b(?:(?!\bEND\b).)*?(?:\b(?:FROM|JOIN|INTO|UPDATE)\s+\w+(?:(?!\bEND\b).)*?){8}
 bad: CREATE PROCEDURE p AS SELECT * FROM a JOIN b ON 1=1 JOIN c ON 1=1 JOIN d ON 1=1 JOIN e ON 1=1 JOIN f ON 1=1 JOIN g ON 1=1 JOIN h ON 1=1;
 good: CREATE PROCEDURE p AS SELECT * FROM a JOIN b ON 1=1;

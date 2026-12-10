@@ -1,0 +1,33 @@
+# RC6005: Authentication Bypass by Alternate Name
+
+- **Rule:** `RC6005`
+- **Slug:** `auth-alternate-name`
+- **CWE:** CWE-289
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** python, javascript, typescript
+
+## What it reports
+
+Auth decision on a name compared case-sensitively or un-normalised: if
+path/username compared with == / startsWith / location prefix without
+lower()/normalize()/realpath; nginx location ~ (case-sensitive)
+protecting paths on case-insensitive backends. Checked here: python,
+javascript, typescript.
+
+## Reported
+
+```
+if path.startswith("/admin"): require_login()
+```
+
+## Not reported
+
+```
+if os.path.normpath(path).lower().startswith("/admin"): require_login()
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC6005` in a comment on the line, or on the line above.
+

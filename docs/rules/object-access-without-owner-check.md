@@ -1,0 +1,32 @@
+# RC4195: Incorrect Authorization
+
+- **Rule:** `RC4195`
+- **Slug:** `object-access-without-owner-check`
+- **CWE:** CWE-863
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** r
+
+## What it reports
+
+authorization that checks the wrong thing: authentication-only guard
+(!is.null(user)) before admin sinks, role taken from request, ||
+between required checks, object fetched by request id with no
+owner/tenant filter (IDOR) Checked here: r.
+
+## Reported
+
+```
+dbGetQuery(con, "SELECT * FROM docs WHERE id=?", list(req$args$id))
+```
+
+## Not reported
+
+```
+dbGetQuery(con, "SELECT * FROM docs WHERE id=? AND owner=?", list(req$args$id, req$user))
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC4195` in a comment on the line, or on the line above.
+

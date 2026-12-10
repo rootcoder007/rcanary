@@ -217,6 +217,7 @@ Level: note
 Precision: medium
 Languages: cpp, java, csharp
 Engine: detect
+Profile: quality
 Detect: cpp rc \bclass\s+\w+\s*\{[^{}]*\bstatic\s+(?!const\b|constexpr\b)(?:int|long|double|bool|std::\w+|char\s*\*)\s+\w+\s*;
  java,csharp rc \bclass\s+\w+[^{]*\{[^{}]*\b(?:public|protected)\s+static\s+(?!final\b|readonly\b)(?:int|long|double|boolean|bool|String|string)\s+\w+\s*[;=]
 Description: non-const/non-final static data member in a class that is not a
@@ -252,6 +253,7 @@ Level: note
 Precision: low
 Languages: r, python, java, sql
 Engine: detect
+Profile: quality
 Detect: r,python,java,sql re (?i)(?:\bJOIN\b[^;"']*){6}
 Description: parse SQL string literals passed to
  DBI::dbGetQuery/dbExecute/cursor.execute/JDBC and .sql files; count
@@ -268,6 +270,7 @@ Level: note
 Precision: low
 Languages: cpp, python
 Engine: detect
+Profile: quality
 Detect: cpp rc \b(?:class|struct)\s+\w+\s*:\s*public\s+\w+\s*,\s*public\s+\w+\s*\{
  python rc (?m)^class\s+\w+\s*\(\s*(?!\w*(?:Mixin|ABC|Protocol)\b)\w+\s*,\s*(?!\w*(?:Mixin|ABC|Protocol)\b)\w+\s*\)\s*:
 Description: class with more than one base whose definition is concrete (C++: base
@@ -285,6 +288,7 @@ Level: note
 Precision: high
 Languages: cpp, java
 Engine: detect
+Profile: quality
 Detect: cpp,java rc (?s)\bclass\s+(\w+)\s*\{(?:(?!\bclass\b)[^}])*?\b(\w+)\s*\*?\s*\w+\s*\([^)]*\)\s*;.*?\bclass\s+\2\s*(?::\s*public\s+|extends\s+)\1\b
 Description: base class body (methods/members) references a type name that the
  scanned hierarchy shows derives from that base Checked here: cpp,
@@ -301,6 +305,7 @@ Level: note
 Precision: medium
 Languages: sql, r, python, java
 Engine: detect
+Profile: quality
 Detect: sql,r,python,java re (?i)\bWHERE\s+(?:LOWER|UPPER|CAST|TRIM|DATE|YEAR)\s*\(\s*\w+
  sql,r,python,java re (?i)\bLIKE\s+'%
 Description: WHERE/JOIN predicates that cannot use an index: leading-wildcard LIKE
@@ -333,6 +338,7 @@ Level: note
 Precision: low
 Languages: sql, r, python, java
 Engine: detect
+Profile: quality
 Detect: sql,r,python,java re (?i)\bSELECT\s+\*\s+FROM\s+\w+\s+WHERE\s+\w+\s*(?:>|<|BETWEEN)\s*[^;"']*(?:;|["'])(?<!LIMIT\s\d{1,9};)
 Description: range predicate (BETWEEN, <, >, LIKE 'x%') on a column with no
  LIMIT/pagination and no other selective equality predicate Checked
@@ -365,6 +371,7 @@ Level: note
 Precision: medium
 Languages: sql
 Engine: detect
+Profile: quality
 Detect: sql re (?is)(?:CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\b.*?){1}(?:CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+\1\b.*?){10}
 Description: count CREATE INDEX statements per table across schema/migration files;
  flag > 10 Checked here: sql.
@@ -391,6 +398,7 @@ Level: note
 Precision: low
 Languages: r, python
 Engine: detect
+Profile: quality
 Detect: r rc \bsetMethod\s*\(\s*"\s*"\s*,\s*"\s*"\s*,\s*function\s*\(\s*(\w+)[^)]*\)\s*\1@\w+@
  python rc \b(?!self\b)\w+\._(?!_)\w+\b(?=[^\n]*\bdef\b)|\bdef\s+\w+\s*\(\s*self\s*,\s*(\w+)\s*\)\s*:[^\n]*\b\2\._(?!_)\w+
 Description: method of class A reads/writes a data member of an object of a
@@ -521,6 +529,7 @@ Level: note
 Precision: low
 Languages: sql
 Engine: detect
+Profile: quality
 Detect: sql re (?is)\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:PROCEDURE|FUNCTION|TRIGGER)\b(?:(?!\bEND\b).)*?(?:\b(?:FROM|JOIN|INTO|UPDATE)\s+\w+(?:(?!\bEND\b).)*?){8}
 Description: CREATE PROCEDURE/FUNCTION/TRIGGER body referencing more distinct
  tables/views (FROM/JOIN/INTO/UPDATE targets) than a configurable

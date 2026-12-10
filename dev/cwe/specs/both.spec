@@ -174,7 +174,7 @@ r rc \b(\w+)\s*<-\s*(?:options|par|setwd|Sys\.setenv|Sys\.setlocale)\s*\([^\n]*;
 bad: old <- options(warn = 2); run(); options(old)
 good: old <- options(warn = 2); on.exit(options(old), add = TRUE); run()
 
-@ platform-inconsistent-call
+@ platform-inconsistent-call profile=quality
 r rc \bparallel::mclapply\s*\( !! \.Platform\$OS\.type|Sys\.info
 r rc \b(?:shell|shell\.exec|file\.symlink)\s*\( !! \.Platform\$OS\.type
 c,cpp rc \b(?:strerror_r|vfork|_snprintf|strndup|stpcpy|memmem|getline)\s*\( !! #\s*if(?:def|ndef)?\b[^\n]*(?:_WIN32|__unix__|__linux__|__APPLE__)

@@ -2,24 +2,29 @@
 
 - **Rule:** `RC1012`
 - **Slug:** `insecure-tempfile`
-- **CWE:** CWE-377
+- **CWE:** CWE-377, CWE-379
 - **Severity:** warning
 - **Precision:** high
+- **Languages:** r
 
 ## What it reports
 
-tempfile() writes into a shared or attacker-controlled directory; use the default tempdir() or a directory with restrictive permissions.
+tempfile() writes into a shared or attacker-controlled directory; use
+the default tempdir() or a directory with restrictive permissions.
+
+## Reported
+
+```
+tempfile(tmpdir = "/tmp")
+```
+
+## Not reported
+
+```
+tempfile()
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1012
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1012` in a comment on the line, or on the line above.
 

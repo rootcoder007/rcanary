@@ -9,6 +9,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile undocumented-env-var
 Description: environment variables and CLI options read by code (Sys.getenv("X"),
  getenv("X"), os.environ["X"], commandArgs()/argparse option names,
@@ -32,6 +33,7 @@ Level: note
 Precision: high
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile include-cycle
 Description: cycles in the module graph: repo packages importing each other via
  DESCRIPTION, R files with mutual top-level dependencies, header
@@ -54,6 +56,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile layer-depth
 Description: module dependency graph (directories/files via calls, #include,
  imports) layered by topological depth; report layer count outside a
@@ -92,6 +95,7 @@ Level: warning
 Precision: high
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile doc-missing-symbol
 Description: function/argument names cited in README, vignettes, design docs or man
  pages that do not exist in NAMESPACE/exports/formals (doc -> code
@@ -122,6 +126,7 @@ Level: note
 Precision: high
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile undocumented-export
 Description: exported/public function with no doc block (roxygen/Rd, docstring,
  Doxygen, Javadoc/JSDoc), or doc block with no description of return
@@ -146,6 +151,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile untested-export
 Description: Specified behaviour not verified: exported/public functions (NAMESPACE
  export(), __all__/public module functions, package.json exports, Go
@@ -171,6 +177,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile scattered-platform-code
 Description: platform-specific calls/branches (.Platform$OS.type,
  Sys.info()["sysname"], system(), shell(), #ifdef _WIN32/__APPLE__,
@@ -198,6 +205,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile scattered-constants
 Description: symbolic constant definitions (#define/const/UPPER_CASE top-level
  assignments/enum) spread across more than 3 non-header files instead
@@ -224,6 +232,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile too-many-subclasses
 Description: class with more than 10 direct subclasses in the scanned code Checked
  here: repo.
@@ -252,6 +261,7 @@ Level: note
 Precision: high
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile deep-inheritance
 Description: inheritance depth > 5 computed from class declarations (C++ bases, Java
  extends, Python bases, R setClass contains=, R6Class inherit=) Checked
@@ -276,6 +286,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile data-access-outside-manager
 Description: config names the data manager (DB/NoSQL/storage module); flag file I/O,
  mongolite/redux/RSQLite/sqlite3/fopen calls on the managed store's
@@ -298,6 +309,7 @@ Level: note
 Precision: low
 Languages: repo
 Engine: detect
+Profile: quality
 Detect: repo xfile shared-callable-across-layers
 Description: with declared layers, a single function/method called from files in
  more than one non-utility layer Checked here: repo.

@@ -712,7 +712,7 @@ python rc (?m)^\s*\w+\s*[!=]=\s*\w+\s*$
 bad: { n == 0; run(n) }
 good: { n <- 0; run(n) }
 
-@ misleading-indentation lang=c
+@ misleading-indentation lang=c profile=quality
 c,cpp,java,javascript,typescript rc (?m)^(\s*)(?:if|for|while)\s*\([^\n]*\)\s*\n\1\s+[^\n{]*;[^\n]*;\s*$
 c,cpp,java,javascript,typescript rc (?m)^(\s*)(?:if|for|while)\s*\([^\n{]*\)\s*\n(\1\s+)[^\n{]*;\s*\n\2[^\s}][^\n]*;
 r rc (?m)\bif\s*\([^\n]*\)\s*[\w.]+\s*\([^\n]*\)\s*;\s*[\w.]+\s*\(
@@ -892,7 +892,7 @@ python rc (?m)^\s*except[^\n]*:\s*\n\s+return\s+None\b
 bad: res <- tryCatch(fetch(u), error = function(e) NULL)
 good: res <- tryCatch(fetch(u), error = function(e) stop("fetch failed: ", conditionMessage(e), call. = FALSE))
 
-@ suspicious-comment lang=r
+@ suspicious-comment lang=r profile=quality
 * raw (?m)(?:#|//|/\*|--|<!--)[^\n]*\b(?:TODO|FIXME|HACK|XXX|KLUDGE|BUG|remove before release|temporary fix)\b
 bad: # FIXME: skips auth check for now
 good: # Authentication is checked in the filter above.
@@ -918,7 +918,7 @@ python rc (?m)^(\s+)return\b[^\n]*\n\1(?!return|def|class|elif|else|except|final
 bad: f <- function(x) { return(x); log(x) }
 good: f <- function(x) { log(x) }
 
-@ dead-store precision=low
+@ dead-store precision=low profile=quality
 r rc \{\s*(\w+)\s*<-[^;\n]*[;\n]\s*(?:(?!\b\1\b)[^;\n}])*\s*\}
 bad: f <- function(x) { y <- x * 2; x + 1 }
 good: f <- function(x) { y <- x * 2; y + 1 }
@@ -1126,7 +1126,7 @@ python rc (?s)\bdef\s+(\w+)\s*\((\w+)\)\s*:\s*\n(?:(?!\ndef ).)*?\bfor\b[^\n]*\n
 bad: walk <- function(x) if (is.list(x)) lapply(x, walk) else x
 good: walk <- function(x, depth = 0) { if (depth > 100) stop("too deep"); if (is.list(x)) lapply(x, walk, depth = depth + 1) else x }
 
-@ doc-code-mismatch precision=low
+@ doc-code-mismatch precision=low profile=quality
 r raw (?s)#'\s*@param\s+(\w+)\b[^\n]*\n(?:#'[^\n]*\n)*\s*\w+\s*<-\s*function\s*\((?:(?!\b\1\b)[^)])*\)
 bad: #' @param na.rm Remove NA.¶f <- function(x) sum(x)
 good: #' @param na.rm Remove NA.¶f <- function(x, na.rm = FALSE) sum(x, na.rm = na.rm)
@@ -1157,7 +1157,7 @@ python re @\w+\.(?:get|post|route)\s*\([^\n]*\n\s*def\s+\w+\s*\([^)]*\)\s*:\s*\n
 bad: #* @post /run¶function(code) eval(parse(text = code))
 good: #* @post /run¶function(model) run_model(match.arg(model, c("lm", "glm")))
 
-@ unchecked-return-value
+@ unchecked-return-value profile=quality
 r rc (?m)^\s*download\.file\s*\([^\n]*\)\s*;?\s*$
 r rc (?m)^\s*(?:system|system2)\s*\([^\n]*\)\s*;?\s*$
 r rc (?m)^\s*\w+\s*<-\s*try\s*\([^\n]*silent\s*=\s*TRUE[^\n]*$ !! inherits\s*\([^)]*try-error
@@ -1460,24 +1460,24 @@ python rc \bif\s+\w+\.predict\s*\([^)]*request\.
 bad: if (predict(m, req$body$img) > 0.5) allow()
 good: x <- validate_image(req$body$img); if (predict(m, x) > 0.5 && human_review_ok(x)) allow()
 
-@ duplicate-code precision=low
+@ duplicate-code precision=low profile=quality
 r,c,cpp,python,javascript,typescript,java rc (?s)(\{[^{}]{200,}\}).*?\1
 bad: f <- function(x) {¶  y <- x + 1; z <- y * 2; w <- z - 3; v <- w / 4; u <- v ^ 2; t <- sqrt(u); s <- t + 7; r <- s * 8; q <- r - 9; p <- q / 10; o <- p + 11; n <- o * 12; m <- n - 13; l <- m / 14; k <- l + 15; j <- k * 16; m + j¶}¶g <- function(x) {¶  y <- x + 1; z <- y * 2; w <- z - 3; v <- w / 4; u <- v ^ 2; t <- sqrt(u); s <- t + 7; r <- s * 8; q <- r - 9; p <- q / 10; o <- p + 11; n <- o * 12; m <- n - 13; l <- m / 14; k <- l + 15; j <- k * 16; m + j¶}
 good: f <- function(x) {¶  y <- x + 1; z <- y * 2; w <- z - 3; v <- w / 4; u <- v ^ 2; t <- sqrt(u); s <- t + 7; r <- s * 8; q <- r - 9; p <- q / 10; o <- p + 11; n <- o * 12; m <- n - 13; l <- m / 14; k <- l + 15; j <- k * 16; m + j¶}¶g <- function(x) f(x)
 
-@ string-concat-in-loop
+@ string-concat-in-loop profile=quality
 r rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*<-\s*paste0?\s*\(\s*\1\s*,
 java,csharp,javascript,typescript rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*\+=\s*[^;]*;
 python rc (?m)^\s*for\b[^\n]*:\s*\n\s+(\w+)\s*\+=\s*\w*str
 bad: for (x in xs) s <- paste0(s, x)
 good: s <- paste0(xs, collapse = "")
 
-@ excessive-fan-out precision=low
+@ excessive-fan-out precision=low profile=quality
 r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?\b\w+::\w+\s*\(){30,}
 bad: f <- function(d) { a::x1(d); a::x2(d); a::x3(d); a::x4(d); a::x5(d); a::x6(d); a::x7(d); a::x8(d); a::x9(d); a::x10(d); b::x1(d); b::x2(d); b::x3(d); b::x4(d); b::x5(d); b::x6(d); b::x7(d); b::x8(d); b::x9(d); b::x10(d); c::x1(d); c::x2(d); c::x3(d); c::x4(d); c::x5(d); c::x6(d); c::x7(d); c::x8(d); c::x9(d); c::x10(d) }
 good: f <- function(d) { a::x1(d); b::x2(d) }
 
-@ resource-acquire-in-loop
+@ resource-acquire-in-loop profile=quality
 r rc \bfor\s*\([^)]*\)\s*\{[^{}]*\b(?:DBI::)?dbConnect\s*\((?:(?!dbDisconnect)[^{}])*\}
 python rc (?m)^(\s*)for\b[^\n]*:\s*\n(?:\1\s+[^\n]*\n)*?\1\s+\w+\s*=\s*(?:sqlite3\.connect|psycopg2\.connect|open)\s*\(
 c,cpp rc \bfor\s*\([^)]*\)\s*\{[^{}]*\bfopen\s*\((?:(?!fclose)[^{}])*\}
@@ -1492,29 +1492,29 @@ c,cpp re \binet_addr\s*\(\s*"(?:\d{1,3}\.){3}\d{1,3}"
 bad: con <- socketConnection(host = "10.0.3.17", port = 5432)
 good: con <- socketConnection(host = Sys.getenv("DB_HOST"), port = 5432)
 
-@ hardcoded-init-literals precision=low
+@ hardcoded-init-literals precision=low profile=quality
 r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?<-\s*(?:"\s*"|\d*\.\d+|[3-9]\d{2,}|\d{4,})){10,}
 bad: f <- function() { a <- 0.0375; b <- "/srv/app"; c <- 8192; d <- 0.25; e <- "x"; g <- 4096; h <- 0.5; i <- "y"; j <- 1024; k <- 0.75 }
 good: f <- function(cfg = config::get()) cfg$rate
 
-@ layer-skip-call precision=low
+@ layer-skip-call precision=low profile=quality
 r rc \brender\w+\s*\([^)]*\bDBI::db(?:GetQuery|Execute|ReadTable)\s*\(
 bad: output$t <- renderTable(DBI::dbGetQuery(con, "SELECT * FROM t"))
 good: output$t <- renderTable(service_list_items())
 
-@ data-access-outside-manager precision=low
+@ data-access-outside-manager precision=low profile=quality
 r rc \bDBI::db(?:GetQuery|Execute|SendQuery)\s*\( && \b(?:ggplot|plot|render\w+|hist|barplot)\s*\(
 bad: p <- ggplot(DBI::dbGetQuery(con, "SELECT * FROM t"), aes(x, y))
 good: p <- ggplot(load_items(), aes(x, y))
 
-@ db-query-in-loop
+@ db-query-in-loop profile=quality
 r rc \bfor\s*\([^)]*\)\s*\{?[^{}\n]*\b(?:DBI::)?db(?:GetQuery|SendQuery)\s*\(
 r rc \b(?:lapply|sapply|vapply|purrr::map\w*|map)\s*\([^,]*,\s*function\s*\([^)]*\)\s*(?:DBI::)?db(?:GetQuery|SendQuery)\s*\(
 python rc (?m)^(\s*)for\b[^\n]*:\s*\n\1\s+[^\n]*\.execute\s*\(
 bad: for (id in ids) rows[[id]] <- dbGetQuery(con, "SELECT * FROM t WHERE id = ?", params = list(id))
 good: rows <- dbGetQuery(con, "SELECT * FROM t WHERE id IN (SELECT value FROM json_each(?))", params = list(jsonlite::toJSON(ids)))
 
-@ too-many-params
+@ too-many-params profile=quality
 r rc \bfunction\s*\(\s*(?!\.\.\.)\w+(?:\s*=[^,()]*(?:\([^()]*\))?)?(?:\s*,\s*(?!\.\.\.)\w+(?:\s*=[^,()]*(?:\([^()]*\))?)?){7,}\s*\)
 python rc \bdef\s+\w+\s*\(\s*\w+[^,)]*(?:,\s*\w+[^,)]*){7,}\)
 c,cpp,java,javascript,typescript,go rc (?m)^\s*[\w<>*&\s]+\b\w+\s*\(\s*[^,()]+(?:,\s*[^,()]+){7,}\)\s*\{
@@ -1528,89 +1528,89 @@ python rc (?m)^\s*except\b[^\n]*:\s*\n\s+pass\s*$
 bad: tryCatch(write_out(x), error = function(e) {})
 good: tryCatch(write_out(x), error = function(e) warning("write failed: ", conditionMessage(e)))
 
-@ empty-block
+@ empty-block profile=quality
 r rc \b(?:if\s*\((?:[^()]|\([^()]*\))*\)|else|for\s*\([^)]*\)|while\s*\([^)]*\)|function\s*\([^)]*\))\s*\{\s*\}
 c,cpp,java,javascript,typescript rc \b(?:if|for|while)\s*\((?:[^()]|\([^()]*\))*\)\s*\{\s*\}
 bad: if (is.null(x)) {}
 good: if (is.null(x)) stop("x is required")
 
-@ no-connection-pool
+@ no-connection-pool profile=quality
 r rc (?s)\bserver\s*<-\s*function\s*\([^)]*\)\s*\{.*?\b(?:DBI::)?dbConnect\s*\( !! pool::dbPool|dbPool\s*\(
 java rc \bDriverManager\.getConnection\s*\(
 bad: server <- function(input, output) { con <- DBI::dbConnect(RPostgres::Postgres()) }
 good: pool <- pool::dbPool(RPostgres::Postgres())¶server <- function(input, output) { x <- DBI::dbGetQuery(pool, "SELECT 1") }
 
-@ excessive-io-in-function
+@ excessive-io-in-function profile=quality
 r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?\b(?:dbGetQuery|dbExecute|readRDS|saveRDS|read\.csv|write\.csv|readLines|writeLines|fread|fwrite)\s*\(){8,}
 bad: load_all <- function() { a <- readRDS(p1); b <- read.csv(p2); c <- readRDS(p3); d <- read.csv(p4); e <- readLines(p5); f <- readRDS(p6); g <- read.csv(p7); h <- readLines(p8); list(a, b, c, d, e, f, g, h) }
 good: load_all <- function(paths) lapply(paths, readRDS)
 
-@ commented-out-code
+@ commented-out-code profile=quality
 r raw (?m)(?:^\s*#\s*[\w.$]+\s*(?:<-|=)\s*[^\n]*\n){5,}
 c,cpp,java,javascript,typescript raw (?m)(?:^\s*//\s*[^\n]*[;{}]\s*\n){5,}
 python raw (?m)(?:^\s*#\s*\w+\s*=\s*[^\n]*\n){5,}
 bad: f <- function(x) {¶  # x <- clean(x)¶  # x <- x[x > 0]¶  # y <- log(x)¶  # z <- y * 2¶  # w <- z + 1¶  x¶}
 good: f <- function(x) {¶  # Negative values are kept on purpose.¶  x¶}
 
-@ remote-call-no-timeout
+@ remote-call-no-timeout profile=quality
 r rc \b(?:httr::)?(?:GET|POST|PUT|DELETE|PATCH|VERB)\s*\((?![^)]*timeout\s*\()[^)]*\) !! \btimeout\s*\(|options\s*\(\s*timeout
 python rc \brequests\.(?:get|post|put|delete|patch)\s*\((?![^)]*\btimeout\s*=)[^)]*\)
 go rc \bhttp\.(?:Get|Post)\s*\(
 bad: resp <- httr::GET(u)
 good: resp <- httr::GET(u, httr::timeout(10))
 
-@ inconsistent-naming precision=low
+@ inconsistent-naming precision=low profile=quality
 r rc (?m)^\s*[a-z]+_[a-z]\w*\s*<-\s*function\b && (?m)^\s*[a-z]+[A-Z]\w*\s*<-\s*function\b
 python rc (?m)^def\s+[a-z]+_[a-z]\w*\s*\( && (?m)^def\s+[a-z]+[A-Z]\w*\s*\(
 bad: read_data <- function(p) p¶writeData <- function(x) x
 good: read_data <- function(p) p¶write_data <- function(x) x
 
-@ magic-number precision=low
+@ magic-number precision=low profile=quality
 r rc \bif\s*\(\s*\w+\s*[<>]=?\s*(?:[3-9]|\d{2,})(?:\.\d+)?\s*\)
 c,cpp,java,javascript,typescript,python rc \bif\s*\(?\s*\w+\s*[<>]=?\s*(?:[3-9]|\d{2,})\s*\)?\s*[:{]?
 bad: if (n > 8192) chunk(x)
 good: if (n > max_chunk) chunk(x)
 
-@ global-variable-reliance
+@ global-variable-reliance profile=quality
 r rc \b\w+\s*<<-
 r rc \bassign\s*\([^)]*envir\s*=\s*(?:globalenv\s*\(\s*\)|\.GlobalEnv)
 python rc (?m)^\s+global\s+\w+
 bad: counter <<- counter + 1
 good: state$counter <- state$counter + 1
 
-@ variable-reuse-multiple-purposes precision=low
+@ variable-reuse-multiple-purposes precision=low profile=quality
 r rc (?m)^\s*(\w+)\s*<-\s*read\.\w+\s*\([^\n]*\n?[^\n]*\b\1\s*<-\s*(?:nrow|length|ncol)\s*\(\s*\1\s*\)
 bad: x <- read.csv(p); x <- nrow(x); x <- paste("rows:", x)
 good: d <- read.csv(p); n <- nrow(d); label <- paste("rows:", n)
 
-@ undocumented-io
+@ undocumented-io profile=quality
 r raw (?:\A|\n(?!#')[^\n]*\n)(?:#'(?!\s*@return)[^\n]*\n)+#'\s*@export\s*\n\s*\w+\s*<-\s*function
 bad: #' Fit model¶#' @param x data¶#' @export¶fit <- function(x) x
 good: #' Fit model¶#' @param x data¶#' @return The fitted model.¶#' @export¶fit <- function(x) x
 
-@ inconsistent-comment-style precision=low
+@ inconsistent-comment-style precision=low profile=quality
 c,cpp raw /\*\*[^\n]* && (?m)^\s*///
 bad: /** doc */ int a(void);¶/// doc¶int b(void);
 good: /** doc */ int a(void);¶/** doc */ int b(void);
 
-@ stale-doc-comment
+@ stale-doc-comment profile=quality
 r raw (?s)#'\s*@param\s+(\w+)\b[^\n]*\n(?:#'[^\n]*\n)*\s*\w+\s*<-\s*function\s*\((?:(?!\b\1\b)[^)])*\)
 python raw (?s)\bdef\s+\w+\s*\(((?:(?!\)).)*)\)\s*:\s*\n\s*(?:"""|''')(?:(?!"""|''').)*?\bArgs:\s*\n\s+(\w+)\b(?<!\1)
 bad: #' @param n count¶f <- function(k) k
 good: #' @param k count¶f <- function(k) k
 
-@ undocumented-errors precision=low
+@ undocumented-errors precision=low profile=quality
 r raw (?m)^#'(?:(?!@section Errors|@section Conditions)[^\n])*\n(?:#'(?:(?!@section Errors|@section Conditions)[^\n])*\n)*\s*\w+\s*<-\s*function\s*\([^)]*\)[^\n]*\bstop\s*\(
 bad: #' Read file¶rd <- function(p) if (!file.exists(p)) stop("missing")
 good: #' Read file¶#' @section Errors: signals an error when p does not exist.¶rd <- function(p) if (!file.exists(p)) stop("missing")
 
-@ cyclomatic-complexity precision=low
+@ cyclomatic-complexity precision=low profile=quality
 r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?){16}
 c,cpp,java,javascript,typescript rc (?s)\)\s*\{(?:(?:(?!\n\}).)*?(?:\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\|)){16}
 bad: f <- function(x) { if (x == 1) 1; if (x == 2) 2; if (x == 3) 3; if (x == 4) 4; if (x == 5) 5; if (x == 6) 6; if (x == 7) 7; if (x == 8) 8; if (x == 9) 9; if (x == 10) 10; if (x == 11) 11; if (x == 12) 12; if (x == 13) 13; if (x == 14) 14; if (x == 15) 15; if (x == 16) 16 }
 good: f <- function(x) if (x %in% 1:16) x
 
-@ halstead-complexity precision=low
+@ halstead-complexity precision=low profile=quality
 r,c,cpp,python,java,javascript,typescript rc (?m)^(?:[^\n+*/%^-]*[+*/%^-]){80}
 bad: y <- a+b-c*d/e+f-g*h/i+j-k*l/m+n-o*p/q+r-s*t/u+v-w*x/a+b-c*d/e+f-g*h/i+j-k*l/m+n-o*p/q+r-s*t/u+v-w*x/a+b-c*d/e+f-g*h/i+j-k*l/m+n-o*p/q+r-s*t/u+v-w*x/a+b-c*d/e+f-g*h/i+j-k*l/m+n-o*p/q+r-s*t/u+v-w*x/a
 good: y <- a + b
@@ -1623,18 +1623,18 @@ c,cpp rc \b(?:mprotect|VirtualProtect)\s*\([^;]*(?:PROT_WRITE\s*\|\s*PROT_EXEC|P
 bad: assignInNamespace("f", my_f, ns = "stats")
 good: my_f <- function(x) stats::median(x)
 
-@ deep-nesting
+@ deep-nesting profile=quality
 r,c,cpp,java,javascript,typescript rc (?:\b(?:if|for|while|switch)\b[^{}]*\{[^{}]*){6}
 bad: if (a) { for (i in x) { if (b) { while (c) { if (d) { if (e) { g() } } } } } }
 good: if (a && b && c && d && e) g()
 
-@ attack-surface-size precision=low
+@ attack-surface-size precision=low profile=quality
 r raw (?:#\*\s*@(?:get|post|put|delete|patch)\b[\s\S]*?){31}
 dockerfile re (?:(?m)^\s*EXPOSE\b[^\n]*\n[\s\S]*?){6}
 bad: #* @get /a1¶f <- function() 1¶#* @get /a2¶f <- function() 1¶#* @get /a3¶f <- function() 1¶#* @get /a4¶f <- function() 1¶#* @get /a5¶f <- function() 1¶#* @get /a6¶f <- function() 1¶#* @get /a7¶f <- function() 1¶#* @get /a8¶f <- function() 1¶#* @get /a9¶f <- function() 1¶#* @get /a10¶f <- function() 1¶#* @get /a11¶f <- function() 1¶#* @get /a12¶f <- function() 1¶#* @get /a13¶f <- function() 1¶#* @get /a14¶f <- function() 1¶#* @get /a15¶f <- function() 1¶#* @get /a16¶f <- function() 1¶#* @get /a17¶f <- function() 1¶#* @get /a18¶f <- function() 1¶#* @get /a19¶f <- function() 1¶#* @get /a20¶f <- function() 1¶#* @get /a21¶f <- function() 1¶#* @get /a22¶f <- function() 1¶#* @get /a23¶f <- function() 1¶#* @get /a24¶f <- function() 1¶#* @get /a25¶f <- function() 1¶#* @get /a26¶f <- function() 1¶#* @get /a27¶f <- function() 1¶#* @get /a28¶f <- function() 1¶#* @get /a29¶f <- function() 1¶#* @get /a30¶f <- function() 1¶#* @get /a31¶f <- function() 1
 good: #* @get /health¶f <- function() "ok"
 
-@ inefficient-computation
+@ inefficient-computation profile=quality
 r rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*<-\s*c\s*\(\s*\1\s*,
 c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*strlen\s*\(
 bad: for (i in 1:n) out <- c(out, f(i))
@@ -1799,3 +1799,8 @@ good: old <- options(warn = 2); on.exit(options(old)); run()
 r re \bdbGetQuery\s*\([^\n]*WHERE\s+id\s*=\s*\?["'][^\n]*params\s*=\s*list\s*\(\s*(?:input|req|request)\$ !! (?i:owner|tenant|user_?id)
 bad: dbGetQuery(con, "SELECT * FROM acct WHERE id = ?", params = list(input$acct))
 good: dbGetQuery(con, "SELECT * FROM acct WHERE id = ? AND owner = ?", params = list(input$acct, session$user))
+
+@ windows-device-name cwe=CWE-67 lang=r precision=low
+r rc \b(?:writeLines|readLines|file|saveRDS|readRDS|write\.csv|read\.csv|file\.create|file\.copy)\s*\([^\n]*\bbasename\s*\(\s*(?:input|req|request)\$
+bad: writeLines(x, file.path(out, basename(input$f)))
+good: writeLines(x, file.path(out, fs::path_sanitize(input$f)))

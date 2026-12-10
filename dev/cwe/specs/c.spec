@@ -53,7 +53,7 @@ python rc \.split\s*\(\s*["'][^)]*\)\s*\[\s*1\s*\] !! \bin\s+\w+
 javascript,typescript rc \.split\s*\(\s*["'][^)]*\)\s*\[\s*1\s*\]
 
 @ strncpy-no-nul
-c,cpp rc \bstrncpy\s*\(\s*(\w+)\s*,[^;]*;(?!\s*\1\s*\[[^\]]*\]\s*=)
+c,cpp rc (?s)\bstrncpy\s*\(\s*(\w+)\s*,[^;]*;(?!\s*\1\s*\[[^\]]*\]\s*=)(?:(?!\b\1\s*\[[^\]]*\]\s*=).){0,300}?\b(?:str\w+|\w*printf|puts|mkChar\w*|Rf_mkChar\w*)\s*\([^;]*\b\1\b
 
 @ partial-string-compare
 c,cpp rc \b(?:strncmp|memcmp)\s*\(\s*(\w+)\s*,\s*\w+\s*,\s*strlen\s*\(\s*\1\s*\)\s*\)
@@ -356,7 +356,7 @@ cpp rc \breinterpret_cast\s*<[^>]*\*\s*>\s*\(\s*(?:0x[0-9a-fA-F]+|[1-9]\d*)\s*\)
 @ struct-cast-nonstruct precision=low
 c,cpp rc (?s)\b(?:double|int|char)\s*\*\s*(\w+)\s*=\s*(?:REAL|INTEGER|RAW)\s*\([^;]*;.{0,200}?\(\s*struct\s+\w+\s*\*\s*\)\s*\1\b
 
-@ non-portable-api precision=low
+@ non-portable-api precision=low profile=quality
 c,cpp rc \b(?:fork|getpwuid|strsep|memmem|timegm|_beginthread|CreateProcess[AW]?|GetModuleFileName[AW]?)\s*\( !! #\s*if(?:def|ndef)?\b[^\n]*(?:_WIN32|__unix__|__linux__|__APPLE__|_POSIX)
 good: #ifndef _WIN32¶pid_t p = fork();¶#endif
 
@@ -456,7 +456,7 @@ c,cpp rc (?s)\b(?:char|int|double|unsigned\s+char)\s*\*\s*(\w+)\s*=[^;]*;.{0,300
 c,cpp rc \bstrncpy\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*sizeof\s*(?:\(\s*\1\s*\)|\1\b)\s*\)
 c,cpp rc \bmemcpy\s*\(\s*\w+\s*,\s*(\w+)\s*,\s*strlen\s*\(\s*\1\s*\)\s*\)
 
-@ forbidden-low-level-call
+@ forbidden-low-level-call profile=quality
 c,cpp rc \b(?:exit|_exit|abort|srand|rand|random)\s*\(
 c,cpp rc \b(?:printf|puts|putchar)\s*\(
 c,cpp rc \bfprintf\s*\(\s*(?:stdout|stderr)\b
@@ -472,7 +472,7 @@ bash rc \bchown\s+"?\$(?:1|\{1\}|@)
 @ dead-store-secret-wipe
 c,cpp rc \b(?:memset|bzero)\s*\(\s*(\w*(?i:key|pass|secret|seed|token)\w*)\s*,[^;]*;\s*free\s*\(\s*\1\s*\)
 
-@ reliance-on-unspecified-behavior lang=r
+@ reliance-on-unspecified-behavior lang=r profile=quality
 r rc \b1\s*:\s*(?:length|nrow|ncol|NROW|NCOL)\s*\(
 c,cpp rc \b(\w+)\s*=\s*\1\s*(?:\+\+|--)
 c,cpp rc \b(\w+)\s*\+\s*1\s*<\s*\1\b
@@ -637,13 +637,13 @@ good: if (strcmp(s, "admin") == 0)
 c,cpp rc \b(?:memset|bzero)\s*\(\s*(\w*(?i:key|pass|secret|seed|token)\w*)\s*,[^;]*;\s*(?:free\s*\(\s*\1\s*\)|return\b)
 make re (?m)^\s*(?:PKG_C(?:XX)?FLAGS|C(?:XX)?FLAGS)\b[^\n]*(?:-Ofast|-ffast-math|-funsafe-math-optimizations)
 
-@ oversized-aggregate-type precision=low lang=r
+@ oversized-aggregate-type precision=low lang=r profile=quality
 r rc \bsetClass\s*\(\s*"\s*"\s*,\s*(?:representation|slots)\s*\(\s*(?:[^(),]+(?:\([^()]*\))?\s*,\s*){30,}
 cpp rc (?s)\b(?:struct|class)\s+\w+\s*\{(?:[^{};]*;){31,}\s*\}
 bad: setClass("Big", representation(a1 = "M", a2 = "M", a3 = "M", a4 = "M", a5 = "M", a6 = "M", a7 = "M", a8 = "M", a9 = "M", a10 = "M", a11 = "M", a12 = "M", a13 = "M", a14 = "M", a15 = "M", a16 = "M", a17 = "M", a18 = "M", a19 = "M", a20 = "M", a21 = "M", a22 = "M", a23 = "M", a24 = "M", a25 = "M", a26 = "M", a27 = "M", a28 = "M", a29 = "M", a30 = "M", a31 = "M"))
 good: setClass("Small", representation(model = "M", fit = "F"))
 
-@ variadic-function
+@ variadic-function profile=quality
 c,cpp rc (?m)^\s*(?:static\s+)?[\w*\s]+\b(\w+)\s*\([^;{)]*,\s*\.\.\.\s*\)\s*\{ !! __attribute__\s*\(\(\s*format
 java rc \b\w+\s*\.\.\.\s*\w+\s*\)\s*\{
 csharp rc \bparams\s+\w+\[\]\s+\w+
@@ -653,7 +653,7 @@ good: int sum(int n, const int *xs) { return 0; }
 @ thread-shared-mutable-static
 c,cpp rc (?s)\bstatic\s+(?:int|long|double|unsigned|size_t)\s+(\w+)\s*;.{0,300}?\bvoid\s*\*\s*\w+\s*\(\s*void\s*\*[^)]*\)\s*\{[^}]*\b\1\s*(?:\+\+|--|\+=|-=|=[^=])
 
-@ goto-outside-switch precision=low
+@ goto-outside-switch precision=low profile=quality
 c,cpp rc (?s)\b(\w+)\s*:(?!:).{0,300}?\bgoto\s+\1\s*;
 
 @ float-equality lang=r
@@ -670,7 +670,7 @@ c,cpp rc \b\w+\s*=\s*fopen\s*\( !! \bfclose\s*\(
 bad: con <- file(p, "r"); x <- readLines(con)
 good: con <- file(p, "r"); on.exit(close(con)); x <- readLines(con)
 
-@ complex-data-representation precision=low
+@ complex-data-representation precision=low profile=quality
 c,cpp rc \b\w+\s*\*\s*\*\s*\*\s*\w+
 
 @ loop-var-modified-in-body
@@ -678,24 +678,24 @@ c,cpp,java,javascript,typescript rc \bfor\s*\(\s*(?:\w+\s+)?(\w+)\s*=[^;]*;[^;]*
 r rc \bfor\s*\(\s*(\w+)\s+in\b[^{]*\{[^{}]*\b\1\s*<-
 python rc (?m)^(\s*)for\s+(\w+)\s+in\b[^\n]*:\n(?:\1\s+[^\n]*\n)*?\1\s+\2\s*(?:\+=|-=|=[^=])
 
-@ machine-dependent-representation lang=r
+@ machine-dependent-representation lang=r profile=quality
 r rc \breadBin\s*\((?![^)]*\bendian\s*=)[^)]*"\s*"[^)]*\)
 c,cpp rc \(\s*(?:int|long|unsigned)\s*\)\s*\(\s*\w+\s*\*\s*\)
 bad: n <- readBin(con, "integer", 1)
 good: n <- readBin(con, "integer", 1, size = 4, endian = "little")
 
-@ unencapsulated-machine-code precision=low lang=c
+@ unencapsulated-machine-code precision=low lang=c profile=quality
 c,cpp rc \b(?:_mm\d*_\w+|__builtin_ia32_\w+|vld1q?_\w+)\s*\( !! #\s*if(?:def)?\b[^\n]*(?:__SSE|__AVX|__ARM_NEON|__x86_64__|__aarch64__)
 c,cpp rc \b(?:__asm__|asm)\s*(?:volatile\s*)?\(
 bad: double sum(const double *x) { __m256d v = _mm256_loadu_pd(x); return v[0]; }
 good: #ifdef __AVX__¶double sum(const double *x) { __m256d v = _mm256_loadu_pd(x); return v[0]; }¶#endif
 
-@ excessive-goto
+@ excessive-goto profile=quality
 c,cpp rc (?s)\bgoto\s+\w+\s*;(?:(?:(?!\n\}).)*?\bgoto\s+\w+\s*;){3}
 bad: int f(int a) { if (a == 1) goto x; if (a == 2) goto y; if (a == 3) goto x; if (a == 4) goto y; x: return 1; y: return 2; }
 good: int f(int a) { if (a == 1) goto out; return 0; out: return 1; }
 
-@ wide-variable-scope precision=low
+@ wide-variable-scope precision=low profile=quality
 c,cpp,java rc (?s)\{\s*(?:int|double|long|char)\s+(\w+)\s*;(?:(?!\b\1\b).)*?\bfor\s*\([^)]*\)\s*\{[^{}]*\b\1\s*=[^{}]*\}(?:(?!\b\1\b)[^{}])*\}
 bad: void f(int *a, int *b, int n) { int tmp; for (int i = 0; i < n; i++) { tmp = a[i]; b[i] = tmp; } }
 good: void f(int *a, int *b, int n) { for (int i = 0; i < n; i++) { int tmp = a[i]; b[i] = tmp; } }

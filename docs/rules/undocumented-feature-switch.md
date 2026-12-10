@@ -1,0 +1,34 @@
+# RC8008: Inclusion of Undocumented Features or Chicken Bits
+
+- **Rule:** `RC8008`
+- **Slug:** `undocumented-feature-switch`
+- **CWE:** CWE-1242
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** verilog, r
+
+## What it reports
+
+HDL: register bits/inputs named chicken*, *_defeature*,
+hidden/test-mode/backdoor that alter security behaviour and are not
+listed in the register map docs; software: undocumented env
+vars/options that disable security checks
+(Sys.getenv("*_SKIP_*"/"*_DEBUG*") guarding auth/verify) Checked here:
+verilog, r.
+
+## Reported
+
+```
+if (chicken_bits[3]) skip_auth <= 1'b1;
+```
+
+## Not reported
+
+```
+if (cfg_feature_en[3]) fast_path <= 1'b1;
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC8008` in a comment on the line, or on the line above.
+

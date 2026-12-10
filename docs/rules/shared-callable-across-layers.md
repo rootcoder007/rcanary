@@ -1,0 +1,38 @@
+# RC7512: Use of Same Invokable Control Element in Multiple Architectural Layers
+
+- **Rule:** `RC7512`
+- **Slug:** `shared-callable-across-layers`
+- **CWE:** CWE-1092
+- **Severity:** note
+- **Precision:** low
+- **Languages:** repo
+
+## What it reports
+
+with declared layers, a single function/method called from files in
+more than one non-utility layer Checked here: repo.
+
+## Reported
+
+```
+==> utils/fmt.R <==
+fmt_row <- function(x) x
+==> ui/app.R <==
+fmt_row(1)
+==> db/query.R <==
+fmt_row(2)
+```
+
+## Not reported
+
+```
+==> utils/fmt.R <==
+fmt_row <- function(x) x
+==> ui/app.R <==
+fmt_row(1)
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC7512` in a comment on the line, or on the line above.
+

@@ -5,21 +5,26 @@
 - **CWE:** CWE-377
 - **Severity:** warning
 - **Precision:** high
+- **Languages:** c
 
 ## What it reports
 
-mktemp() or tmpnam() returns a predictable name; use mkstemp() or a platform temporary file API.
+mktemp() or tmpnam() returns a predictable name; use mkstemp() or a
+platform temporary file API.
+
+## Reported
+
+```
+void f(char *t) { mktemp(t); }
+```
+
+## Not reported
+
+```
+void f(char *t) { int fd = mkstemp(t); }
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC3006
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC3006` in a comment on the line, or on the line above.
 

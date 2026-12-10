@@ -1,0 +1,32 @@
+# RC8057: Race Condition for Write-Once Attributes
+
+- **Rule:** `RC8057`
+- **Slug:** `hdl-write-once-race`
+- **CWE:** CWE-1223
+- **Severity:** warning
+- **Precision:** low
+- **Languages:** verilog
+
+## What it reports
+
+Write-once (sticky) register set by first write whose write enable does
+not check requester identity/SAI, so any agent can win the race before
+trusted firmware; flag `if (we && !written) reg <= wdata` without
+*sai*/*prot* in the condition. Checked here: verilog.
+
+## Reported
+
+```
+if (we && !wo_done) begin cfg <= wdata; wo_done <= 1; end
+```
+
+## Not reported
+
+```
+if (we && !wo_done && req_sai == FW_SAI) begin cfg <= wdata; wo_done <= 1; end
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC8057` in a comment on the line, or on the line above.
+

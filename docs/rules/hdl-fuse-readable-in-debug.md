@@ -1,0 +1,31 @@
+# RC8009: Sensitive Non-Volatile Information Not Protected During Debug
+
+- **Rule:** `RC8009`
+- **Slug:** `hdl-fuse-readable-in-debug`
+- **CWE:** CWE-1243
+- **Severity:** error
+- **Precision:** low
+- **Languages:** verilog
+
+## What it reports
+
+fuse/OTP/efuse data routed to debug/JTAG/scan readout muxes when debug
+enable is asserted without lifecycle/auth gating Checked here:
+verilog.
+
+## Reported
+
+```
+assign dbg_rdata = dbg_en ? fuse_key : 32'h0;
+```
+
+## Not reported
+
+```
+assign dbg_rdata = (dbg_en && lc_dev_state) ? fuse_status : 32'h0;
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC8009` in a comment on the line, or on the line above.
+

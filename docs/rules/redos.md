@@ -5,21 +5,26 @@
 - **CWE:** CWE-1333
 - **Severity:** warning
 - **Precision:** medium
+- **Languages:** r
 
 ## What it reports
 
-The pattern passed to grepl(), gsub() or stringr comes from request data, so a crafted pattern can backtrack catastrophically.
+The pattern passed to grepl(), gsub() or stringr comes from request
+data, so a crafted pattern can backtrack catastrophically.
+
+## Reported
+
+```
+server <- function(input, output) grepl(input$re, x)
+```
+
+## Not reported
+
+```
+server <- function(input, output) grepl("^[a-z]+$", input$x)
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC1016
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC1016` in a comment on the line, or on the line above.
 

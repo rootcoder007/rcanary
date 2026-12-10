@@ -508,6 +508,7 @@ Level: note
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \bparallel::mclapply\s*\( !! \.Platform\$OS\.type|Sys\.info
  r rc \b(?:shell|shell\.exec|file\.symlink)\s*\( !! \.Platform\$OS\.type
  c,cpp rc \b(?:strerror_r|vfork|_snprintf|strndup|stpcpy|memmem|getline)\s*\( !! #\s*if(?:def|ndef)?\b[^\n]*(?:_WIN32|__unix__|__linux__|__APPLE__)

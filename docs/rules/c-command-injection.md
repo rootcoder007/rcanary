@@ -5,21 +5,26 @@
 - **CWE:** CWE-78
 - **Severity:** error
 - **Precision:** medium
+- **Languages:** c
 
 ## What it reports
 
-system() or popen() is called with a command that is not a literal, so the data reaches a shell.
+system() or popen() is called with a command that is not a literal, so
+the data reaches a shell.
+
+## Reported
+
+```
+void f(char *cmd) { system(cmd); }
+```
+
+## Not reported
+
+```
+void f(void) { system("ls"); }
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC3005
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC3005` in a comment on the line, or on the line above.
 

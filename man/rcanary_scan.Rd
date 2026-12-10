@@ -11,7 +11,8 @@ rcanary_scan(
   min_level = "note",
   ignore = TRUE,
   exclude_path = NULL,
-  quiet = TRUE
+  quiet = TRUE,
+  quality = FALSE
 )
 }
 \arguments{
@@ -29,6 +30,10 @@ rcanary_scan(
 \item{exclude_path}{Regular expression of paths to skip.}
 
 \item{quiet}{Suppress progress messages.}
+
+\item{quality}{Also run the code-quality rules (`profile == "quality"` in
+[rcanary_rules()]): complexity, style, documentation and design checks
+that report on most code bases. Rules named in `include` always run.}
 }
 \value{
 A `rcanary_result`: a list with `findings`, `files`, `errors`,

@@ -1,0 +1,30 @@
+# RC5154: Unconditional Control Flow Transfer outside of Switch Block
+
+- **Rule:** `RC5154`
+- **Slug:** `goto-outside-switch`
+- **CWE:** CWE-1075
+- **Severity:** note
+- **Precision:** low
+- **Languages:** c, cpp
+
+## What it reports
+
+goto (and setjmp/longjmp) outside a switch; forward goto to a cleanup
+label at function end is exempt Checked here: c, cpp.
+
+## Reported
+
+```
+loop: if (i < n) { i++; goto loop; }
+```
+
+## Not reported
+
+```
+for (i = 0; i < n; i++) { ... }
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC5154` in a comment on the line, or on the line above.
+

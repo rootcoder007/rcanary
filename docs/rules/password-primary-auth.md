@@ -1,0 +1,35 @@
+# RC6011: Use of Password System for Primary Authentication
+
+- **Rule:** `RC6011`
+- **Slug:** `password-primary-auth`
+- **CWE:** CWE-309
+- **Severity:** note
+- **Precision:** low
+- **Languages:** python
+
+## What it reports
+
+Primary auth uses a locally stored password
+(password_hash/check_password/bcrypt in login route) with no
+SSO/OIDC/WebAuthn/key-based alternative in dependencies (authlib,
+passport-openidconnect, spring-security-oauth2, webauthn). Checked
+here: python.
+
+## Reported
+
+```
+def login(u, p):
+    return bcrypt.checkpw(p, stored[u])
+```
+
+## Not reported
+
+```
+def login(token):
+    return oidc.verify(token)
+```
+
+## Suppress it
+
+Put `rcanary: ignore RC6011` in a comment on the line, or on the line above.
+

@@ -265,6 +265,7 @@ rc_rule_db <- function() {
     cwes = vapply(recs, function(r) paste(rc_split_list(get(r, "CWE")), collapse = ","), ""),
     languages = vapply(recs, get, "", "Languages"),
     engine = vapply(recs, get, "", "Engine", "detect"),
+    profile = vapply(recs, get, "", "Profile", "security"),
     family = vapply(recs, get, "", "Family"),
     stringsAsFactors = FALSE
   )
@@ -734,11 +735,16 @@ rc_run_path_rules <- function(rels, dets, ctx) {
 
 # Entry point from rcanary_scan(): run every detector rule.
 rc_run_rules <- function(path, root, exclude_path, ctx, errors, quiet,
-                         rules = NULL) {
+                         rules = NULL, quality = FALSE) {
   db <- rc_rule_db()
   dets <- db$detectors
   if (!is.null(rules)) {
     dets <- Filter(function(d) d$rule %in% rules, dets)
+  } else if (!quality) {
+    # Code-quality rules (Profile: quality) run when asked for by id or
+    # with quality = TRUE; they would otherwise report on most code bases.
+    off <- db$meta$id[db$meta$profile == "quality"]
+    dets <- Filter(function(d) !d$rule %in% off, dets)
   }
   files <- rc_discover_all(path, exclude_path)
   rels <- vapply(files, rc_relative, "", root = root, USE.NAMES = FALSE)

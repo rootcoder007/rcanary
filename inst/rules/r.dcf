@@ -2124,6 +2124,7 @@ Level: note
 Precision: medium
 Languages: c, cpp, java, javascript, typescript, r
 Engine: detect
+Profile: quality
 Detect: c,cpp,java,javascript,typescript rc (?m)^(\s*)(?:if|for|while)\s*\([^\n]*\)\s*\n\1\s+[^\n{]*;[^\n]*;\s*$
  c,cpp,java,javascript,typescript rc (?m)^(\s*)(?:if|for|while)\s*\([^\n{]*\)\s*\n(\1\s+)[^\n{]*;\s*\n\2[^\s}][^\n]*;
  r rc (?m)\bif\s*\([^\n]*\)\s*[\w.]+\s*\([^\n]*\)\s*;\s*[\w.]+\s*\(
@@ -2647,6 +2648,7 @@ Level: note
 Precision: medium
 Languages: *
 Engine: detect
+Profile: quality
 Detect: * raw (?m)(?:#|//|/\*|--|<!--)[^\n]*\b(?:TODO|FIXME|HACK|XXX|KLUDGE|BUG|remove before release|temporary fix)\b
 Description: Comments matching \b(TODO|FIXME|HACK|XXX|BUG|KLUDGE|insecure|remove
  before release|temporary fix)\b. Checked here: *.
@@ -2729,6 +2731,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \{\s*(\w+)\s*<-[^;\n]*[;\n]\s*(?:(?!\b\1\b)[^;\n}])*\s*\}
 Description: R: reaching-definitions on the CFG: a local assignment whose definition
  reaches no use before redefinition or function exit (excluding <<-,
@@ -3333,6 +3336,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r raw (?s)#'\s*@param\s+(\w+)\b[^\n]*\n(?:#'[^\n]*\n)*\s*\w+\s*<-\s*function\s*\((?:(?!\b\1\b)[^)])*\)
 Description: documented behaviour differs from code: R tools::codoc / checkDocFiles
  mismatches (usage vs formals, @param for missing args, undocumented
@@ -3435,6 +3439,7 @@ Level: warning
 Precision: medium
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc (?m)^\s*download\.file\s*\([^\n]*\)\s*;?\s*$
  r rc (?m)^\s*(?:system|system2)\s*\([^\n]*\)\s*;?\s*$
  r rc (?m)^\s*\w+\s*<-\s*try\s*\([^\n]*silent\s*=\s*TRUE[^\n]*$ !! inherits\s*\([^)]*try-error
@@ -4282,6 +4287,7 @@ Level: note
 Precision: low
 Languages: r, c, cpp, python, javascript, typescript, java
 Engine: detect
+Profile: quality
 Detect: r,c,cpp,python,javascript,typescript,java rc (?s)(\{[^{}]{200,}\}).*?\1
 Description: token-level clone detection: identical/near-identical function bodies
  or blocks >= 10 lines appearing in more than one place Checked here:
@@ -4306,6 +4312,7 @@ Level: note
 Precision: high
 Languages: r, java, csharp, javascript, typescript, python
 Engine: detect
+Profile: quality
 Detect: r rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*<-\s*paste0?\s*\(\s*\1\s*,
  java,csharp,javascript,typescript rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*\+=\s*[^;]*;
  python rc (?m)^\s*for\b[^\n]*:\s*\n\s+(\w+)\s*\+=\s*\w*str
@@ -4324,6 +4331,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?\b\w+::\w+\s*\(){30,}
 Description: per function, count distinct callees defined outside the function's own
  file/class/module (AST call list); flag > 30 (configurable) Checked
@@ -4340,6 +4348,7 @@ Level: warning
 Precision: medium
 Languages: r, python, c, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \bfor\s*\([^)]*\)\s*\{[^{}]*\b(?:DBI::)?dbConnect\s*\((?:(?!dbDisconnect)[^{}])*\}
  python rc (?m)^(\s*)for\b[^\n]*:\s*\n(?:\1\s+[^\n]*\n)*?\1\s+\w+\s*=\s*(?:sqlite3\.connect|psycopg2\.connect|open)\s*\(
  c,cpp rc \bfor\s*\([^)]*\)\s*\{[^{}]*\bfopen\s*\((?:(?!fclose)[^{}])*\}
@@ -4380,6 +4389,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?<-\s*(?:"\s*"|\d*\.\d+|[3-9]\d{2,}|\d{4,})){10,}
 Description: initialisers whose right side is a non-trivial literal (string, float,
  or integer outside -1..2) inside function bodies, counted per
@@ -4396,6 +4406,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \brender\w+\s*\([^)]*\bDBI::db(?:GetQuery|Execute|ReadTable)\s*\(
 Description: user declares ordered layers in rcanary config (path globs -> layer);
  flag calls/imports from layer N into layer N+2 or deeper unless target
@@ -4412,6 +4423,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \bDBI::db(?:GetQuery|Execute|SendQuery)\s*\( && \b(?:ggplot|plot|render\w+|hist|barplot)\s*\(
 Description: config names the data-manager module; flag DB access calls
  (DBI::dbGetQuery/dbExecute, sqlite3_exec, cursor.execute, JDBC
@@ -4429,6 +4441,7 @@ Level: warning
 Precision: medium
 Languages: r, python
 Engine: detect
+Profile: quality
 Detect: r rc \bfor\s*\([^)]*\)\s*\{?[^{}\n]*\b(?:DBI::)?db(?:GetQuery|SendQuery)\s*\(
  r rc \b(?:lapply|sapply|vapply|purrr::map\w*|map)\s*\([^,]*,\s*function\s*\([^)]*\)\s*(?:DBI::)?db(?:GetQuery|SendQuery)\s*\(
  python rc (?m)^(\s*)for\b[^\n]*:\s*\n\1\s+[^\n]*\.execute\s*\(
@@ -4448,6 +4461,7 @@ Level: note
 Precision: high
 Languages: r, python, c, cpp, java, javascript, typescript, go
 Engine: detect
+Profile: quality
 Detect: r rc \bfunction\s*\(\s*(?!\.\.\.)\w+(?:\s*=[^,()]*(?:\([^()]*\))?)?(?:\s*,\s*(?!\.\.\.)\w+(?:\s*=[^,()]*(?:\([^()]*\))?)?){7,}\s*\)
  python rc \bdef\s+\w+\s*\(\s*\w+[^,)]*(?:,\s*\w+[^,)]*){7,}\)
  c,cpp,java,javascript,typescript,go rc (?m)^\s*[\w<>*&\s]+\b\w+\s*\(\s*[^,()]+(?:,\s*[^,()]+){7,}\)\s*\{
@@ -4484,6 +4498,7 @@ Level: note
 Precision: high
 Languages: r, c, cpp, java, javascript, typescript
 Engine: detect
+Profile: quality
 Detect: r rc \b(?:if\s*\((?:[^()]|\([^()]*\))*\)|else|for\s*\([^)]*\)|while\s*\([^)]*\)|function\s*\([^)]*\))\s*\{\s*\}
  c,cpp,java,javascript,typescript rc \b(?:if|for|while)\s*\((?:[^()]|\([^()]*\))*\)\s*\{\s*\}
 Description: empty block `{}` as body of if/else/for/while/function (excluding
@@ -4501,6 +4516,7 @@ Level: note
 Precision: medium
 Languages: r, java
 Engine: detect
+Profile: quality
 Detect: r rc (?s)\bserver\s*<-\s*function\s*\([^)]*\)\s*\{.*?\b(?:DBI::)?dbConnect\s*\( !! pool::dbPool|dbPool\s*\(
  java rc \bDriverManager\.getConnection\s*\(
 Description: R: DBI::dbConnect inside shiny server function, plumber endpoint or
@@ -4520,6 +4536,7 @@ Level: note
 Precision: medium
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]*?\b(?:dbGetQuery|dbExecute|readRDS|saveRDS|read\.csv|write\.csv|readLines|writeLines|fread|fwrite)\s*\(){8,}
 Description: function containing more than 7 calls from the data/file I/O table
  (dbGetQuery, dbExecute, readRDS, saveRDS, read.csv, writeLines, fopen,
@@ -4536,6 +4553,7 @@ Level: note
 Precision: medium
 Languages: r, c, cpp, java, javascript, typescript, python
 Engine: detect
+Profile: quality
 Detect: r raw (?m)(?:^\s*#\s*[\w.$]+\s*(?:<-|=)\s*[^\n]*\n){5,}
  c,cpp,java,javascript,typescript raw (?m)(?:^\s*//\s*[^\n]*[;{}]\s*\n){5,}
  python raw (?m)(?:^\s*#\s*\w+\s*=\s*[^\n]*\n){5,}
@@ -4565,6 +4583,7 @@ Level: warning
 Precision: medium
 Languages: r, python, go
 Engine: detect
+Profile: quality
 Detect: r rc \b(?:httr::)?(?:GET|POST|PUT|DELETE|PATCH|VERB)\s*\((?![^)]*timeout\s*\()[^)]*\) !! \btimeout\s*\(|options\s*\(\s*timeout
  python rc \brequests\.(?:get|post|put|delete|patch)\s*\((?![^)]*\btimeout\s*=)[^)]*\)
  go rc \bhttp\.(?:Get|Post)\s*\(
@@ -4587,6 +4606,7 @@ Level: note
 Precision: low
 Languages: r, python
 Engine: detect
+Profile: quality
 Detect: r rc (?m)^\s*[a-z]+_[a-z]\w*\s*<-\s*function\b && (?m)^\s*[a-z]+[A-Z]\w*\s*<-\s*function\b
  python rc (?m)^def\s+[a-z]+_[a-z]\w*\s*\( && (?m)^def\s+[a-z]+[A-Z]\w*\s*\(
 Description: identifiers in one package/module mix naming styles (snake_case,
@@ -4607,6 +4627,7 @@ Level: note
 Precision: low
 Languages: r, c, cpp, java, javascript, typescript, python
 Engine: detect
+Profile: quality
 Detect: r rc \bif\s*\(\s*\w+\s*[<>]=?\s*(?:[3-9]|\d{2,})(?:\.\d+)?\s*\)
  c,cpp,java,javascript,typescript,python rc \bif\s*\(?\s*\w+\s*[<>]=?\s*(?:[3-9]|\d{2,})\s*\)?\s*[:{]?
 Description: numeric literals other than -1, 0, 1, 2 (and 100/1000 in obvious
@@ -4625,6 +4646,7 @@ Level: note
 Precision: medium
 Languages: r, python
 Engine: detect
+Profile: quality
 Detect: r rc \b\w+\s*<<-
  r rc \bassign\s*\([^)]*envir\s*=\s*(?:globalenv\s*\(\s*\)|\.GlobalEnv)
  python rc (?m)^\s+global\s+\w+
@@ -4643,6 +4665,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r rc (?m)^\s*(\w+)\s*<-\s*read\.\w+\s*\([^\n]*\n?[^\n]*\b\1\s*<-\s*(?:nrow|length|ncol)\s*\(\s*\1\s*\)
 Description: same local name assigned values of different inferred kinds (string vs
  numeric vs data frame/list) in one function, excluding NULL init
@@ -4659,6 +4682,7 @@ Level: note
 Precision: high
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r raw (?:\A|\n(?!#')[^\n]*\n)(?:#'(?!\s*@return)[^\n]*\n)+#'\s*@export\s*\n\s*\w+\s*<-\s*function
 Description: exported functions whose docs lack an input/output description: R Rd
  without \value or missing \item for a formal; Python public def
@@ -4683,6 +4707,7 @@ Level: note
 Precision: low
 Languages: c, cpp
 Engine: detect
+Profile: quality
 Detect: c,cpp raw /\*\*[^\n]* && (?m)^\s*///
 Description: comment styles mixed against project convention: C `//` in code built
  with -std=c89/c90, R roxygen `#'` on non-documentation lines or `##'`
@@ -4703,6 +4728,7 @@ Level: warning
 Precision: medium
 Languages: r, python
 Engine: detect
+Profile: quality
 Detect: r raw (?s)#'\s*@param\s+(\w+)\b[^\n]*\n(?:#'[^\n]*\n)*\s*\w+\s*<-\s*function\s*\((?:(?!\b\1\b)[^)])*\)
  python raw (?s)\bdef\s+\w+\s*\(((?:(?!\)).)*)\)\s*:\s*\n\s*(?:"""|''')(?:(?!"""|''').)*?\bArgs:\s*\n\s+(\w+)\b(?<!\1)
 Description: doc comments contradicting code: roxygen @param names not in formals,
@@ -4723,6 +4749,7 @@ Level: note
 Precision: low
 Languages: r
 Engine: detect
+Profile: quality
 Detect: r raw (?m)^#'(?:(?!@section Errors|@section Conditions)[^\n])*\n(?:#'(?:(?!@section Errors|@section Conditions)[^\n])*\n)*\s*\w+\s*<-\s*function\s*\([^)]*\)[^\n]*\bstop\s*\(
 Description: functions that raise (stop()/abort()/rlang::abort, raise, throw) where
  the doc block has no section on conditions/errors (@section Errors,
@@ -4742,6 +4769,7 @@ Level: note
 Precision: low
 Languages: r, c, cpp, java, javascript, typescript
 Engine: detect
+Profile: quality
 Detect: r rc \bfunction\s*\([^)]*\)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?(?:(?:\bif\b|\bfor\b|\bwhile\b|&&|\|\|)(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?){16}
  c,cpp,java,javascript,typescript rc (?s)\)\s*\{(?:(?:(?!\n\}).)*?(?:\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\|)){16}
 Description: McCabe cyclomatic complexity per function from R/cfg.R CFG (decision
@@ -4759,6 +4787,7 @@ Level: note
 Precision: low
 Languages: r, c, cpp, python, java, javascript, typescript
 Engine: detect
+Profile: quality
 Detect: r,c,cpp,python,java,javascript,typescript rc (?m)^(?:[^\n+*/%^-]*[+*/%^-]){80}
 Description: Halstead volume or difficulty per function from operator/operand token
  counts above configured maximum (default volume > 1000) Checked here:
@@ -4797,6 +4826,7 @@ Level: note
 Precision: high
 Languages: r, c, cpp, java, javascript, typescript
 Engine: detect
+Profile: quality
 Detect: r,c,cpp,java,javascript,typescript rc (?:\b(?:if|for|while|switch)\b[^{}]*\{[^{}]*){6}
 Description: block nesting depth > 5 in a function (if/for/while/switch/tryCatch)
  Checked here: r, c, cpp, java, javascript, typescript.
@@ -4812,6 +4842,7 @@ Level: note
 Precision: low
 Languages: r, dockerfile
 Engine: detect
+Profile: quality
 Detect: r raw (?:#\*\s*@(?:get|post|put|delete|patch)\b[\s\S]*?){31}
  dockerfile re (?:(?m)^\s*EXPOSE\b[^\n]*\n[\s\S]*?){6}
 Description: count entry points: exported functions taking paths/URLs/code, plumber
@@ -4893,6 +4924,7 @@ Level: note
 Precision: medium
 Languages: r, c, cpp
 Engine: detect
+Profile: quality
 Detect: r rc \bfor\s*\([^)]*\)\s*\{?\s*(\w+)\s*<-\s*c\s*\(\s*\1\s*,
  c,cpp rc \bfor\s*\([^;]*;[^;]*<\s*strlen\s*\(
 Description: aggregate of inefficiency shapes: R vector growth in loops (x <- c(x,
@@ -5359,4 +5391,20 @@ Description: Taint: request-derived value bound as the sole predicate of a
 Test-File: test.R
 Bad: dbGetQuery(con, "SELECT * FROM acct WHERE id = ?", params = list(input$acct))
 Good: dbGetQuery(con, "SELECT * FROM acct WHERE id = ? AND owner = ?", params = list(input$acct, session$user))
+
+Id: RC4263
+Slug: windows-device-name
+CWE: CWE-67
+Title: Improper Handling of Windows Device Names
+Level: warning
+Precision: low
+Languages: r
+Engine: detect
+Detect: r rc \b(?:writeLines|readLines|file|saveRDS|readRDS|write\.csv|read\.csv|file\.create|file\.copy)\s*\([^\n]*\bbasename\s*\(\s*(?:input|req|request)\$
+Description: RC1004 taint flow, but basename() must not clear the path kind for
+ Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9); keep
+ fs::path_sanitize as the only full clear Checked here: r.
+Test-File: test.R
+Bad: writeLines(x, file.path(out, basename(input$f)))
+Good: writeLines(x, file.path(out, fs::path_sanitize(input$f)))
 

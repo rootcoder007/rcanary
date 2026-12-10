@@ -5,21 +5,26 @@
 - **CWE:** CWE-120
 - **Severity:** warning
 - **Precision:** medium
+- **Languages:** c
 
 ## What it reports
 
-sprintf() writes without a bound; a longer formatted result overflows the destination buffer. Use snprintf().
+sprintf() writes without a bound; a longer formatted result overflows
+the destination buffer. Use snprintf().
+
+## Reported
+
+```
+void f(char *s) { char b[8]; sprintf(b, "%s", s); }
+```
+
+## Not reported
+
+```
+void f(char *s) { char b[8]; snprintf(b, sizeof b, "%s", s); }
+```
 
 ## Suppress it
 
-```r
-# rcanary: ignore RC3003
-...
-```
-
-```r
-... # rcanary: ignore
-```
-
-Prefer a sanitizer or a validation call over a suppression.
+Put `rcanary: ignore RC3003` in a comment on the line, or on the line above.
 
