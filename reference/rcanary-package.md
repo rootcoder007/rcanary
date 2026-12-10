@@ -21,8 +21,25 @@ Useful links:
 
 - <https://github.com/rootcoder007/rcanary>
 
+- <https://rootcoder007.github.io/rcanary>
+
 - Report bugs at <https://github.com/rootcoder007/rcanary/issues>
 
 ## Author
 
 **Maintainer**: Vansh Singh Ruhela <vsruhela@proton.me>
+
+Authors:
+
+- Vansh Singh Ruhela <vsruhela@proton.me>
+
+Other contributors:
+
+- Max Brunsfeld (tree-sitter runtime and grammars in src/ts)
+  \[contributor, copyright holder\]
+
+- tree-sitter grammar authors (grammars in src/ts; see inst/COPYRIGHTS)
+  \[contributor, copyright holder\]
+
+- Unicode, Inc. (ICU macros in src/ts/lib/src/unicode) \[copyright
+  holder\]

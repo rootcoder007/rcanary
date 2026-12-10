@@ -54,7 +54,8 @@ findings ordered by file and line.</p>
 <span>  min_level <span class="op">=</span> <span class="st">"note"</span>,</span>
 <span>  ignore <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  quality <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -90,11 +91,19 @@ findings ordered by file and line.</p>
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
 <dd><p>Suppress progress messages.</p></dd>
 
+
+<dt id="arg-quality">quality<a class="anchor" aria-label="anchor" href="#arg-quality"></a></dt>
+<dd><p>Also run the code-quality rules (<code>profile == "quality"</code> in
+<code><a href="rcanary_rules.html">rcanary_rules</a></code>): complexity, style, documentation and design checks
+that report on most code bases. Rules named in <code>include</code> always run.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A `rcanary_result`: a list with `findings`, `files`, `errors` and
-  `rules`. `as.data.frame()` returns the findings.</p>
+    <p>A `rcanary_result`: a list with `findings`, `files`, `errors`,
+  <code>rules</code> and <code>checklist</code>. <code>checklist</code> lists the weaknesses no static
+  check can decide; they need confirmation by a person and are never
+  reported as passed. `as.data.frame()` returns the findings.</p>
     </div>
 
     <div class="section level2">

@@ -91,7 +91,8 @@ path in one pass:</p>
 <span><span class="va">result</span></span>
 <span><span class="co">#&gt; rcanary 0.0.1: 1 finding in 1 file</span></span>
 <span><span class="co">#&gt;  level   rule  file line                          message</span></span>
-<span><span class="co">#&gt;  error RC1001 run.R    3 Untrusted input reaches system()</span></span></code></pre></div>
+<span><span class="co">#&gt;  error RC1001 run.R    3 Untrusted input reaches system()</span></span>
+<span><span class="co">#&gt; 6 weakness(es) need confirmation (not checked by code): CWE-213, CWE-671, CWE-1248, CWE-1297, CWE-1319, CWE-1351</span></span></code></pre></div>
 <p>The location is the sink call, which is the line a reviewer has to
 change:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">

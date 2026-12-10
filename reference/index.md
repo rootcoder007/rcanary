@@ -9,10 +9,12 @@ Run the analyser.
 
 ## Rules and reports
 
-The catalogue and the output formats.
+The catalogue, CWE coverage and the output formats.
 
 - [`rcanary_rules()`](https://rootcoder007.github.io/rcanary/reference/rcanary_rules.md)
   : Rule catalogue
+- [`rcanary_cwe()`](https://rootcoder007.github.io/rcanary/reference/rcanary_cwe.md)
+  : CWE coverage
 - [`rcanary_sarif()`](https://rootcoder007.github.io/rcanary/reference/rcanary_sarif.md)
   : Convert a scan result to SARIF 2.1.0
 - [`rcanary_gitlab()`](https://rootcoder007.github.io/rcanary/reference/rcanary_gitlab.md)
@@ -43,6 +45,15 @@ definitions.
   : Parse R source into a positioned syntax tree
 - [`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)
   : Program slice for a position in an R file
+
+## Other languages
+
+Tree-sitter node tables and the languages rcanary reads.
+
+- [`rcanary_tree()`](https://rootcoder007.github.io/rcanary/reference/rcanary_tree.md)
+  : Parse source text with a vendored tree-sitter grammar
+- [`rcanary_languages()`](https://rootcoder007.github.io/rcanary/reference/rcanary_languages.md)
+  : Languages rcanary reads
 
 ## Command line
 

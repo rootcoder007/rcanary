@@ -4,6 +4,15 @@
 
 - **Vansh Singh Ruhela**. Author, maintainer.
 
+- **Max Brunsfeld**. Contributor, copyright holder.  
+  tree-sitter runtime and grammars in src/ts
+
+- **tree-sitter grammar authors**. Contributor, copyright holder.  
+  grammars in src/ts; see inst/COPYRIGHTS
+
+- **Unicode, Inc.**. Copyright holder.  
+  ICU macros in src/ts/lib/src/unicode
+
 ## Citation
 
 Source:

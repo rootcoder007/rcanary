@@ -16,8 +16,12 @@ to the calls that would misuse it, and reports what it finds as SARIF
 annotations.
 
 It reads R, R Markdown, Quarto and Sweave, and the C and C++ of a
-package’s `src/` and `inst/include/` in the same pass. It needs nothing
-beyond base R.
+package’s `src/` and `inst/include/` in the same pass. Beyond R it
+checks Python, C, C++, JavaScript, TypeScript, Java, PHP, Go, Bash,
+Rust, HTML, Dockerfiles and YAML through vendored tree-sitter grammars,
+and C#, Ruby, Verilog/SystemVerilog, VHDL, Kotlin, Perl, SQL, XML,
+web-server and other configuration files through a comment and string
+lexer. It needs nothing beyond base R and a C compiler at install time.
 
 ## R has no CodeQL, and what rcanary does about it
 
@@ -27,11 +31,12 @@ R syntax, rules mapped to CWE, and a report every CI system already
 knows how to read. It is not a reimplementation of CodeQL’s query
 language, and it does not pretend to be one.
 
-Twenty-six rules across R and C/C++, each mapped to a CWE: injection
-(command, eval, SQL, Rcpp), path traversal and zip-slip, unsafe
-deserialization, hardcoded credentials, broken hashes, disabled TLS,
-weak RNG, temporary files and permissions, Shiny XSS, SSRF, ReDoS, the C
-memory and format-string sinks, and four R package-hygiene checks.
+The rules are data in `inst/rules/*.dcf`, each mapped to one or more
+CWEs, with a bad and a good example that the test suite runs.
+[`rcanary_cwe()`](https://rootcoder007.github.io/rcanary/reference/rcanary_cwe.md)
+reports, for every weakness in MITRE’s CWE research view, which rules
+detect it or, for the few no code check can decide, the question a
+person has to answer.
 
 The catalogue is data, not prose:
 [`rcanary_rules()`](https://rootcoder007.github.io/rcanary/reference/rcanary_rules.md)
@@ -39,6 +44,40 @@ returns every rule with its CWE, severity and description, `docs/rules/`
 explains each one, and
 [docs/CWE-COVERAGE.md](https://rootcoder007.github.io/rcanary/docs/CWE-COVERAGE.md)
 is the coverage ledger. The table is deliberately not duplicated here.
+
+## Coverage
+
+rcanary has 768 rules. Of the 956 weaknesses in MITRE’s CWE research
+view, 950 are reported by at least one rule, 6 are checklist items that
+a scan lists as needing confirmation, and 0 are not covered.
+
+Parsers: tree-sitter for `r`, `python`, `c`, `cpp`, `javascript`,
+`typescript`, `java`, `php`, `go`, `bash`, `rust`, `html`, `dockerfile`,
+`yaml`; a comment and string lexer for `csharp`, `ruby`, `verilog`,
+`vhdl`, `kotlin`, `perl`, `sql`, `xml`, `nginx`, `apache`, `ini`,
+`properties`, `toml`, `json`, `systemd`, `make`, `text`, `dcf`, `swift`,
+`scala`, `hcl`, `groovy`, `lua`, `markdown`.
+
+| Rule file | Rules | High precision | Medium | Low | Languages |
+|----|----|----|----|----|----|
+| `both` | 27 | 11 | 16 | 0 | `c`, `cpp`, `python`, `r` |
+| `builtin` | 26 | 15 | 11 | 0 | `c`, `go`, `java`, `javascript`, `php`, `python`, `r`, `typescript` |
+| `c` | 174 | 44 | 96 | 34 | `bash`, `c`, `cpp`, `csharp`, `go`, `java`, `javascript`, `make`, `nginx`, `php`, `properties`, `python`, `r`, `rust`, `typescript` |
+| `config` | 41 | 18 | 16 | 7 | `*`, `apache`, `bash`, `c`, `cpp`, `csharp`, `dockerfile`, `html`, `ini`, `java`, `javascript`, `json`, `kotlin`, `markdown`, `nginx`, `php`, `properties`, `python`, `r`, `repo`, `sql`, `text`, `typescript`, `xml`, `yaml` |
+| `hw` | 85 | 4 | 37 | 44 | `bash`, `c`, `cpp`, `dockerfile`, `go`, `groovy`, `java`, `javascript`, `make`, `python`, `r`, `rust`, `text`, `typescript`, `verilog`, `vhdl`, `yaml` |
+| `java` | 53 | 28 | 18 | 7 | `c`, `cpp`, `csharp`, `java`, `javascript`, `kotlin`, `php`, `python`, `r`, `typescript` |
+| `misc` | 29 | 12 | 10 | 7 | `bash`, `cpp`, `csharp`, `dockerfile`, `go`, `ini`, `java`, `perl`, `php`, `python`, `r`, `ruby`, `sql`, `text`, `xml`, `yaml` |
+| `r` | 263 | 43 | 138 | 82 | `*`, `apache`, `bash`, `c`, `cpp`, `csharp`, `dcf`, `dockerfile`, `go`, `html`, `ini`, `java`, `javascript`, `json`, `nginx`, `php`, `properties`, `python`, `r`, `repo`, `sql`, `systemd`, `toml`, `typescript`, `xml`, `yaml` |
+| `repo` | 19 | 7 | 3 | 9 | `*`, `bash`, `c`, `cpp`, `csharp`, `dcf`, `go`, `java`, `javascript`, `json`, `make`, `markdown`, `nginx`, `php`, `python`, `r`, `repo`, `rust`, `text`, `toml`, `typescript`, `xml` |
+| `web` | 37 | 4 | 19 | 14 | `bash`, `c`, `cpp`, `dockerfile`, `go`, `ini`, `java`, `javascript`, `json`, `php`, `properties`, `python`, `r`, `ruby`, `text`, `typescript`, `xml`, `yaml` |
+| `xfile` | 14 | 5 | 1 | 8 | `repo` |
+
+72 of them are code-quality rules (complexity, style, documentation,
+design); they run only with `rcanary_scan(quality = TRUE)` or
+`rcanary scan --quality`, or when named in `include`.
+
+Precision is the rule’s own estimate: a `low` rule is a heuristic that
+will report some correct code and miss some defects.
 
 ## Usages
 
@@ -214,9 +253,11 @@ three.
 - Flow-insensitive within a scope: a variable is tainted if any
   assignment to it is tainted. That over-approximates and can produce
   false positives when a variable is overwritten with clean data.
+
 - Inter-procedural calls are followed through functions defined in the
   scanned package, with a depth cap of ten and a recursion guard. Calls
   into compiled code or another package return no taint.
+
 - Sources are modelled, not discovered:
   [`commandArgs()`](https://rdrr.io/r/base/commandArgs.html),
   [`Sys.getenv()`](https://rdrr.io/r/base/Sys.getenv.html),
@@ -226,11 +267,26 @@ three.
   [`file.choose()`](https://rdrr.io/r/base/file.choose.html),
   `readLines("stdin")`, and Shiny/Plumber request objects. Add a rule
   pack if your input layer is different.
+
 - A control-flow graph, reaching definitions and a slice with control
   dependence exist
   ([`rcanary_slice()`](https://rootcoder007.github.io/rcanary/reference/rcanary_slice.md)),
   but the taint engine does not use them yet: it still over-approximates
   across assignments, and there is no points-to analysis.
+
+- Outside the R taint engine, most rules are patterns over one file with
+  comments (and, where the rule says so, string contents) blanked;
+  `flow` rules follow assignments line by line within a file. They do
+  not see types, aliases or calls into other files. Rules marked `low`
+  precision are heuristics: expect false positives and misses.
+
+- Whole-repository rules (include cycles, undocumented environment
+  variables, `.Call` arity) compare names across files; they do not
+  resolve modules the way a compiler does.
+
+- Hardware rules read Verilog/SystemVerilog and VHDL by signal names
+  (`lock`, `key`, `dbg_en`); they cannot know what a signal means in
+  your design.
 
 ## Lifecycle
 

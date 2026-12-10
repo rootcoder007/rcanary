@@ -38,6 +38,7 @@ result
 #> rcanary 0.0.1: 1 finding in 1 file
 #>  level   rule  file line                          message
 #>  error RC1001 run.R    3 Untrusted input reaches system()
+#> 6 weakness(es) need confirmation (not checked by code): CWE-213, CWE-671, CWE-1248, CWE-1297, CWE-1319, CWE-1351
 ```
 
 The location is the sink call, which is the line a reviewer has to

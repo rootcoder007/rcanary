@@ -14,7 +14,8 @@ rcanary_scan(
   min_level = "note",
   ignore = TRUE,
   exclude_path = NULL,
-  quiet = TRUE
+  quiet = TRUE,
+  quality = FALSE
 )
 ```
 
@@ -48,10 +49,19 @@ rcanary_scan(
 
   Suppress progress messages.
 
+- quality:
+
+  Also run the code-quality rules (`profile == "quality"` in
+  [`rcanary_rules`](https://rootcoder007.github.io/rcanary/reference/rcanary_rules.md)):
+  complexity, style, documentation and design checks that report on most
+  code bases. Rules named in `include` always run.
+
 ## Value
 
-A \`rcanary_result\`: a list with \`findings\`, \`files\`, \`errors\`
-and \`rules\`. \`as.data.frame()\` returns the findings.
+A \`rcanary_result\`: a list with \`findings\`, \`files\`, \`errors\`,
+`rules` and `checklist`. `checklist` lists the weaknesses no static
+check can decide; they need confirmation by a person and are never
+reported as passed. \`as.data.frame()\` returns the findings.
 
 ## Examples
 
