@@ -159,6 +159,18 @@ cd tests/testthat && Rscript -e 'testthat::test_dir(".", package = "rcanary", lo
   heuristic. Raising them needs a corpus of real code to measure against;
   none was available here.
 - Optional grammars for C#, Ruby, Verilog/SystemVerilog and VHDL were not
-  added: the source tarball is already over 5 MB with the current
-  grammars (see the build results below), so each would only make that
-  worse.
+  added: the source tarball is 4.5 MB with the current grammars
+  (results below); Verilog (45 MB of generated C), C# (39 MB) or Ruby
+  (15 MB) would each take it past 5 MB.
+
+## Last full run (2026-12-10, l14, R 4.6.2, gcc 16.2)
+
+- Package tests on the installed package: test-rules.R 1532 test blocks,
+  3837 expectations, 0 failures; the other 13 test files 309
+  expectations, 0 failures (4146 in all).
+- `R CMD build`: `rcanary_0.0.1.tar.gz`, 4.5 MB (`.Rbuildignore` now
+  drops the in-place `src/**/*.o` and `.so`).
+- `R CMD check --no-manual`: Status 1 NOTE, tests OK. The NOTE is
+  "checking compiled code": the tree-sitter runtime (`ts/lib/src/lib.o`)
+  references `stderr` in its debug printing. It is not reachable from
+  rcanary's .Call surface; silencing it would mean patching vendored code.

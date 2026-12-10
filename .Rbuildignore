@@ -15,3 +15,5 @@
 ^bench$
 ^cran-comments\.md$
 ^site$
+^src/.*\.o$
+^src/.*\.so$
