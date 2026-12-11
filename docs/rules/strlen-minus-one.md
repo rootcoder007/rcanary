@@ -28,5 +28,5 @@ size_t n = strlen(s); if (n > 0 && s[n - 1] == '\n') s[n - 1] = 0;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5017` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5017` in a comment on the line, or on the line above.
 

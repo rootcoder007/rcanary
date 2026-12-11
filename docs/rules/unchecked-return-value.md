@@ -31,5 +31,5 @@ if (download.file(u, f) != 0) stop("download failed"); x <- readRDS(f)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4168` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4168` in a comment on the line, or on the line above.
 

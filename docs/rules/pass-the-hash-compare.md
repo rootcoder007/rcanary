@@ -28,5 +28,5 @@ ok <- sodium::password_verify(user$pwhash, req$body$password)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4190` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4190` in a comment on the line, or on the line above.
 

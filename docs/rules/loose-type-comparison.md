@@ -30,5 +30,5 @@ if (hash_equals($stored_hash, $_POST['token'])) login();
 
 ## Suppress it
 
-Put `rcanary: ignore RC6016` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6016` in a comment on the line, or on the line above.
 

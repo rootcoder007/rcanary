@@ -27,5 +27,5 @@ doc <- xml_new_root("q"); xml_text(doc) <- input$term
 
 ## Suppress it
 
-Put `rcanary: ignore RC4006` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4006` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ f <- tempfile(); writeLines(tok, f); Sys.chmod(f, "0600")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4619` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4619` in a comment on the line, or on the line above.
 

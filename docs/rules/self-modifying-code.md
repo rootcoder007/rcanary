@@ -30,5 +30,5 @@ my_f <- function(x) stats::median(x)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4236` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4236` in a comment on the line, or on the line above.
 

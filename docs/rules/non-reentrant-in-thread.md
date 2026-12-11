@@ -33,5 +33,5 @@ for (i = 0; i < n; i++) { struct tm b; localtime_r(&s[i], &b); t[i] = b.tm_hour;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5097` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5097` in a comment on the line, or on the line above.
 

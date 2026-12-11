@@ -26,5 +26,5 @@ void f(void) { system("ls"); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC3005` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC3005` in a comment on the line, or on the line above.
 

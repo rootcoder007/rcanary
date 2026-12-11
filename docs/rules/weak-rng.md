@@ -27,5 +27,5 @@ token <- openssl::rand_bytes(16)
 
 ## Suppress it
 
-Put `rcanary: ignore RC1011` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1011` in a comment on the line, or on the line above.
 

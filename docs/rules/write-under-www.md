@@ -29,5 +29,5 @@ saveRDS(user_data, file.path(tools::R_user_dir("app", "cache"), "cache.rds"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4050` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4050` in a comment on the line, or on the line above.
 

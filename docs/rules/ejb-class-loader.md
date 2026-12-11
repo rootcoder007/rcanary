@@ -27,5 +27,5 @@ here: java.
 
 ## Suppress it
 
-Put `rcanary: ignore RC6429` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6429` in a comment on the line, or on the line above.
 

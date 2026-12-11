@@ -28,5 +28,5 @@ if (isTRUE(all.equal(mean(x), 0.3))) message("ok")
 
 ## Suppress it
 
-Put `rcanary: ignore RC5155` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5155` in a comment on the line, or on the line above.
 

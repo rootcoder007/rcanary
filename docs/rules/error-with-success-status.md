@@ -32,5 +32,5 @@ catch (e) { res.status(500).json({ error: "internal error" }); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6022` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6022` in a comment on the line, or on the line above.
 

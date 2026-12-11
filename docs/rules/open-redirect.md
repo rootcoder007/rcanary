@@ -31,5 +31,5 @@ res$setHeader("Location", if (req$args$to %in% allowed) req$args$to else "/")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4141` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4141` in a comment on the line, or on the line above.
 

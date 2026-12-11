@@ -30,5 +30,5 @@ Remotes: someuser/pkg@a1b2c3d
 
 ## Suppress it
 
-Put `rcanary: ignore RC7712` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7712` in a comment on the line, or on the line above.
 

@@ -28,5 +28,5 @@ n++; if (p && n > 0) use(p);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5120` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5120` in a comment on the line, or on the line above.
 

@@ -35,5 +35,5 @@ http.csrf(Customizer.withDefaults());
 
 ## Suppress it
 
-Put `rcanary: ignore RC6017` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6017` in a comment on the line, or on the line above.
 

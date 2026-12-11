@@ -29,5 +29,5 @@ always @(posedge clk) begin a <= b; c <= a; end
 
 ## Suppress it
 
-Put `rcanary: ignore RC8075` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8075` in a comment on the line, or on the line above.
 

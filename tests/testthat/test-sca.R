@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 internal <- function(name, ...) {
-  getFromNamespace(name, "rcanary")(...)
+  getFromNamespace(name, "rkanary")(...)
 }
 
 write_sca_description <- function(dir, lines = NULL) {
@@ -60,7 +60,7 @@ empty_findings_frame <- function() {
 }
 
 test_that("dependency fields are parsed with their version constraints", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   stopifnot(dir.create(dir))
   write_sca_description(dir)
@@ -92,7 +92,7 @@ test_that("dependency fields are parsed with their version constraints", {
 })
 
 test_that("a path to a DESCRIPTION file is accepted", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   file <- write_sca_description(dir)
 
@@ -100,7 +100,7 @@ test_that("a path to a DESCRIPTION file is accepted", {
 })
 
 test_that("a missing DESCRIPTION yields an empty typed frame", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
 
   deps <- internal("rc_parse_deps", dir)
@@ -112,7 +112,7 @@ test_that("a missing DESCRIPTION yields an empty typed frame", {
 
 test_that("renv.lock pins are read as packages with versions", {
   skip_if_not_installed("jsonlite")
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   write_sca_lock(dir)
 
@@ -125,8 +125,8 @@ test_that("renv.lock pins are read as packages with versions", {
   expect_false("R" %in% lock$package)
 })
 
-test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
-  dir <- tempfile("rcanary-sca")
+test_that("rkanary_sca returns OSV findings for the resolved dependencies", {
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   write_sca_description(dir)
   seen <- new.env(parent = emptyenv())
@@ -140,13 +140,13 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
     fixed = "3.6.3",
     stringsAsFactors = FALSE
   )
-  old <- options(rcanary.osv_query = function(pkgs) {
+  old <- options(rkanary.osv_query = function(pkgs) {
     seen$pkgs <- pkgs
     finding
   })
   on.exit(options(old), add = TRUE)
 
-  findings <- rcanary_sca(dir)
+  findings <- rkanary_sca(dir)
 
   expect_identical(findings, finding)
   expect_named(
@@ -163,19 +163,19 @@ test_that("rcanary_sca returns OSV findings for the resolved dependencies", {
 
 test_that("the locked version wins over the declared constraint", {
   skip_if_not_installed("jsonlite")
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   write_sca_description(dir)
   write_sca_lock(dir)
   seen <- new.env(parent = emptyenv())
 
-  old <- options(rcanary.osv_query = function(pkgs) {
+  old <- options(rkanary.osv_query = function(pkgs) {
     seen$pkgs <- pkgs
     empty_findings_frame()
   })
   on.exit(options(old), add = TRUE)
 
-  expect_identical(nrow(rcanary_sca(dir)), 0L)
+  expect_identical(nrow(rkanary_sca(dir)), 0L)
   cli <- seen$pkgs[seen$pkgs$package == "cli", , drop = FALSE]
   expect_identical(nrow(cli), 1L)
   expect_identical(cli$version, "3.6.2")
@@ -183,23 +183,23 @@ test_that("the locked version wins over the declared constraint", {
 })
 
 test_that("a clean project returns no findings", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   write_sca_description(dir)
 
-  old <- options(rcanary.osv_query = function(pkgs) empty_findings_frame())
+  old <- options(rkanary.osv_query = function(pkgs) empty_findings_frame())
   on.exit(options(old), add = TRUE)
 
-  findings <- rcanary_sca(dir)
+  findings <- rkanary_sca(dir)
   expect_named(findings, names(empty_findings_frame()))
   expect_identical(nrow(findings), 0L)
 })
 
 test_that("a directory without dependencies is checked without a request", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
 
-  findings <- rcanary_sca(dir)
+  findings <- rkanary_sca(dir)
   expect_named(findings, names(empty_findings_frame()))
   expect_identical(nrow(findings), 0L)
 })
@@ -239,7 +239,7 @@ test_that("advisory details are flattened into severity and fixed columns", {
   expect_true(is.na(internal("rc_osv_fixed", list(id = "x"), "demo")))
 })
 test_that("requirements.txt pins are read and ranges are skipped", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   writeLines(c(
     "# comment",
@@ -257,7 +257,7 @@ test_that("requirements.txt pins are read and ranges are skipped", {
 })
 
 test_that("poetry and uv locks are read from the package blocks", {
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   writeLines(c(
     "[[package]]",
@@ -285,7 +285,7 @@ test_that("poetry and uv locks are read from the package blocks", {
 
 test_that("Pipfile.lock versions are read", {
   skip_if_not_installed("jsonlite")
-  dir <- tempfile("rcanary-sca")
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   writeLines(c(
     "{",
@@ -301,20 +301,20 @@ test_that("Pipfile.lock versions are read", {
   expect_identical(deps$version, "3.0.0")
 })
 
-test_that("rcanary_sca queries R and Python packages with their ecosystem", {
-  dir <- tempfile("rcanary-sca")
+test_that("rkanary_sca queries R and Python packages with their ecosystem", {
+  dir <- tempfile("rkanary-sca")
   stopifnot(dir.create(dir))
   write_sca_description(dir)
   writeLines("mcp==1.29.0", file.path(dir, "requirements.txt"))
   seen <- new.env(parent = emptyenv())
 
-  old <- options(rcanary.osv_query = function(pkgs) {
+  old <- options(rkanary.osv_query = function(pkgs) {
     seen$pkgs <- pkgs
     empty_findings_frame()
   })
   on.exit(options(old), add = TRUE)
 
-  rcanary_sca(dir)
+  rkanary_sca(dir)
   expect_true(all(c("package", "version", "ecosystem") %in% names(seen$pkgs)))
   expect_identical(seen$pkgs$ecosystem[seen$pkgs$package == "mcp"], "PyPI")
   expect_identical(seen$pkgs$ecosystem[seen$pkgs$package == "cli"], "CRAN")

@@ -29,5 +29,5 @@ openssl::rsa_keygen(bits = 3072)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4615` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4615` in a comment on the line, or on the line above.
 

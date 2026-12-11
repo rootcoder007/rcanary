@@ -68,7 +68,7 @@ example memory-handling findings across libxls and ReadStat that disappear
 when the library is updated, but none could be tied to the advisory's flaw.
 
 These are flaws that need path-sensitive memory analysis, knowledge of a
-library's semantics, or a dependency database. rcanary is built for the
+library's semantics, or a dependency database. rkanary is built for the
 mistakes a package author writes: input reaching `system()`, `eval()`, SQL or
-a file path. For known-vulnerable versions use `rcanary_sca()`, which asks
+a file path. For known-vulnerable versions use `rkanary_sca()`, which asks
 OSV.

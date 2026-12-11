@@ -30,5 +30,5 @@ n = recv(s, buf, sizeof buf, 0); if (n < 8 || memchr(buf, 0, n)) reject();
 
 ## Suppress it
 
-Put `rcanary: ignore RC5071` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5071` in a comment on the line, or on the line above.
 

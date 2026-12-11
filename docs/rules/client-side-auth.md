@@ -29,5 +29,5 @@ fetch("/login", { method: "POST", body: new FormData(form) }).then(showAdminIfAl
 
 ## Suppress it
 
-Put `rcanary: ignore RC6029` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6029` in a comment on the line, or on the line above.
 

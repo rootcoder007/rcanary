@@ -4,5 +4,5 @@ COPY . /pkg
 RUN R CMD INSTALL /pkg && rm -rf /pkg
 
 WORKDIR /src
-ENTRYPOINT ["Rscript", "-e", "rcanary::rcanary_main()"]
+ENTRYPOINT ["Rscript", "-e", "rkanary::rkanary_main()"]
 CMD ["scan", "."]

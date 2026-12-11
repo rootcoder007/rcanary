@@ -29,5 +29,5 @@ download.file("https://example.org/data.rds", f)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4203` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4203` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ ok <- tryCatch(openssl::signature_verify(d, s, pk), error = function(e) FALSE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4147` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4147` in a comment on the line, or on the line above.
 

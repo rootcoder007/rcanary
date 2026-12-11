@@ -29,5 +29,5 @@ double *x = R_Calloc(n, double); R_Free(x);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5116` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5116` in a comment on the line, or on the line above.
 

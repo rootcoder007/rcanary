@@ -28,5 +28,5 @@ explicit_bzero(key, sizeof key); return;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5001` in a comment on the line, or on the line above.
 

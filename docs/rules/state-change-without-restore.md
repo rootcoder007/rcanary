@@ -28,5 +28,5 @@ old <- options(warn = 2); on.exit(options(old)); run()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4261` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4261` in a comment on the line, or on the line above.
 

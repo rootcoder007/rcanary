@@ -27,5 +27,5 @@ if (i >= 0 && i < len) buf[i] = c;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5142` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5142` in a comment on the line, or on the line above.
 

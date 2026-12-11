@@ -28,5 +28,5 @@ char *d = malloc(64); snprintf(d, 64, "%s", s);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5108` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5108` in a comment on the line, or on the line above.
 

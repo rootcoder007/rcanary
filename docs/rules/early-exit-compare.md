@@ -29,5 +29,5 @@ unsigned char d = 0; for (i = 0; i < n; i++) d |= tag[i] ^ exp[i]; return d == 0
 
 ## Suppress it
 
-Put `rcanary: ignore RC5022` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5022` in a comment on the line, or on the line above.
 

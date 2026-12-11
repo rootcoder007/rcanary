@@ -29,5 +29,5 @@ p = mmap(NULL, n, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANON, -1, 0); mprotect(p
 
 ## Suppress it
 
-Put `rcanary: ignore RC8065` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8065` in a comment on the line, or on the line above.
 

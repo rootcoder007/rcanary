@@ -29,5 +29,5 @@ for (R_xlen_t i = 0; i < XLENGTH(x); i++) s += REAL(x)[i];
 
 ## Suppress it
 
-Put `rcanary: ignore RC4606` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4606` in a comment on the line, or on the line above.
 

@@ -28,5 +28,5 @@ signal(SIGHUP, on_hup); signal(SIGTERM, on_term);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5139` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5139` in a comment on the line, or on the line above.
 

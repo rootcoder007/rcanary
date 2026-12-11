@@ -26,5 +26,5 @@ server <- function(input, output) httr::GET("https://api.example.org")
 
 ## Suppress it
 
-Put `rcanary: ignore RC1015` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1015` in a comment on the line, or on the line above.
 

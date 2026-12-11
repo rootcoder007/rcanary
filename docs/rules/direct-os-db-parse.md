@@ -29,5 +29,5 @@ users <- system2("getent", "passwd", stdout = TRUE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4242` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4242` in a comment on the line, or on the line above.
 

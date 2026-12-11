@@ -28,5 +28,5 @@ snprintf(name, sizeof name, "%s", CHAR(STRING_ELT(x, 0)));
 
 ## Suppress it
 
-Put `rcanary: ignore RC5070` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5070` in a comment on the line, or on the line above.
 

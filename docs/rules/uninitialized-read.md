@@ -27,5 +27,5 @@ SEXP r = PROTECT(allocVector(REALSXP, n)); memset(REAL(r), 0, n * sizeof(double)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5144` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5144` in a comment on the line, or on the line above.
 

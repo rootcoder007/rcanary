@@ -31,5 +31,5 @@ AddType image/jpeg .jpg
 
 ## Suppress it
 
-Put `rcanary: ignore RC7021` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7021` in a comment on the line, or on the line above.
 

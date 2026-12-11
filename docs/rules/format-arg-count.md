@@ -29,5 +29,5 @@ Rprintf("%d of %d\n", i, n);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5026` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5026` in a comment on the line, or on the line above.
 

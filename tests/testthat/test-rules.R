@@ -28,7 +28,7 @@ write_fixture <- function(dir, file, code) {
 rule_fixture <- function(rec, which) {
   dir <- tempfile("rule")
   write_fixture(dir, rec[["Test-File"]], rc_dcf_text(rec[[which]]))
-  hits <- rcanary_scan(dir, include = rec[["Id"]], quiet = TRUE)
+  hits <- rkanary_scan(dir, include = rec[["Id"]], quiet = TRUE)
   unlink(dir, recursive = TRUE)
   hits
 }

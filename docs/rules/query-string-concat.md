@@ -32,5 +32,5 @@ httr::GET(api, query = list(user = input$user))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4056` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4056` in a comment on the line, or on the line above.
 

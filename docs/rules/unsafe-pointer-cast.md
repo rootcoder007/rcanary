@@ -31,5 +31,5 @@ int *p = INTEGER(PROTECT(Rf_coerceVector(x, INTSXP)));
 
 ## Suppress it
 
-Put `rcanary: ignore RC5111` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5111` in a comment on the line, or on the line above.
 

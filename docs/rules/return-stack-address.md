@@ -28,5 +28,5 @@ char *f(void) { char *buf = R_alloc(64, 1); snprintf(buf, 64, "x"); return buf; 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5084` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5084` in a comment on the line, or on the line above.
 

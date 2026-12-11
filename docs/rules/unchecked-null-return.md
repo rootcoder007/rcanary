@@ -29,5 +29,5 @@ Obj *o = (Obj *) R_ExternalPtrAddr(xp); if (o == NULL) Rf_error("object was free
 
 ## Suppress it
 
-Put `rcanary: ignore RC5077` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5077` in a comment on the line, or on the line above.
 

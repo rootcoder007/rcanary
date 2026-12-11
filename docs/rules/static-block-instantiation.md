@@ -27,5 +27,5 @@ private static Conn conn() { return new Conn(); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6447` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6447` in a comment on the line, or on the line above.
 

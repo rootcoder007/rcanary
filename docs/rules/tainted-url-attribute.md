@@ -29,5 +29,5 @@ tags$a(href = if (grepl("^https://", input$link)) input$link else "#", 'open')
 
 ## Suppress it
 
-Put `rcanary: ignore RC4005` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4005` in a comment on the line, or on the line above.
 

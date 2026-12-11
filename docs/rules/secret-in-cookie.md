@@ -28,5 +28,5 @@ res$setCookie("sid", session_id, http = TRUE, secure = TRUE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4073` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4073` in a comment on the line, or on the line above.
 

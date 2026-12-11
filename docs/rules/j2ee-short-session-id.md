@@ -27,5 +27,5 @@ IDLength) below 32; Tomcat context.xml <Manager sessionIdLength> below
 
 ## Suppress it
 
-Put `rcanary: ignore RC7002` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7002` in a comment on the line, or on the line above.
 

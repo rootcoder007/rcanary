@@ -28,5 +28,5 @@ tags$script(HTML(paste0("var u=", jsonlite::toJSON(x, auto_unbox = TRUE), ";")))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4192` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4192` in a comment on the line, or on the line above.
 

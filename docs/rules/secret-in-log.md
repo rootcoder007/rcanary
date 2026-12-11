@@ -31,5 +31,5 @@ message("using key from API_KEY")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4127` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4127` in a comment on the line, or on the line above.
 

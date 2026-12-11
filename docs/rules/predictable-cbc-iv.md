@@ -28,5 +28,5 @@ openssl::aes_cbc_encrypt(x, key, iv = openssl::rand_bytes(16))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4076` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4076` in a comment on the line, or on the line above.
 

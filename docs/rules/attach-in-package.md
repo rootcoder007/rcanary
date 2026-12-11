@@ -26,5 +26,5 @@ f <- function(d) with(d, a + b)
 
 ## Suppress it
 
-Put `rcanary: ignore RC2003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC2003` in a comment on the line, or on the line above.
 

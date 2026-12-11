@@ -28,5 +28,5 @@ wire [127:0] dbg_unlock = otp_dbg_unlock_hash;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8071` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8071` in a comment on the line, or on the line above.
 

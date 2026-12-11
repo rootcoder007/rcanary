@@ -28,5 +28,5 @@ u_aes u0 (.clk(clk), .debug_en(dbg_en_q), .key_lock(key_lock_q));
 
 ## Suppress it
 
-Put `rcanary: ignore RC8025` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8025` in a comment on the line, or on the line above.
 

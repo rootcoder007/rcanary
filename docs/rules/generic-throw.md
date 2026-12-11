@@ -29,5 +29,5 @@ throw parse_error("parse failed at offset " + std::to_string(off));
 
 ## Suppress it
 
-Put `rcanary: ignore RC5059` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5059` in a comment on the line, or on the line above.
 

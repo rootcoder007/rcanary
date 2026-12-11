@@ -30,5 +30,5 @@ p <- URLdecode(p); if (!grepl("\\.\\.", p)) readLines(file.path(d, p))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4029` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4029` in a comment on the line, or on the line above.
 

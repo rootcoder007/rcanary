@@ -29,5 +29,5 @@ lk <- filelock::lock(file.path(tools::R_user_dir("mypkg", "cache"), "mypkg.lock"
 
 ## Suppress it
 
-Put `rcanary: ignore RC4087` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4087` in a comment on the line, or on the line above.
 

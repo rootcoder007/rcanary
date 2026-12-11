@@ -28,5 +28,5 @@ pin <- sprintf("%06d", openssl::rand_num(1) * 1e6)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4077` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4077` in a comment on the line, or on the line above.
 

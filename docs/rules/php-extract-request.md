@@ -28,5 +28,5 @@ $name = $_POST['name'] ?? '';
 
 ## Suppress it
 
-Put `rcanary: ignore RC6823` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6823` in a comment on the line, or on the line above.
 

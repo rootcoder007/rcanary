@@ -28,5 +28,5 @@ for (i = 0; i < n; i++) REAL(out)[i] = 0;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5130` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5130` in a comment on the line, or on the line above.
 

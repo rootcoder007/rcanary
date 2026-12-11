@@ -30,5 +30,5 @@ f <- function(p) { con <- file(p, "r"); on.exit(close(con)); readLines(con) }
 
 ## Suppress it
 
-Put `rcanary: ignore RC4622` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4622` in a comment on the line, or on the line above.
 

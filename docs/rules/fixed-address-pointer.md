@@ -28,5 +28,5 @@ int *p = R_alloc(n, sizeof(int));
 
 ## Suppress it
 
-Put `rcanary: ignore RC5086` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5086` in a comment on the line, or on the line above.
 

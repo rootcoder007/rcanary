@@ -28,5 +28,5 @@ include(__DIR__ . "/pages/" . basename($page) . ".php");
 
 ## Suppress it
 
-Put `rcanary: ignore RC6822` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6822` in a comment on the line, or on the line above.
 

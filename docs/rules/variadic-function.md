@@ -28,5 +28,5 @@ int sum(int n, const int *xs) { return 0; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5152` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5152` in a comment on the line, or on the line above.
 

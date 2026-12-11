@@ -29,5 +29,5 @@ void f(double *x, int n) { memset(x, 0, (size_t) n * sizeof *x); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5073` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5073` in a comment on the line, or on the line above.
 

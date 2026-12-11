@@ -28,5 +28,5 @@ if (strcmp(s, "admin") == 0)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5149` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5149` in a comment on the line, or on the line above.
 

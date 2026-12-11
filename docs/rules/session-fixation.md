@@ -33,5 +33,5 @@ session_regenerate_id(true); $_SESSION['uid'] = $row['id'];
 
 ## Suppress it
 
-Put `rcanary: ignore RC6409` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6409` in a comment on the line, or on the line above.
 

@@ -147,7 +147,7 @@ rc_discover_all <- function(path, exclude_path = NULL) {
 rc_rule_cache <- new.env(parent = emptyenv())
 
 rc_rule_files <- function() {
-  dir <- getOption("rcanary.rules_dir", system.file("rules", package = "rcanary"))
+  dir <- getOption("rkanary.rules_dir", system.file("rules", package = "rkanary"))
   if (!nzchar(dir)) {
     return(character())
   }
@@ -406,31 +406,31 @@ rc_query <- function(lang, source) {
 #' rules match against and is useful when writing a new rule.
 #'
 #' @param text Source text, one string or a character vector of lines.
-#' @param lang A grammar name; \code{rcanary_languages()} lists them.
+#' @param lang A grammar name; \code{rkanary_languages()} lists them.
 #' @return A data frame with one row per node, in pre-order: \code{id},
 #'   \code{parent}, \code{line}, \code{col}, \code{end_line}, \code{end_col}, \code{start_byte},
 #'   \code{end_byte}, \code{named}, \code{type} and \code{field}.
 #' @examples
-#' nodes <- rcanary_tree("os.system(cmd)", "python")
+#' nodes <- rkanary_tree("os.system(cmd)", "python")
 #' nodes[nodes$named, c("type", "field")]
 #' @export
-rcanary_tree <- function(text, lang) {
+rkanary_tree <- function(text, lang) {
   stopifnot(is.character(text), is.character(lang), length(lang) == 1L)
   text <- enc2utf8(paste(text, collapse = "\n"))
   out <- .Call(rc_ts_run, lang, text, list(), TRUE)
   as.data.frame(out$nodes, stringsAsFactors = FALSE)
 }
 
-#' Languages rcanary reads
+#' Languages rkanary reads
 #'
 #' @return A data frame with one row per language: \code{language}, \code{parser}
 #'   (\code{"tree-sitter"} when a grammar is vendored, \code{"lexer"} when only the
 #'   comment/string lexer and regular-expression rules apply) and
 #'   \code{extensions}.
 #' @examples
-#' rcanary_languages()
+#' rkanary_languages()
 #' @export
-rcanary_languages <- function() {
+rkanary_languages <- function() {
   tab <- rc_lang_table()
   ext <- vapply(tab$key, function(k) {
     paste(sort(names(rc_lang_ext)[rc_lang_ext == k]), collapse = " ")
@@ -490,17 +490,17 @@ rc_offset_pos <- function(starts, off) {
 }
 
 rc_file_ignores <- function(lines) {
-  hit <- grepl("(#|//|/\\*|--|<!--|;)\\s*rcanary:\\s*ignore(?!-file)", lines, perl = TRUE)
+  hit <- grepl("(#|//|/\\*|--|<!--|;)\\s*rkanary:\\s*ignore(?!-file)", lines, perl = TRUE)
   if (!any(hit)) {
     return(rc_no_ignores())
   }
   rules <- lapply(lines[hit], function(text) {
-    rest <- sub("^.*?rcanary:\\s*ignore\\b\\s*", "", text)
+    rest <- sub("^.*?rkanary:\\s*ignore\\b\\s*", "", text)
     ids <- regmatches(rest, gregexpr("RC[0-9]+", rest))[[1L]]
     if (identical(ids, character(0))) character() else ids
   })
   standalone <- vapply(which(hit), function(i) {
-    marker <- regexpr("(#|//|/\\*|--|<!--|;)\\s*rcanary:", lines[[i]], perl = TRUE)[[1L]]
+    marker <- regexpr("(#|//|/\\*|--|<!--|;)\\s*rkanary:", lines[[i]], perl = TRUE)[[1L]]
     !nzchar(trimws(substr(lines[[i]], 1L, max(marker - 1L, 0L))))
   }, logical(1))
   data.frame(line = which(hit), rules = I(rules), standalone = standalone)
@@ -627,7 +627,7 @@ rc_run_detectors <- function(path, rel, lang, dets, ctx) {
   code <- NULL
   starts <- rc_line_starts(bytes)
   meta <- list(ignores = rc_file_ignores(lines),
-               ignore_file = any(grepl("rcanary:\\s*ignore-file", lines)))
+               ignore_file = any(grepl("rkanary:\\s*ignore-file", lines)))
   if (meta$ignore_file) {
     return(invisible(NULL))
   }
@@ -734,7 +734,7 @@ rc_run_path_rules <- function(rels, dets, ctx) {
   invisible(NULL)
 }
 
-# Entry point from rcanary_scan(): run every detector rule.
+# Entry point from rkanary_scan(): run every detector rule.
 rc_run_rules <- function(path, root, exclude_path, ctx, errors, quiet,
                          rules = NULL, quality = FALSE) {
   db <- rc_rule_db()

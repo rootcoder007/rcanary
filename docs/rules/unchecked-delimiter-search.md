@@ -30,5 +30,5 @@ char *eq = strchr(kv, '='); if (!eq) return -1; char *v = eq + 1;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5013` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5013` in a comment on the line, or on the line above.
 

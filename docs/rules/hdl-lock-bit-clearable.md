@@ -28,5 +28,5 @@ always @(posedge clk) if (we && !lock) lock <= lock | wdata[0];
 
 ## Suppress it
 
-Put `rcanary: ignore RC8004` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8004` in a comment on the line, or on the line above.
 

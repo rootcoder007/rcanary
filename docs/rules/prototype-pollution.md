@@ -29,5 +29,5 @@ for (k of Object.keys(src)) { if (k === "__proto__" || k === "constructor") cont
 
 ## Suppress it
 
-Put `rcanary: ignore RC6031` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6031` in a comment on the line, or on the line above.
 

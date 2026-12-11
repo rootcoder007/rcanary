@@ -30,5 +30,5 @@ f <- function(k) k
 
 ## Suppress it
 
-Put `rcanary: ignore RC4232` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4232` in a comment on the line, or on the line above.
 

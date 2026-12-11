@@ -32,5 +32,5 @@ ct <- openssl::aes_gcm_encrypt(serialize(state, NULL), key)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4157` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4157` in a comment on the line, or on the line above.
 

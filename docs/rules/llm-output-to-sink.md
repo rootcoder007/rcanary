@@ -28,5 +28,5 @@ ans <- chat$chat(q); stopifnot(ans %in% c("yes", "no"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4255` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4255` in a comment on the line, or on the line above.
 

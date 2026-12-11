@@ -27,5 +27,5 @@ memcpy(dst, src, sizeof(dst));
 
 ## Suppress it
 
-Put `rcanary: ignore RC5133` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5133` in a comment on the line, or on the line above.
 

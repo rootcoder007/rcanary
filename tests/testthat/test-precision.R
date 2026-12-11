@@ -8,11 +8,11 @@ hits <- function(code, file) {
   dir.create(file.path(dir, dirname(file)), recursive = TRUE,
              showWarnings = FALSE)
   writeLines(code, file.path(dir, file))
-  rcanary_scan(dir)$findings$rule
+  rkanary_scan(dir)$findings$rule
 }
 
 id_of <- function(slug) {
-  rules <- rcanary_rules()
+  rules <- rkanary_rules()
   rules$id[rules$slug == slug]
 }
 

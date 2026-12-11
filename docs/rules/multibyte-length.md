@@ -30,5 +30,5 @@ wchar_t *d = malloc((wcslen(s) + 1) * sizeof(wchar_t)); wcscpy(d, s);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5011` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5011` in a comment on the line, or on the line above.
 

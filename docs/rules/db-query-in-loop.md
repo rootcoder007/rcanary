@@ -28,5 +28,5 @@ rows <- dbGetQuery(con, "SELECT * FROM t WHERE id IN (SELECT value FROM json_eac
 
 ## Suppress it
 
-Put `rcanary: ignore RC4218` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4218` in a comment on the line, or on the line above.
 

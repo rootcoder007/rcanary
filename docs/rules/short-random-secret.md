@@ -28,5 +28,5 @@ token <- openssl::rand_bytes(32)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4078` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4078` in a comment on the line, or on the line above.
 

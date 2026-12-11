@@ -29,5 +29,5 @@ sscanf(buf, "%63s", name);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5104` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5104` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ rm -rf "$BUILD_DIR/tmp"
 
 ## Suppress it
 
-Put `rcanary: ignore RC6801` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6801` in a comment on the line, or on the line above.
 

@@ -31,5 +31,5 @@ xml_find_all(doc, "//user")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4153` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4153` in a comment on the line, or on the line above.
 

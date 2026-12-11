@@ -32,5 +32,5 @@ open(os.path.join(UPLOADS, secure_filename(request.args["f"])))
 
 ## Suppress it
 
-Put `rcanary: ignore RC6001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6001` in a comment on the line, or on the line above.
 

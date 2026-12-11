@@ -28,5 +28,5 @@ size_t n = strlen(s);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5021` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5021` in a comment on the line, or on the line above.
 

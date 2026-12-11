@@ -29,5 +29,5 @@ sodium_memzero(key, sizeof key); free(key);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5113` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5113` in a comment on the line, or on the line above.
 

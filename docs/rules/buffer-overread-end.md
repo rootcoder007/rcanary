@@ -27,5 +27,5 @@ for (i = 0; i < n; i++) s += x[i];
 
 ## Suppress it
 
-Put `rcanary: ignore RC5131` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5131` in a comment on the line, or on the line above.
 

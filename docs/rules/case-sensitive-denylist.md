@@ -29,5 +29,5 @@ if (tolower(tools::file_ext(f)) %in% c("exe", "sh")) stop("blocked")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4033` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4033` in a comment on the line, or on the line above.
 

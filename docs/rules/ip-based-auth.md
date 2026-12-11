@@ -28,5 +28,5 @@ if (isTRUE(verify_token(req$HTTP_AUTHORIZATION))) return(admin_data())
 
 ## Suppress it
 
-Put `rcanary: ignore RC4068` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4068` in a comment on the line, or on the line above.
 

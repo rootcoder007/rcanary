@@ -26,5 +26,5 @@ f <- function() counter <- 1
 
 ## Suppress it
 
-Put `rcanary: ignore RC2004` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC2004` in a comment on the line, or on the line above.
 

@@ -32,5 +32,5 @@ write.table(data.frame(a = input$a, b = input$b), f, sep = ",", append = TRUE, c
 
 ## Suppress it
 
-Put `rcanary: ignore RC4012` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4012` in a comment on the line, or on the line above.
 

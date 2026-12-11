@@ -31,5 +31,5 @@ system2("curl", c("--netrc-file", netrc, url))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4608` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4608` in a comment on the line, or on the line above.
 

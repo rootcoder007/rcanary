@@ -30,5 +30,5 @@ if (n < 0) Rf_error("n must be non-negative");
 
 ## Suppress it
 
-Put `rcanary: ignore RC5110` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5110` in a comment on the line, or on the line above.
 

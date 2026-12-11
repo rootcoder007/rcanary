@@ -26,5 +26,5 @@ public Object clone() throws CloneNotSupportedException { return super.clone(); 
 
 ## Suppress it
 
-Put `rcanary: ignore RC6431` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6431` in a comment on the line, or on the line above.
 

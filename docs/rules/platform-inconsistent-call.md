@@ -32,5 +32,5 @@ if (.Platform$OS.type == "windows") lapply(xs, f) else parallel::mclapply(xs, f,
 
 ## Suppress it
 
-Put `rcanary: ignore RC4626` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4626` in a comment on the line, or on the line above.
 

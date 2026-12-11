@@ -28,5 +28,5 @@ uint16_t n = ntohs(hdr->len); if (n > pktlen - 4) return -1; memcpy(out, pkt + 4
 
 ## Suppress it
 
-Put `rcanary: ignore RC5006` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5006` in a comment on the line, or on the line above.
 

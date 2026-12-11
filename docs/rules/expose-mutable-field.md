@@ -30,5 +30,5 @@ public byte[] getKey() { return key.clone(); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6406` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6406` in a comment on the line, or on the line above.
 

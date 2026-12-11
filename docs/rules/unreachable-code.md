@@ -31,5 +31,5 @@ f <- function(x) { log(x) }
 
 ## Suppress it
 
-Put `rcanary: ignore RC4134` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4134` in a comment on the line, or on the line above.
 

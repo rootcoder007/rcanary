@@ -28,5 +28,5 @@ ldap_search_ext_s(ld, base, LDAP_SCOPE_SUBTREE, "(uid=alice)", NULL, 0, NULL, NU
 
 ## Suppress it
 
-Put `rcanary: ignore RC4604` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4604` in a comment on the line, or on the line above.
 

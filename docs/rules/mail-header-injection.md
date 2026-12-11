@@ -31,5 +31,5 @@ sendmail(from, to, subject = gsub("[\r\n]", "", input$subject), msg = body)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4014` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4014` in a comment on the line, or on the line above.
 

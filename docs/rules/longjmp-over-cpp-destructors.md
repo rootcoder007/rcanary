@@ -31,5 +31,5 @@ void f(int n) { if (n < 1) Rf_error("bad n"); std::vector<double> v(n); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6809` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6809` in a comment on the line, or on the line above.
 

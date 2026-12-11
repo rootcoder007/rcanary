@@ -28,5 +28,5 @@ mode <- switch(type, a = 1, b = 2, stop("unknown type"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4103` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4103` in a comment on the line, or on the line above.
 

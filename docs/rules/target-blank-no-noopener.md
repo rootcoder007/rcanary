@@ -27,5 +27,5 @@ feature Checked here: html, r, javascript, typescript.
 
 ## Suppress it
 
-Put `rcanary: ignore RC7040` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7040` in a comment on the line, or on the line above.
 

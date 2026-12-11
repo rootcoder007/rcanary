@@ -30,5 +30,5 @@ if (nchar(input$pw) < 12) stop("too short")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4122` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4122` in a comment on the line, or on the line above.
 

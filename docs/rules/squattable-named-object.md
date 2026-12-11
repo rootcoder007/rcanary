@@ -31,5 +31,5 @@ h = CreateMutexA(&sa_owner_only, FALSE, "Global\\MyAppLock"); if (GetLastError()
 
 ## Suppress it
 
-Put `rcanary: ignore RC5057` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5057` in a comment on the line, or on the line above.
 

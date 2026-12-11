@@ -28,5 +28,5 @@ uint32_t n; memcpy(&n, RAW(x) + 4, 4); n = le32toh(n);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5016` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5016` in a comment on the line, or on the line above.
 

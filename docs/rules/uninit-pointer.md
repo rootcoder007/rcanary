@@ -27,5 +27,5 @@ char *p = NULL; if (c) p = malloc(n); free(p);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5137` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5137` in a comment on the line, or on the line above.
 

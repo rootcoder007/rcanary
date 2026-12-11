@@ -31,5 +31,5 @@ if (len > max) { return -1; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5101` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5101` in a comment on the line, or on the line above.
 

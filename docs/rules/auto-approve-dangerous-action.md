@@ -32,5 +32,5 @@ agent = create_pandas_dataframe_agent(llm, df)
 
 ## Suppress it
 
-Put `rcanary: ignore RC6019` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6019` in a comment on the line, or on the line above.
 

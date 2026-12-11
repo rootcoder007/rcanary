@@ -26,5 +26,5 @@ f <- function(a, b, opts = list()) NULL
 
 ## Suppress it
 
-Put `rcanary: ignore RC4219` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4219` in a comment on the line, or on the line above.
 

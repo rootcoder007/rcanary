@@ -28,5 +28,5 @@ hdr <- readBin(con, "integer", n = 4, size = 4, endian = "little")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4042` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4042` in a comment on the line, or on the line above.
 

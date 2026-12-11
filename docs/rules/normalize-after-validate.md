@@ -29,5 +29,5 @@ u <- stringi::stri_trans_nfkc(u); stopifnot(!grepl("/", u))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4032` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4032` in a comment on the line, or on the line above.
 

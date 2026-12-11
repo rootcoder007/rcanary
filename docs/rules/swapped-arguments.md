@@ -29,5 +29,5 @@ memset(buf, 0, sizeof buf);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5106` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5106` in a comment on the line, or on the line above.
 

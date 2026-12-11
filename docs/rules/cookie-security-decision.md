@@ -29,5 +29,5 @@ if (identical(verified_role(req), "admin")) delete_all()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4179` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4179` in a comment on the line, or on the line above.
 

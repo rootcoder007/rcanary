@@ -1,4 +1,4 @@
-Package: rcanary
+Package: rkanary
 Title: Semantic Code Analysis and Taint Tracking for R
 Version: 0.0.1
 Authors@R:
@@ -22,9 +22,9 @@ License: GPL (>= 3)
 Copyright: The vendored tree-sitter runtime and
     grammars under src/ts are MIT-licensed and the ICU macros are under
     the Unicode licence. See inst/COPYRIGHTS.
-URL: https://github.com/rootcoder007/rcanary,
-    https://rootcoder007.github.io/rcanary/
-BugReports: https://github.com/rootcoder007/rcanary/issues
+URL: https://github.com/rootcoder007/rkanary,
+    https://rootcoder007.github.io/rkanary/
+BugReports: https://github.com/rootcoder007/rkanary/issues
 Depends:
     R (>= 4.1.0)
 Imports:

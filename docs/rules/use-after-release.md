@@ -29,5 +29,5 @@ n = strlen(buf); free(buf); buf = NULL;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5102` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5102` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ static Foo inst; public static synchronized Foo get() { if (inst == null) inst =
 
 ## Suppress it
 
-Put `rcanary: ignore RC6422` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6422` in a comment on the line, or on the line above.
 

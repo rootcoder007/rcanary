@@ -29,5 +29,5 @@ if (is_admin($_SESSION['uid'])) show_admin();
 
 ## Suppress it
 
-Put `rcanary: ignore RC4070` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4070` in a comment on the line, or on the line above.
 

@@ -420,11 +420,11 @@ rc_statement_node <- function(ast, cfg, id) {
 #' @examples
 #' file <- tempfile(fileext = ".R")
 #' writeLines(c("x <- commandArgs(TRUE)", "y <- 1", "system(x)"), file)
-#' rcanary_slice(file, 3)
+#' rkanary_slice(file, 3)
 #' @export
-rcanary_slice <- function(path, line, col = 1L, control = TRUE) {
+rkanary_slice <- function(path, line, col = 1L, control = TRUE) {
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
-  ast <- rcanary_parse(paste(lines, collapse = "\n"), file = path)
+  ast <- rkanary_parse(paste(lines, collapse = "\n"), file = path)
   target <- rc_node_at(ast, line, col)
   if (is.na(target)) {
     stop("no expression at that position", call. = FALSE)

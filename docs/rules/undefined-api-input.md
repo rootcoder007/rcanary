@@ -29,5 +29,5 @@ if (isdigit((unsigned char) s[i])) n++;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5076` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5076` in a comment on the line, or on the line above.
 

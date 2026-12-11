@@ -27,5 +27,5 @@ assign data_o = done_q ? state_q : '0;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8083` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8083` in a comment on the line, or on the line above.
 

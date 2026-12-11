@@ -28,5 +28,5 @@ fd = open(a, O_RDONLY); close(fd); fd = open(b, O_RDONLY);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5122` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5122` in a comment on the line, or on the line above.
 

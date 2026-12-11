@@ -1188,7 +1188,7 @@ Engine: detect
 Profile: quality
 Detect: c,cpp rc \b(?:gets|strcpy|strcat|sprintf|vsprintf|strtok|tmpnam|mktemp)\s*\(
  r rc \b(?:library|require)\s*\(\s*(?:XML|RCurl)\s*\)
-Description: configured deny-list of functions, packages and components (rcanary
+Description: configured deny-list of functions, packages and components (rkanary
  config `prohibited:`) matched against calls, includes/imports and
  manifest dependencies; default list includes
  gets/strcpy/strcat/sprintf Checked here: c, cpp, r.

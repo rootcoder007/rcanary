@@ -29,5 +29,5 @@ tarfile.open(f).extractall(d, filter="data")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4064` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4064` in a comment on the line, or on the line above.
 

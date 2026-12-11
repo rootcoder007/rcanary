@@ -27,5 +27,5 @@ if (is.null(x)) stop("x is required")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4221` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4221` in a comment on the line, or on the line above.
 

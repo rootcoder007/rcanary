@@ -25,5 +25,5 @@ protected void finalize() throws Throwable { super.finalize(); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6434` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6434` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ public IActionResult Save(User u){ if (!ModelState.IsValid) return BadRequest();
 
 ## Suppress it
 
-Put `rcanary: ignore RC6829` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6829` in a comment on the line, or on the line above.
 

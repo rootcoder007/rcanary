@@ -29,5 +29,5 @@ options(shiny.sanitize.errors = TRUE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4048` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4048` in a comment on the line, or on the line above.
 

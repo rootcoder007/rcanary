@@ -27,5 +27,5 @@ if (we && addr==INJ && priv_ok) ecc_inject <= wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8046` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8046` in a comment on the line, or on the line above.
 

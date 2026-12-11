@@ -33,5 +33,5 @@ struct addrinfo hints = {0}; hints.ai_family = AF_UNSPEC; getaddrinfo(h, p, &hin
 
 ## Suppress it
 
-Put `rcanary: ignore RC5069` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5069` in a comment on the line, or on the line above.
 

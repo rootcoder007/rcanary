@@ -29,5 +29,5 @@ SEXP s = mkCharLenCE((const char *) RAW(x), XLENGTH(x), CE_BYTES);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5012` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5012` in a comment on the line, or on the line above.
 

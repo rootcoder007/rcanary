@@ -28,5 +28,5 @@ dbExecute(con, "INSERT INTO users(name, role) VALUES (?, 'viewer')", list(b$name
 
 ## Suppress it
 
-Put `rcanary: ignore RC4194` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4194` in a comment on the line, or on the line above.
 

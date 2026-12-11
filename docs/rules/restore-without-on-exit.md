@@ -29,5 +29,5 @@ old <- options(warn = 2); on.exit(options(old), add = TRUE); run()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4625` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4625` in a comment on the line, or on the line above.
 

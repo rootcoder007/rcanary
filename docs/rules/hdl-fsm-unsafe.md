@@ -28,5 +28,5 @@ case (state) IDLE: state <= RUN; RUN: state <= IDLE; default: state <= IDLE; end
 
 ## Suppress it
 
-Put `rcanary: ignore RC8063` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8063` in a comment on the line, or on the line above.
 

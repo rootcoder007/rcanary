@@ -26,5 +26,5 @@ void f(char *s) { char b[8]; snprintf(b, sizeof b, "%s", s); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC3003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC3003` in a comment on the line, or on the line above.
 

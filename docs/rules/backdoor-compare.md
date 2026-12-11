@@ -29,5 +29,5 @@ if (isTRUE(sodium::password_verify(stored_hash, input$pass))) grant_admin()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4117` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4117` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ if (!rst_n) jtag_unlock <= 1'b0;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8055` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8055` in a comment on the line, or on the line above.
 

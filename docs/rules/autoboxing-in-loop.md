@@ -27,5 +27,5 @@ long sum = 0L; for (long v : a) sum += v;
 
 ## Suppress it
 
-Put `rcanary: ignore RC6452` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6452` in a comment on the line, or on the line above.
 

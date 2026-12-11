@@ -31,5 +31,5 @@ openssl::aes_cbc_encrypt(x, key = keyring_key())
 
 ## Suppress it
 
-Put `rcanary: ignore RC4614` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4614` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ public void setRoles(String[] r) { this.roles = r.clone(); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6416` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6416` in a comment on the line, or on the line above.
 

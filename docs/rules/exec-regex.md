@@ -28,5 +28,5 @@ preg_replace_callback("/(.*)/", fn($m) => strtoupper($m[1]), $in);
 
 ## Suppress it
 
-Put `rcanary: ignore RC6825` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6825` in a comment on the line, or on the line above.
 

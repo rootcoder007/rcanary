@@ -29,5 +29,5 @@ n <- readBin(con, "integer", 1, size = 4, endian = "little")
 
 ## Suppress it
 
-Put `rcanary: ignore RC5159` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5159` in a comment on the line, or on the line above.
 

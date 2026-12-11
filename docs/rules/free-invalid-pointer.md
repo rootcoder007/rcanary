@@ -29,5 +29,5 @@ double *p = REAL(x); free(p);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5117` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5117` in a comment on the line, or on the line above.
 

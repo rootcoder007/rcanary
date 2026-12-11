@@ -30,5 +30,5 @@ system2(file.path(R.home("bin"), "R"), c("CMD", "build", shQuote(pkg)))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4088` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4088` in a comment on the line, or on the line above.
 

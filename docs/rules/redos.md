@@ -26,5 +26,5 @@ server <- function(input, output) grepl("^[a-z]+$", input$x)
 
 ## Suppress it
 
-Put `rcanary: ignore RC1016` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1016` in a comment on the line, or on the line above.
 

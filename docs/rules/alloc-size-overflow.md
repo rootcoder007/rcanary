@@ -28,5 +28,5 @@ double *v = calloc((size_t) n * m, sizeof(double)); /* or R_Calloc */
 
 ## Suppress it
 
-Put `rcanary: ignore RC5003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5003` in a comment on the line, or on the line above.
 

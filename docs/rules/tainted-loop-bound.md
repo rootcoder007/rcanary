@@ -29,5 +29,5 @@ n <- min(as.integer(req$args$n), 100L); for (i in seq_len(n)) work(i)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4143` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4143` in a comment on the line, or on the line above.
 

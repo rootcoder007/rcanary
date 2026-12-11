@@ -29,5 +29,5 @@ if (inst == null) { synchronized (L.class) { if (inst == null) inst = new L(); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6441` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6441` in a comment on the line, or on the line above.
 

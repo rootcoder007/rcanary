@@ -28,5 +28,5 @@ if (inherits(x, "data.frame")) f(x)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4107` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4107` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ res$setHeader("Location", gsub("[\r\n]", "", req$args$next_url))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4013` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4013` in a comment on the line, or on the line above.
 

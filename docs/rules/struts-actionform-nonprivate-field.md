@@ -27,5 +27,5 @@ public class LoginForm extends ActionForm { private String password; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6440` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6440` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ x <- tryCatch(read.csv(input$f$datapath), error = function(e) NULL)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4156` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4156` in a comment on the line, or on the line above.
 

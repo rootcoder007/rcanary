@@ -27,5 +27,5 @@ saveRDS(list(key = input$v), file = 'settings.rds')
 
 ## Suppress it
 
-Put `rcanary: ignore RC4008` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4008` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ case 1: n++; break; case 2: n += 2; break;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5080` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5080` in a comment on the line, or on the line above.
 

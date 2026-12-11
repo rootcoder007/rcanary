@@ -28,5 +28,5 @@ jwt.decode(tok, key, algorithms=["HS256"])
 
 ## Suppress it
 
-Put `rcanary: ignore RC5043` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5043` in a comment on the line, or on the line above.
 

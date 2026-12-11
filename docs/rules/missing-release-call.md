@@ -29,5 +29,5 @@ con <- file(p, "r"); on.exit(close(con)); x <- readLines(con)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5156` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5156` in a comment on the line, or on the line above.
 

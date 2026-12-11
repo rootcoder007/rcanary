@@ -30,5 +30,5 @@ server_tokens off;
 
 ## Suppress it
 
-Put `rcanary: ignore RC7011` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7011` in a comment on the line, or on the line above.
 

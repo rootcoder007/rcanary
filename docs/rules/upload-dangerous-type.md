@@ -29,5 +29,5 @@ file.copy(input$f$datapath, file.path(tempdir(), paste0(openssl::rand_bytes(8), 
 
 ## Suppress it
 
-Put `rcanary: ignore RC4090` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4090` in a comment on the line, or on the line above.
 

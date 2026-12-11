@@ -30,5 +30,5 @@ plumber::pr_run(pr, host = "127.0.0.1", port = 8000)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4160` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4160` in a comment on the line, or on the line above.
 

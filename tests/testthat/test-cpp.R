@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 scan_cpp <- function(lines, name = "src/x.cpp") {
-  dir <- tempfile("rcanary")
+  dir <- tempfile("rkanary")
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   stopifnot(dir.create(file.path(dir, "src"), recursive = TRUE))
   writeLines(c("Package: demo", "Version: 0.0.1"), file.path(dir, "DESCRIPTION"))
   path <- file.path(dir, name)
   stopifnot(dir.exists(dirname(path)) || dir.create(dirname(path), recursive = TRUE))
   writeLines(lines, path)
-  rcanary_scan(dir, quiet = TRUE)
+  rkanary_scan(dir, quiet = TRUE)
 }
 
 test_that("the C extractor reports the unbounded and shell sinks", {
@@ -57,7 +57,7 @@ test_that("only src/ and inst/include are scanned inside a package", {
 test_that("a suppression comment clears one C finding", {
   result <- scan_cpp(c(
     "void f(const char *s) {",
-    "  // rcanary: ignore RC3002",
+    "  // rkanary: ignore RC3002",
     "  strcpy(buf, s);",
     "  gets(buf);",
     "}"
@@ -66,7 +66,7 @@ test_that("a suppression comment clears one C finding", {
 })
 
 test_that("rule filters apply to C findings", {
-  dir <- tempfile("rcanary")
+  dir <- tempfile("rkanary")
   stopifnot(dir.create(file.path(dir, "src"), recursive = TRUE))
   writeLines(c("Package: demo", "Version: 0.0.1"), file.path(dir, "DESCRIPTION"))
   writeLines(c(
@@ -75,14 +75,14 @@ test_that("rule filters apply to C findings", {
     "  gets(buf);",
     "}"
   ), file.path(dir, "src", "x.cpp"))
-  filtered <- rcanary_scan(dir, exclude = "RC3002", quiet = TRUE)
+  filtered <- rkanary_scan(dir, exclude = "RC3002", quiet = TRUE)
   expect_false("RC3002" %in% filtered$findings$rule)
   expect_true("RC3001" %in% filtered$findings$rule)
 })
 
 # A package whose R code passes `arg` to an exported Rcpp function.
 scan_rcpp <- function(arg, cpp_body) {
-  dir <- tempfile("rcanary")
+  dir <- tempfile("rkanary")
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   stopifnot(
     dir.create(file.path(dir, "R"), recursive = TRUE),
@@ -106,7 +106,7 @@ scan_rcpp <- function(arg, cpp_body) {
     cpp_body,
     "}"
   ), file.path(dir, "src", "run.cpp"))
-  rcanary_scan(dir, quiet = TRUE)$findings
+  rkanary_scan(dir, quiet = TRUE)$findings
 }
 
 test_that("a tainted R value reaching system() in an exported C++ function is reported", {

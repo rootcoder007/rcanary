@@ -63,12 +63,12 @@ rc_x_namespace_exports <- function(texts) {
   rc_x_grep(texts[ns], "^\\s*export\\(\\s*([A-Za-z.][\\w.]*)\\s*\\)")
 }
 
-# Optional layer map: a file `.rcanary-layers` in the scanned tree with
+# Optional layer map: a file `.rkanary-layers` in the scanned tree with
 # lines `name: regex` (matched against relative paths). The layer called
 # `data` is the data-access layer. Without the file, directory names are
 # used: ui, view(s), controller(s), service(s), db, data, dao, model(s), api.
 rc_x_layers <- function(texts) {
-  f <- names(texts)[basename(names(texts)) == ".rcanary-layers"]
+  f <- names(texts)[basename(names(texts)) == ".rkanary-layers"]
   if (!length(f)) {
     return(NULL)
   }

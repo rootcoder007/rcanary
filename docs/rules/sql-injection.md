@@ -26,5 +26,5 @@ DBI::dbGetQuery(con, "SELECT * FROM t WHERE id = ?", params = list(Sys.getenv("I
 
 ## Suppress it
 
-Put `rcanary: ignore RC1003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1003` in a comment on the line, or on the line above.
 

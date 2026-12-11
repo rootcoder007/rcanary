@@ -28,5 +28,5 @@ static _Atomic int hits; void *worker(void *p) { atomic_fetch_add(&hits, 1); ret
 
 ## Suppress it
 
-Put `rcanary: ignore RC5153` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5153` in a comment on the line, or on the line above.
 

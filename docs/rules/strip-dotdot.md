@@ -30,5 +30,5 @@ f <- basename(input$f)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4037` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4037` in a comment on the line, or on the line above.
 

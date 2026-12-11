@@ -27,5 +27,5 @@ assign s_axi_arprot = cpu_arprot;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8043` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8043` in a comment on the line, or on the line above.
 

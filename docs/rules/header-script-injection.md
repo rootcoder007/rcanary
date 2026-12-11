@@ -29,5 +29,5 @@ tags$p("You came from ", req$HTTP_REFERER)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4154` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4154` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ user$name <- req$body$name
 
 ## Suppress it
 
-Put `rcanary: ignore RC4198` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4198` in a comment on the line, or on the line above.
 

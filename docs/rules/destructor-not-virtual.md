@@ -27,5 +27,5 @@ struct Shape { virtual double area(); virtual ~Shape(); };
 
 ## Suppress it
 
-Put `rcanary: ignore RC6812` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6812` in a comment on the line, or on the line above.
 

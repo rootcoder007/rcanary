@@ -28,5 +28,5 @@ assign m_axi_awprot = s_ahb_hprot_to_axi;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8042` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8042` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ wait()/notify(), java.util.concurrent.locks usage. Checked here: java.
 
 ## Suppress it
 
-Put `rcanary: ignore RC6425` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6425` in a comment on the line, or on the line above.
 

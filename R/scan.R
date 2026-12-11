@@ -11,13 +11,13 @@
 #' @param exclude Character vector of rule ids to drop.
 #' @param min_level Lowest level to report: `"note"`, `"warning"` or
 #'   `"error"`.
-#' @param ignore Honour `# rcanary: ignore` comments. Defaults to `TRUE`.
+#' @param ignore Honour `# rkanary: ignore` comments. Defaults to `TRUE`.
 #' @param exclude_path Regular expression of paths to skip.
 #' @param quiet Suppress progress messages.
 #' @param quality Also run the code-quality rules (\code{profile == "quality"} in
-#'   \code{\link{rcanary_rules}}): complexity, style, documentation and design checks
+#'   \code{\link{rkanary_rules}}): complexity, style, documentation and design checks
 #'   that report on most code bases. Rules named in \code{include} always run.
-#' @return A `rcanary_result`: a list with `findings`, `files`, `errors`,
+#' @return A `rkanary_result`: a list with `findings`, `files`, `errors`,
 #'   \code{rules} and \code{checklist}. \code{checklist} lists the weaknesses no static
 #'   check can decide; they need confirmation by a person and are never
 #'   reported as passed. `as.data.frame()` returns the findings.
@@ -25,10 +25,10 @@
 #' dir <- tempfile()
 #' dir.create(dir)
 #' writeLines("f <- function(x) system(x)", file.path(dir, "a.R"))
-#' result <- rcanary_scan(dir, quiet = TRUE)
+#' result <- rkanary_scan(dir, quiet = TRUE)
 #' result$findings$rule
 #' @export
-rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
+rkanary_scan <- function(path = ".", include = NULL, exclude = NULL,
                          min_level = "note", ignore = TRUE,
                          exclude_path = NULL, quiet = TRUE, quality = FALSE) {
   stopifnot(
@@ -47,7 +47,7 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
   files <- rc_discover(path, exclude_path)
   c_files <- rc_discover_c(path, exclude_path)
   if (!quiet) {
-    message("rcanary: scanning ", length(files) + length(c_files), " file(s)")
+    message("rkanary: scanning ", length(files) + length(c_files), " file(s)")
   }
 
   ctx <- rc_new_context()
@@ -142,15 +142,15 @@ rcanary_scan <- function(path = ".", include = NULL, exclude = NULL,
       checklist = rc_checklist(),
       version = rc_version()
     ),
-    class = "rcanary_result"
+    class = "rkanary_result"
   )
 }
 
 #' @export
-print.rcanary_result <- function(x, ...) {
+print.rkanary_result <- function(x, ...) {
   n <- nrow(x$findings)
   cat(sprintf(
-    "rcanary %s: %d finding%s in %d file%s\n",
+    "rkanary %s: %d finding%s in %d file%s\n",
     x$version, n, if (n == 1L) "" else "s",
     length(x$files), if (length(x$files) == 1L) "" else "s"
   ))
@@ -169,13 +169,13 @@ print.rcanary_result <- function(x, ...) {
 }
 
 #' @export
-as.data.frame.rcanary_result <- function(x, ...) {
+as.data.frame.rkanary_result <- function(x, ...) {
   x$findings
 }
 
 rc_new_context <- function() {
   ctx <- new.env(parent = emptyenv())
-  ctx$rules <- rcanary_rules()
+  ctx$rules <- rkanary_rules()
   ctx$sinks <- rc_sinks()
   # each call is checked against the sinks of its own name only
   ctx$sink_rows <- split(seq_len(nrow(ctx$sinks)), ctx$sinks$name)
@@ -299,7 +299,7 @@ rc_bind_findings <- function(ctx) {
   out
 }
 
-# `# rcanary: ignore RC1001,RC1002` clears the rest of its own line when it
+# `# rkanary: ignore RC1001,RC1002` clears the rest of its own line when it
 # trails code, and the next line when it stands alone.
 rc_parse_ignores <- function(ast) {
   empty <- data.frame(line = integer(), rules = I(list()), standalone = logical())
@@ -307,13 +307,13 @@ rc_parse_ignores <- function(ast) {
   if (!nrow(comments)) {
     return(empty)
   }
-  hit <- grepl("#\\s*rcanary:\\s*ignore(?!-file)\\b", comments$text, perl = TRUE)
+  hit <- grepl("#\\s*rkanary:\\s*ignore(?!-file)\\b", comments$text, perl = TRUE)
   comments <- comments[hit, , drop = FALSE]
   if (!nrow(comments)) {
     return(empty)
   }
   rules <- lapply(comments$text, function(text) {
-    rest <- sub("^.*?#\\s*rcanary:\\s*ignore\\b\\s*", "", text)
+    rest <- sub("^.*?#\\s*rkanary:\\s*ignore\\b\\s*", "", text)
     ids <- regmatches(rest, gregexpr("RC[0-9]+", rest))[[1L]]
     if (identical(ids, character(0))) character() else ids
   })
@@ -325,7 +325,7 @@ rc_parse_ignores <- function(ast) {
 }
 
 rc_ignore_file <- function(ast) {
-  any(grepl("#\\s*rcanary:\\s*ignore-file\\b", ast$comments$text, perl = TRUE))
+  any(grepl("#\\s*rkanary:\\s*ignore-file\\b", ast$comments$text, perl = TRUE))
 }
 
 rc_is_ignored <- function(ignores, rule, line) {
@@ -417,7 +417,7 @@ rc_read_ast <- function(path, rel) {
   } else if (ext == "rnw") {
     lines <- rc_extract_sweave(lines)
   }
-  ast <- rcanary_parse(paste(lines, collapse = "\n"), file = rel)
+  ast <- rkanary_parse(paste(lines, collapse = "\n"), file = rel)
   attr(ast, "package_code") <- grepl("(^|/)R/", rel)
   ast
 }
@@ -468,5 +468,5 @@ rc_extract_sweave <- function(lines) {
 # The package version, read from the installed DESCRIPTION, so the CLI and
 # the reports never carry a number typed in by hand.
 rc_version <- function() {
-  as.character(utils::packageVersion("rcanary"))
+  as.character(utils::packageVersion("rkanary"))
 }

@@ -30,5 +30,5 @@ if (lock.tryLock()) { try { balance -= amt; } finally { lock.unlock(); } }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5063` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5063` in a comment on the line, or on the line above.
 

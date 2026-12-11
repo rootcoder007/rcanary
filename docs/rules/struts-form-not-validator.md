@@ -28,5 +28,5 @@ public class LoginForm extends ValidatorForm {}
 
 ## Suppress it
 
-Put `rcanary: ignore RC6402` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6402` in a comment on the line, or on the line above.
 

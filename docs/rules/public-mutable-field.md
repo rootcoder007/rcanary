@@ -27,5 +27,5 @@ private String role;
 
 ## Suppress it
 
-Put `rcanary: ignore RC6414` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6414` in a comment on the line, or on the line above.
 

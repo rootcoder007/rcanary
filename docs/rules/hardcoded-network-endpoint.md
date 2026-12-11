@@ -29,5 +29,5 @@ con <- socketConnection(host = Sys.getenv("DB_HOST"), port = 5432)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4214` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4214` in a comment on the line, or on the line above.
 

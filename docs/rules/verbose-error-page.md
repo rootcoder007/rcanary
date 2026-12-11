@@ -30,5 +30,5 @@ plumber::pr_set_debug(pr, FALSE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4169` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4169` in a comment on the line, or on the line above.
 

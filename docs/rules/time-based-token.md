@@ -28,5 +28,5 @@ session_id <- paste(openssl::rand_bytes(16), collapse = "")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4080` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4080` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ res$setHeader("Access-Control-Allow-Origin", "https://app.example.org")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4204` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4204` in a comment on the line, or on the line above.
 

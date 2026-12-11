@@ -32,5 +32,5 @@ httr::POST("https://api.example.org/v1", httr::add_headers(Authorization = key))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4613` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4613` in a comment on the line, or on the line above.
 

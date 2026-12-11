@@ -31,5 +31,5 @@ memcached -U 0 -l 127.0.0.1
 
 ## Suppress it
 
-Put `rcanary: ignore RC7018` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7018` in a comment on the line, or on the line above.
 

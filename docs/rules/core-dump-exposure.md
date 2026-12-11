@@ -29,5 +29,5 @@ RUN echo "ulimit -c 0" >> /etc/profile
 
 ## Suppress it
 
-Put `rcanary: ignore RC7027` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7027` in a comment on the line, or on the line above.
 

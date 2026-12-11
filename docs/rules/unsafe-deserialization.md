@@ -26,5 +26,5 @@ readRDS("model.rds")
 
 ## Suppress it
 
-Put `rcanary: ignore RC1005` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1005` in a comment on the line, or on the line above.
 

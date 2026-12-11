@@ -31,5 +31,5 @@ f <- tempfile(); download.file(u, f); stopifnot(tools::md5sum(f) == expected); s
 
 ## Suppress it
 
-Put `rcanary: ignore RC4110` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4110` in a comment on the line, or on the line above.
 

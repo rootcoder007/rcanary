@@ -34,5 +34,5 @@ static const R_CallMethodDef calls[] = { {"C_fit", (DL_FUNC) &fit, 2}, {NULL, NU
 
 ## Suppress it
 
-Put `rcanary: ignore RC7513` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7513` in a comment on the line, or on the line above.
 

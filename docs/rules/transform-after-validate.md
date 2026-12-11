@@ -29,5 +29,5 @@ x <- URLdecode(x); stopifnot(grepl("^[a-z]+$", x)); system2("tool", x)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4034` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4034` in a comment on the line, or on the line above.
 

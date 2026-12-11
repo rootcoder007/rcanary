@@ -29,5 +29,5 @@ int k = asInteger(n); if (k == NA_INTEGER || k < 0 || k > 1e7) Rf_error("n out o
 
 ## Suppress it
 
-Put `rcanary: ignore RC5164` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5164` in a comment on the line, or on the line above.
 

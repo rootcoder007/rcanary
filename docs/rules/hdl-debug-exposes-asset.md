@@ -28,5 +28,5 @@ assign dbg_rdata = (dbg_en && dbg_auth) ? status_q : 32'h0;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8062` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8062` in a comment on the line, or on the line above.
 

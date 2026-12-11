@@ -30,5 +30,5 @@ app.get("/", async (q,r) => r.send(await fs.promises.readFile(f)))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4248` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4248` in a comment on the line, or on the line above.
 

@@ -31,5 +31,5 @@ for (i = 0; i < n; i++) y[i] = x[i] * 2;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5052` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5052` in a comment on the line, or on the line above.
 

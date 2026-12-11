@@ -28,5 +28,5 @@ catch (Exception e) { log.error("request failed", e); response.sendError(500); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6420` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6420` in a comment on the line, or on the line above.
 

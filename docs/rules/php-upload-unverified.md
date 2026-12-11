@@ -28,5 +28,5 @@ move_uploaded_file($_FILES["f"]["tmp_name"], "up/" . bin2hex(random_bytes(8)));
 
 ## Suppress it
 
-Put `rcanary: ignore RC6824` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6824` in a comment on the line, or on the line above.
 

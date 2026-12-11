@@ -32,5 +32,5 @@ kableExtra::kbl(df_from_upload, format = "latex")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4018` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4018` in a comment on the line, or on the line above.
 

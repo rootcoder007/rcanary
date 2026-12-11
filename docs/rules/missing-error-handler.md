@@ -33,5 +33,5 @@ fetchUser(id).then(render).catch(report);
 
 ## Suppress it
 
-Put `rcanary: ignore RC6026` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6026` in a comment on the line, or on the line above.
 

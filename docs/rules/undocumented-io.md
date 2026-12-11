@@ -35,5 +35,5 @@ fit <- function(x) x
 
 ## Suppress it
 
-Put `rcanary: ignore RC4230` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4230` in a comment on the line, or on the line above.
 

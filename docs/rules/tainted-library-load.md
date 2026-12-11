@@ -29,5 +29,5 @@ dyn.load(system.file('libs', 'mylib.so', package = 'pkg'))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4605` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4605` in a comment on the line, or on the line above.
 

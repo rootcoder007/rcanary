@@ -32,5 +32,5 @@ Cipher c = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
 
 ## Suppress it
 
-Put `rcanary: ignore RC5124` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5124` in a comment on the line, or on the line above.
 

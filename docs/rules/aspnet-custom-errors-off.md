@@ -26,5 +26,5 @@ errorMode="Custom"> in system.web/system.webServer. Checked here: xml.
 
 ## Suppress it
 
-Put `rcanary: ignore RC7716` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7716` in a comment on the line, or on the line above.
 

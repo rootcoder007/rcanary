@@ -32,5 +32,5 @@ $name = filter_input(INPUT_POST, 'name', FILTER_SANITIZE_SPECIAL_CHARS);
 
 ## Suppress it
 
-Put `rcanary: ignore RC4096` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4096` in a comment on the line, or on the line above.
 

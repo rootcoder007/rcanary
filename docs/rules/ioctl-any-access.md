@@ -28,5 +28,5 @@ CTL_CODE(FILE_DEVICE_UNKNOWN, 0x801, METHOD_BUFFERED, FILE_WRITE_ACCESS)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5126` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5126` in a comment on the line, or on the line above.
 

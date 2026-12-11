@@ -8,11 +8,11 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-library(rcanary)
+library(rkanary)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-RCanary answers one question about R code: does a value that a user controls
+RKanary answers one question about R code: does a value that a user controls
 reach a function that executes, queries, or writes something? It answers it
 by walking R's own syntax tree, not by matching text, so `paste()` chains,
 pipes, helper functions and `$` access are followed.
@@ -30,13 +30,13 @@ cat(code, sep = "\n")
 ```
 
 `commandArgs()` is a source. `paste()` propagates taint. `system()` is a sink.
-RCanary reports the path in one pass:
+RKanary reports the path in one pass:
 
 ```{r}
-dir1 <- tempfile("rcanary")
+dir1 <- tempfile("rkanary")
 dir.create(dir1)
 writeLines(code, file.path(dir1, "run.R"))
-result <- rcanary_scan(dir1, quiet = TRUE)
+result <- rkanary_scan(dir1, quiet = TRUE)
 result
 ```
 
@@ -59,10 +59,10 @@ safe <- c(
   "  system(paste('wc -l', shQuote(file)))",
   "}"
 )
-dir2 <- tempfile("rcanary")
+dir2 <- tempfile("rkanary")
 dir.create(dir2)
 writeLines(safe, file.path(dir2, "safe.R"))
-rcanary_scan(dir2, quiet = TRUE)$findings[, c("rule", "line")]
+rkanary_scan(dir2, quiet = TRUE)$findings[, c("rule", "line")]
 ```
 
 A sanitizer on one branch does not clear an unsanitized sibling:
@@ -73,7 +73,7 @@ A sanitizer on one branch does not clear an unsanitized sibling:
 The same result becomes SARIF for GitHub code scanning:
 
 ```{r}
-sarif <- rcanary_sarif(result)
+sarif <- rkanary_sarif(result)
 sarif$version
 sarif$runs[[1]]$results[[1]]$ruleId
 ```
@@ -81,7 +81,7 @@ sarif$runs[[1]]$results[[1]]$ruleId
 GitLab reads its own shape:
 
 ```{r}
-rcanary_gitlab(result)$vulnerabilities[[1]]$severity
+rkanary_gitlab(result)$vulnerabilities[[1]]$severity
 ```
 
 ## Suppressions
@@ -91,18 +91,18 @@ clears the next line; a trailing comment clears its own line.
 
 ```{r}
 suppressed <- c(
-  "# rcanary: ignore RC1001",
+  "# rkanary: ignore RC1001",
   "system(commandArgs(TRUE))",
   "system('echo clean')"
 )
-dir3 <- tempfile("rcanary")
+dir3 <- tempfile("rkanary")
 dir.create(dir3)
 writeLines(suppressed, file.path(dir3, "suppressed.R"))
-rcanary_scan(dir3, quiet = TRUE)$findings[, c("rule", "line")]
+rkanary_scan(dir3, quiet = TRUE)$findings[, c("rule", "line")]
 ```
 
 Suppressions are visible in review and can be audited with
-`rcanary_scan(ignore = FALSE)`.
+`rkanary_scan(ignore = FALSE)`.
 
 ## What the analysis does not do
 

@@ -29,5 +29,5 @@ if (!grepl("^[a-z0-9]+$", id)) stop("bad id")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4040` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4040` in a comment on the line, or on the line above.
 

@@ -28,5 +28,5 @@ for (i = 0; i < n; i++) { if (skip) continue; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5158` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5158` in a comment on the line, or on the line above.
 

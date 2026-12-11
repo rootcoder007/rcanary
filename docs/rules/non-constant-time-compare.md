@@ -32,5 +32,5 @@ if (CRYPTO_memcmp(mac, expected, 32) == 0) ok();
 
 ## Suppress it
 
-Put `rcanary: ignore RC5056` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5056` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ ip <- req$REMOTE_ADDR
 
 ## Suppress it
 
-Put `rcanary: ignore RC4081` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4081` in a comment on the line, or on the line above.
 

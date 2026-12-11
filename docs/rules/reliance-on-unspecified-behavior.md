@@ -31,5 +31,5 @@ for (i in seq_along(x)) f(x[i])
 
 ## Suppress it
 
-Put `rcanary: ignore RC5114` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5114` in a comment on the line, or on the line above.
 

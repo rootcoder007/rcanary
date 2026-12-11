@@ -30,5 +30,5 @@ winreg.SetValueEx(k, "Theme", 0, winreg.REG_SZ, theme)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5040` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5040` in a comment on the line, or on the line above.
 

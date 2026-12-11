@@ -32,5 +32,5 @@ ENTRYPOINT ["java","-jar","app.jar"]
 
 ## Suppress it
 
-Put `rcanary: ignore RC7020` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7020` in a comment on the line, or on the line above.
 

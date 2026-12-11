@@ -31,5 +31,5 @@ use the default TrustManagerFactory
 
 ## Suppress it
 
-Put `rcanary: ignore RC5037` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5037` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ logger::log_info('login {encodeString(req$args$user)}')
 
 ## Suppress it
 
-Put `rcanary: ignore RC4011` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4011` in a comment on the line, or on the line above.
 

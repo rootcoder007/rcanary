@@ -26,5 +26,5 @@ public final class Acct implements Cloneable { public final Object clone() { ret
 
 ## Suppress it
 
-Put `rcanary: ignore RC6412` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6412` in a comment on the line, or on the line above.
 

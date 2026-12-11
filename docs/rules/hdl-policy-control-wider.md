@@ -28,5 +28,5 @@ localparam CP_POLICY = 32'h0000_0001;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8021` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8021` in a comment on the line, or on the line above.
 

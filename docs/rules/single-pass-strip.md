@@ -30,5 +30,5 @@ x <- htmltools::htmlEscape(input$x)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4026` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4026` in a comment on the line, or on the line above.
 

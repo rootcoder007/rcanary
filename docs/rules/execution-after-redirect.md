@@ -29,5 +29,5 @@ if (!$auth) { header("Location: /login"); exit; } delete_user($id);
 
 ## Suppress it
 
-Put `rcanary: ignore RC6808` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6808` in a comment on the line, or on the line above.
 

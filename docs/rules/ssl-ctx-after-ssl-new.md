@@ -27,5 +27,5 @@ SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL); ssl = SSL_new(ctx);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5091` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5091` in a comment on the line, or on the line above.
 

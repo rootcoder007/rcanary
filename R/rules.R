@@ -2,16 +2,16 @@
 
 #' Rule catalogue
 #'
-#' The rules RCanary applies, their CWE mapping and their default severity.
+#' The rules RKanary applies, their CWE mapping and their default severity.
 #' Rule identifiers are stable: suppressions name them, so they do not change
 #' between releases.
 #'
 #' @return A data frame with one row per rule.
 #' @examples
-#' rules <- rcanary_rules()
+#' rules <- rkanary_rules()
 #' rules[rules$level == "error", c("id", "slug", "cwe")]
 #' @export
-rcanary_rules <- function() {
+rkanary_rules <- function() {
   rc_rule_db()$meta
 }
 

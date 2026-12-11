@@ -31,5 +31,5 @@ if (bad) {
 
 ## Suppress it
 
-Put `rcanary: ignore RC4106` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4106` in a comment on the line, or on the line above.
 

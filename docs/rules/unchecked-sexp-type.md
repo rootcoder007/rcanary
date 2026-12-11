@@ -29,5 +29,5 @@ SEXP f(SEXP x) { if (TYPEOF(x) != REALSXP) Rf_error("x must be double"); double 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5107` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5107` in a comment on the line, or on the line above.
 

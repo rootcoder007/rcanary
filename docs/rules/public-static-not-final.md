@@ -26,5 +26,5 @@ public static final String ADMIN = "root";
 
 ## Suppress it
 
-Put `rcanary: ignore RC6419` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6419` in a comment on the line, or on the line above.
 

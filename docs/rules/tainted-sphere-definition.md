@@ -29,5 +29,5 @@ input Checked here: r, python.
 
 ## Suppress it
 
-Put `rcanary: ignore RC4161` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4161` in a comment on the line, or on the line above.
 

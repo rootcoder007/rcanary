@@ -33,5 +33,5 @@ ssl_protocols TLSv1.2 TLSv1.3;
 
 ## Suppress it
 
-Put `rcanary: ignore RC4170` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4170` in a comment on the line, or on the line above.
 

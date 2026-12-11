@@ -28,5 +28,5 @@ if (!authorised(user)) return(FALSE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4196` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4196` in a comment on the line, or on the line above.
 

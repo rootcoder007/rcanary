@@ -31,5 +31,5 @@ cfg, err := LoadConfig(path); if err != nil { log.Fatal(err) }
 
 ## Suppress it
 
-Put `rcanary: ignore RC4097` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4097` in a comment on the line, or on the line above.
 

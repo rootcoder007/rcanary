@@ -32,5 +32,5 @@ return render_template("page.html", name=request.args["t"])
 
 ## Suppress it
 
-Put `rcanary: ignore RC4250` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4250` in a comment on the line, or on the line above.
 

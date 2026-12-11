@@ -11,13 +11,13 @@ with_rules <- function(dcf, code, file) {
   src <- tempfile("src")
   stopifnot(dir.create(src))
   writeLines(code, file.path(src, file))
-  old <- options(rcanary.rules_dir = rules)
+  old <- options(rkanary.rules_dir = rules)
   on.exit({
     options(old)
     rm(list = ls(rc_rule_cache), envir = rc_rule_cache)
   })
   rm(list = ls(rc_rule_cache), envir = rc_rule_cache)
-  rcanary_scan(src, quiet = TRUE)
+  rkanary_scan(src, quiet = TRUE)
 }
 
 rule <- function(detect) {
@@ -27,9 +27,9 @@ rule <- function(detect) {
 }
 
 test_that("tree-sitter parses and returns a node table", {
-  nodes <- rcanary_tree("os.system(cmd)", "python")
+  nodes <- rkanary_tree("os.system(cmd)", "python")
   expect_true(all(c("call", "attribute", "identifier") %in% nodes$type))
-  expect_true("python" %in% rcanary_languages()$language)
+  expect_true("python" %in% rkanary_languages()$language)
 })
 
 test_that("a query detector honours its predicates", {
@@ -65,7 +65,7 @@ test_that("file-level conditions gate a detector", {
 })
 
 test_that("every CWE is a rule or a checklist item", {
-  cwe <- rcanary_cwe()
+  cwe <- rkanary_cwe()
   expect_identical(nrow(cwe), 956L)
   expect_false(any(cwe$status == "not covered"))
   expect_identical(sum(cwe$status == "checklist"), 6L)
@@ -75,27 +75,27 @@ test_that("scan results list the checklist items as needing confirmation", {
   dir <- tempfile()
   stopifnot(dir.create(dir))
   writeLines("x <- 1", file.path(dir, "a.R"))
-  res <- rcanary_scan(dir, quiet = TRUE)
+  res <- rkanary_scan(dir, quiet = TRUE)
   expect_identical(nrow(res$checklist), 6L)
-  expect_match(rcanary_text(res), "need confirmation")
-  expect_length(rcanary_sarif(res)$runs[[1]]$properties$needsConfirmation, 6L)
+  expect_match(rkanary_text(res), "need confirmation")
+  expect_length(rkanary_sarif(res)$runs[[1]]$properties$needsConfirmation, 6L)
 })
 
 test_that("quality rules run only when asked for", {
   dir <- tempfile()
   stopifnot(dir.create(dir))
   writeLines("f <- function() 1", file.path(dir, "a.R"))
-  prologue <- rcanary_rules()$id[rcanary_rules()$slug == "missing-file-prologue"]
-  expect_false(prologue %in% rcanary_scan(dir, quiet = TRUE)$findings$rule)
-  expect_true(prologue %in% rcanary_scan(dir, quiet = TRUE, quality = TRUE)$findings$rule)
+  prologue <- rkanary_rules()$id[rkanary_rules()$slug == "missing-file-prologue"]
+  expect_false(prologue %in% rkanary_scan(dir, quiet = TRUE)$findings$rule)
+  expect_true(prologue %in% rkanary_scan(dir, quiet = TRUE, quality = TRUE)$findings$rule)
 })
 
 test_that("every CWE in view 1000 has a rule, refs or a checklist question", {
-  tab <- utils::read.delim(system.file("cwe", "cwe.tsv", package = "rcanary"),
+  tab <- utils::read.delim(system.file("cwe", "cwe.tsv", package = "rkanary"),
                            quote = "", colClasses = "character",
                            na.strings = character())
   expect_identical(nrow(tab), 956L)
-  cwe <- rcanary_cwe()
+  cwe <- rkanary_cwe()
   agg <- tab$class == "aggregate"
   chk <- tab$class == "checklist"
   expect_true(all(nzchar(tab$refs[agg])), label = "aggregate rows carry refs")
@@ -103,18 +103,18 @@ test_that("every CWE in view 1000 has a rule, refs or a checklist question", {
   expect_true(all(nzchar(cwe$rules[!chk])), label = "rule rows resolve to rule ids")
 })
 
-test_that("layer rules read a .rcanary-layers map when one is present", {
+test_that("layer rules read a .rkanary-layers map when one is present", {
   dir <- tempfile()
   stopifnot(
     dir.create(file.path(dir, "store"), recursive = TRUE),
     dir.create(file.path(dir, "screens"))
   )
-  writeLines("data: ^store/", file.path(dir, ".rcanary-layers"))
+  writeLines("data: ^store/", file.path(dir, ".rkanary-layers"))
   writeLines("orders <- function(con) DBI::dbGetQuery(con, 'SELECT 1')",
              file.path(dir, "store", "q.R"))
   writeLines("x <- DBI::dbGetQuery(con, 'SELECT 1')", file.path(dir, "screens", "a.R"))
-  id <- rcanary_rules()$id[rcanary_rules()$slug == "data-access-bypasses-manager"]
-  hits <- rcanary_scan(dir, include = id, quiet = TRUE)$findings
+  id <- rkanary_rules()$id[rkanary_rules()$slug == "data-access-bypasses-manager"]
+  hits <- rkanary_scan(dir, include = id, quiet = TRUE)$findings
   expect_identical(hits$file, "screens/a.R")
 })
 
@@ -123,12 +123,12 @@ test_that("a finding led by masked blanks sits on the line of its first token", 
     dir <- tempfile("src")
     stopifnot(dir.create(dir))
     writeLines(src, file.path(dir, "x.R"))
-    rcanary_scan(dir, quiet = TRUE)$findings
+    rkanary_scan(dir, quiet = TRUE)$findings
   }
   src <- c("f <- function() {", "  # a comment the scanner blanks",
            "  quit(status = 1)", "}")
   hit <- scan1(src)
   expect_identical(hit$line[hit$rule == "RC6407"], 3L)
-  ign <- sub("1)$", "1) # rcanary: ignore RC6407", src)
+  ign <- sub("1)$", "1) # rkanary: ignore RC6407", src)
   expect_false("RC6407" %in% scan1(ign)$rule)
 })

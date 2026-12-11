@@ -30,5 +30,5 @@ pthread_mutex_lock(&m); int r = bad ? -1 : work(); pthread_mutex_unlock(&m); ret
 
 ## Suppress it
 
-Put `rcanary: ignore RC5100` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5100` in a comment on the line, or on the line above.
 

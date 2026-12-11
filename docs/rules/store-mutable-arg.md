@@ -30,5 +30,5 @@ this.allowedRoles = List.copyOf(roles);
 
 ## Suppress it
 
-Put `rcanary: ignore RC6405` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6405` in a comment on the line, or on the line above.
 

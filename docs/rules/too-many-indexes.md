@@ -37,5 +37,5 @@ CREATE INDEX i2 ON orders(b);
 
 ## Suppress it
 
-Put `rcanary: ignore RC6820` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6820` in a comment on the line, or on the line above.
 

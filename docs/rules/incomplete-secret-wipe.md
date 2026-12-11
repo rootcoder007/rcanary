@@ -29,5 +29,5 @@ void wipe(uint8_t *key, size_t n) { explicit_bzero(key, n); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC8035` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8035` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ session$userData$role <- lookup_role(session$user)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4112` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4112` in a comment on the line, or on the line above.
 

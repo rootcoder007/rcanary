@@ -9,7 +9,7 @@
 
 ## What it reports
 
-user declares ordered layers in rcanary config (path globs -> layer);
+user declares ordered layers in rkanary config (path globs -> layer);
 flag calls/imports from layer N into layer N+2 or deeper unless target
 is marked as utility layer Checked here: r.
 
@@ -31,5 +31,5 @@ This rule is a heuristic: it matches a pattern in one file (or names across file
 
 ## Suppress it
 
-Put `rcanary: ignore RC4216` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4216` in a comment on the line, or on the line above.
 

@@ -31,5 +31,5 @@ shiny::addResourcePath("files", system.file("www", package = "app"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4133` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4133` in a comment on the line, or on the line above.
 

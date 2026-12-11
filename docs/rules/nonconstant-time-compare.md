@@ -33,5 +33,5 @@ if (isTRUE(openssl:::bytes_equal(sig, expected))) ok()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4607` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4607` in a comment on the line, or on the line above.
 

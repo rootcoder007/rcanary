@@ -27,5 +27,5 @@ WEB-INF/web.xml has no <error-page> with
 
 ## Suppress it
 
-Put `rcanary: ignore RC7003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7003` in a comment on the line, or on the line above.
 

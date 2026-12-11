@@ -26,5 +26,5 @@ f <- function() withr::with_dir("/tmp", run())
 
 ## Suppress it
 
-Put `rcanary: ignore RC2001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC2001` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ if (STRING_ELT(path, 0) == NA_STRING) error("path is NA"); FILE *f = fopen(trans
 
 ## Suppress it
 
-Put `rcanary: ignore RC5024` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5024` in a comment on the line, or on the line above.
 

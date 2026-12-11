@@ -30,5 +30,5 @@ n <- readBin(con, "integer", size = 4); stopifnot(n >= 0, n <= remaining); body 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5009` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5009` in a comment on the line, or on the line above.
 

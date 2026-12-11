@@ -31,5 +31,5 @@ xml2::read_xml(req$body)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4176` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4176` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ res$setHeader('X-User', gsub('[\\r\\n]', '', req$args$name))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4007` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4007` in a comment on the line, or on the line above.
 

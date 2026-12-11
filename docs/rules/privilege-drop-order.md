@@ -27,5 +27,5 @@ setgroups(0, NULL); setgid(gid); setuid(uid);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5032` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5032` in a comment on the line, or on the line above.
 

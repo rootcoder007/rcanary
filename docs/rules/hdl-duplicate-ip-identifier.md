@@ -28,5 +28,5 @@ u_dma dma(.m_sai(8'h02)); u_cpu cpu(.m_sai(8'h01));
 
 ## Suppress it
 
-Put `rcanary: ignore RC8052` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8052` in a comment on the line, or on the line above.
 

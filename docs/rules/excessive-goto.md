@@ -26,5 +26,5 @@ int f(int a) { if (a == 1) goto out; return 0; out: return 1; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5161` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5161` in a comment on the line, or on the line above.
 

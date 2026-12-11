@@ -35,5 +35,5 @@ requests.get(url, verify=True)
 
 ## Suppress it
 
-Put `rcanary: ignore RC6020` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6020` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ if (identical(curl::curl_parse_url(u)$host, "good.example")) GET(u)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4183` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4183` in a comment on the line, or on the line above.
 

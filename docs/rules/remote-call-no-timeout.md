@@ -31,5 +31,5 @@ resp <- httr::GET(u, httr::timeout(10))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4225` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4225` in a comment on the line, or on the line above.
 

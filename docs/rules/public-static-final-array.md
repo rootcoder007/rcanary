@@ -26,5 +26,5 @@ public static final List<String> ROLES = List.of("admin", "user");
 
 ## Suppress it
 
-Put `rcanary: ignore RC6433` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6433` in a comment on the line, or on the line above.
 

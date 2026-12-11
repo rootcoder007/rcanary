@@ -31,5 +31,5 @@ httr::GET("https://api.example.org/v1", httr::add_headers(Authorization = paste(
 
 ## Suppress it
 
-Put `rcanary: ignore RC4123` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4123` in a comment on the line, or on the line above.
 

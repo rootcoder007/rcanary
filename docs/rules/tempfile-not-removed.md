@@ -28,5 +28,5 @@ f <- function(u) { p <- tempfile(); on.exit(unlink(p)); download.file(u, p); rea
 
 ## Suppress it
 
-Put `rcanary: ignore RC4099` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4099` in a comment on the line, or on the line above.
 

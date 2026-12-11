@@ -28,5 +28,5 @@ char u[256]; getlogin_r(u, sizeof u);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5082` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5082` in a comment on the line, or on the line above.
 

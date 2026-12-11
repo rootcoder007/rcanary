@@ -34,5 +34,5 @@ var mu sync.Mutex
 
 ## Suppress it
 
-Put `rcanary: ignore RC6804` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6804` in a comment on the line, or on the line above.
 

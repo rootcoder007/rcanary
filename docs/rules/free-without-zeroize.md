@@ -30,5 +30,5 @@ sodium_memzero(sk, sklen); free(sk);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5023` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5023` in a comment on the line, or on the line above.
 

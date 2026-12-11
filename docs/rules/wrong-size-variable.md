@@ -28,5 +28,5 @@ strncpy(dst, src, sizeof(dst) - 1); dst[sizeof(dst) - 1] = '\0';
 
 ## Suppress it
 
-Put `rcanary: ignore RC5109` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5109` in a comment on the line, or on the line above.
 

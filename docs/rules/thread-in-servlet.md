@@ -28,5 +28,5 @@ protected void doPost(HttpServletRequest req, HttpServletResponse res) { managed
 
 ## Suppress it
 
-Put `rcanary: ignore RC6408` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6408` in a comment on the line, or on the line above.
 

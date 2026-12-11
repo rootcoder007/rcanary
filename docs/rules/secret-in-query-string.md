@@ -31,5 +31,5 @@ httr::GET(u, httr::add_headers(`X-Api-Key` = key))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4140` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4140` in a comment on the line, or on the line above.
 

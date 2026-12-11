@@ -28,5 +28,5 @@ p <- normalizePath(p); if (startsWith(p, "/srv/data/")) readLines(p)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4246` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4246` in a comment on the line, or on the line above.
 

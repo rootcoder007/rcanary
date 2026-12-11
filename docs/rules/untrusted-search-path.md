@@ -29,5 +29,5 @@ lib <- normalizePath(file.path(tools::R_user_dir("mypkg"), "lib"), mustWork = TR
 
 ## Suppress it
 
-Put `rcanary: ignore RC4623` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4623` in a comment on the line, or on the line above.
 

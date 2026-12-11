@@ -29,5 +29,5 @@ if (strcmp(CHAR(STRING_ELT(x, 0)), "yes") == 0) n++;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5092` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5092` in a comment on the line, or on the line above.
 

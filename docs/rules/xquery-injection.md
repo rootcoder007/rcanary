@@ -30,5 +30,5 @@ q = session.query("declare variable $n external; for $u in //user[name=$n] retur
 
 ## Suppress it
 
-Put `rcanary: ignore RC6442` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6442` in a comment on the line, or on the line above.
 

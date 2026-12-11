@@ -27,5 +27,5 @@ struct msg m = {0}; m.len = n; send(fd, &m, sizeof m, 0);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5145` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5145` in a comment on the line, or on the line above.
 

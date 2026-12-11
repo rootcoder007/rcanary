@@ -5,13 +5,13 @@ test_that("SARIF carries the tool, rules and located results", {
     "cmd <- commandArgs(TRUE)",
     "system(cmd)"
   )
-  sarif <- rcanary_sarif(result)
+  sarif <- rkanary_sarif(result)
   expect_identical(sarif$version, "2.1.0")
   expect_identical(sarif$`$schema`,
                    "https://json.schemastore.org/sarif-2.1.0.json")
 
   run <- sarif$runs[[1L]]
-  expect_identical(run$tool$driver$name, "rcanary")
+  expect_identical(run$tool$driver$name, "rkanary")
   expect_length(run$tool$driver$rules, nrow(result$rules))
   expect_length(run$results, nrow(result$findings))
 
@@ -30,7 +30,7 @@ test_that("SARIF carries the tool, rules and located results", {
 
 test_that("security metadata is present for code scanning", {
   result <- scan_code("system(commandArgs(TRUE))")
-  rule <- rcanary_sarif(result)$runs[[1L]]$tool$driver$rules[[1L]]
+  rule <- rkanary_sarif(result)$runs[[1L]]$tool$driver$rules[[1L]]
   expect_true("security" %in% rule$properties$tags)
   expect_true("external/cwe/cwe-78" %in% rule$properties$tags)
   expect_identical(rule$properties$`security-severity`, "9.8")
@@ -53,12 +53,12 @@ test_that("fingerprints are stable across runs", {
 test_that("the JSON writer emits valid JSON for the whole report", {
   skip_if_not_installed("jsonlite")
   result <- scan_code("system(commandArgs(TRUE))", "eval(parse(text = '1'))")
-  text <- rc_to_json(rcanary_sarif(result))
+  text <- rc_to_json(rkanary_sarif(result))
   parsed <- jsonlite::fromJSON(text, simplifyVector = FALSE)
   expect_identical(parsed$version, "2.1.0")
   expect_length(parsed$runs[[1L]]$results, 2L)
 
-  gitlab <- jsonlite::fromJSON(rc_to_json(rcanary_gitlab(result)),
+  gitlab <- jsonlite::fromJSON(rc_to_json(rkanary_gitlab(result)),
                                simplifyVector = FALSE)
   expect_identical(gitlab$version, "15.0.0")
   expect_length(gitlab$vulnerabilities, 2L)
@@ -71,12 +71,12 @@ test_that("strings are escaped", {
 
 test_that("GitLab severity maps from the SARIF level", {
   result <- scan_code("setwd('/tmp')", name = "R/x.R")
-  expect_identical(rcanary_gitlab(result)$vulnerabilities[[1L]]$severity, "Low")
+  expect_identical(rkanary_gitlab(result)$vulnerabilities[[1L]]$severity, "Low")
 })
 
 test_that("GitHub annotations escape command characters", {
   result <- scan_code("system(commandArgs(TRUE))")
-  text <- rcanary_annotations(result)
+  text <- rkanary_annotations(result)
   expect_match(text, "^::error file=test\\.R,line=1,col=1")
   expect_match(text, "title=RC1001")
   expect_false(grepl("\n$", sub("\n$", "", text)))

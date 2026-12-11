@@ -28,5 +28,5 @@ if (XLENGTH(w) != XLENGTH(x)) Rf_error("length"); for(i=0;i<XLENGTH(x);i++) s +=
 
 ## Suppress it
 
-Put `rcanary: ignore RC5166` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5166` in a comment on the line, or on the line above.
 

@@ -32,11 +32,11 @@
 #' @examples
 #' path <- tempfile(fileext = ".R")
 #' writeLines("total <- sum(1, 2)", path)
-#' rcanary_facts(path)
+#' rkanary_facts(path)
 #' @export
-rcanary_facts <- function(path) {
+rkanary_facts <- function(path) {
   lines <- readLines(path, warn = FALSE)
-  ast <- tryCatch(rcanary_parse(lines, file = path), error = function(e) NULL)
+  ast <- tryCatch(rkanary_parse(lines, file = path), error = function(e) NULL)
   if (is.null(ast) || !nrow(ast$pd)) {
     return(rc_facts_frame())
   }
@@ -92,7 +92,7 @@ rcanary_facts <- function(path) {
 
 #' Query the facts of an R file
 #'
-#' Reads one R file with \code{\link{rcanary_facts}} and keeps the rows that
+#' Reads one R file with \code{\link{rkanary_facts}} and keeps the rows that
 #' match. Both filters are optional and both are case-sensitive, so
 #' \code{name = "System"} does not match a call to \code{system}. An unknown
 #' \code{type} is not an error: it matches nothing and the result has zero rows.
@@ -103,17 +103,17 @@ rcanary_facts <- function(path) {
 #' @param name Optional character vector of names to keep, matched against
 #'   function and variable names exactly.
 #' @return A \code{data.frame} with the columns documented in
-#'   \code{\link{rcanary_facts}}, holding only the rows that match both
+#'   \code{\link{rkanary_facts}}, holding only the rows that match both
 #'   filters. The frame has zero rows when nothing matches, when the type is
 #'   unknown, or when the file does not parse.
 #' @examples
 #' path <- tempfile(fileext = ".R")
 #' writeLines("total <- sum(1, 2)", path)
-#' rcanary_query(path, type = "call")
-#' rcanary_query(path, type = "assignment", name = "total")
+#' rkanary_query(path, type = "call")
+#' rkanary_query(path, type = "assignment", name = "total")
 #' @export
-rcanary_query <- function(path, type = NULL, name = NULL) {
-  facts <- rcanary_facts(path)
+rkanary_query <- function(path, type = NULL, name = NULL) {
+  facts <- rkanary_facts(path)
   keep <- rep(TRUE, nrow(facts))
   if (!is.null(type)) {
     keep <- keep & facts$type %in% type

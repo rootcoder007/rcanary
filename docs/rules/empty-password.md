@@ -27,5 +27,5 @@ dbConnect(RPostgres::Postgres(), user = "app", password = Sys.getenv("PGPASSWORD
 
 ## Suppress it
 
-Put `rcanary: ignore RC4061` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4061` in a comment on the line, or on the line above.
 

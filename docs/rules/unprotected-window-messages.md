@@ -31,5 +31,5 @@ Use a named pipe or RPC with an ACL for elevated IPC instead of window messages
 
 ## Suppress it
 
-Put `rcanary: ignore RC5067` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5067` in a comment on the line, or on the line above.
 

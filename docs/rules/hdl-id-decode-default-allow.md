@@ -27,5 +27,5 @@ case (sai) CPU: ok=1; default: ok=0; endcase
 
 ## Suppress it
 
-Put `rcanary: ignore RC8030` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8030` in a comment on the line, or on the line above.
 

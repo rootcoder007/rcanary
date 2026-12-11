@@ -32,5 +32,5 @@ This rule is a heuristic: it matches a pattern in one file (or names across file
 
 ## Suppress it
 
-Put `rcanary: ignore RC6821` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6821` in a comment on the line, or on the line above.
 

@@ -28,5 +28,5 @@ if (n == 0) Rf_error("empty input"); idx = k % n;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5054` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5054` in a comment on the line, or on the line above.
 

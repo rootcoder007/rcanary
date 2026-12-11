@@ -26,5 +26,5 @@ system2("echo", shQuote(commandArgs(TRUE)[1]))
 
 ## Suppress it
 
-Put `rcanary: ignore RC1001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1001` in a comment on the line, or on the line above.
 

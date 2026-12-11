@@ -265,7 +265,7 @@ rc_osv_request <- function(url, payload = NULL) {
   if (!nzchar(curl)) {
     return(NULL)
   }
-  answer <- tempfile("rcanary-osv-", fileext = ".json")
+  answer <- tempfile("rkanary-osv-", fileext = ".json")
   on.exit(unlink(answer), add = TRUE)
   args <- c(
     "-sS", "--max-time", "20", "--connect-timeout", "10",
@@ -273,7 +273,7 @@ rc_osv_request <- function(url, payload = NULL) {
     "-H", shQuote("Accept: application/json")
   )
   if (!is.null(payload)) {
-    body <- tempfile("rcanary-osv-", fileext = ".json")
+    body <- tempfile("rkanary-osv-", fileext = ".json")
     on.exit(unlink(body), add = TRUE)
     writeLines(as.character(payload), body, useBytes = TRUE)
     args <- c(
@@ -457,10 +457,10 @@ rc_osv_query <- function(pkgs) {
 #' @examples
 #' # A directory without DESCRIPTION or renv.lock has nothing to check,
 #' # and no request is made.
-#' findings <- rcanary_sca(tempdir())
+#' findings <- rkanary_sca(tempdir())
 #' nrow(findings)
 #' @export
-rcanary_sca <- function(path = ".") {
+rkanary_sca <- function(path = ".") {
   stopifnot(is.character(path), length(path) == 1L, !is.na(path))
   project <- rc_project_dir(path)
   cran <- rbind(rc_parse_deps(path), rc_read_renv(path))
@@ -480,6 +480,6 @@ rcanary_sca <- function(path = ".") {
   pkgs <- pkgs[!duplicated(key, fromLast = TRUE),
                c("package", "version", "ecosystem"), drop = FALSE]
   rownames(pkgs) <- NULL
-  query <- getOption("rcanary.osv_query", rc_osv_query)
+  query <- getOption("rkanary.osv_query", rc_osv_query)
   query(pkgs)
 }

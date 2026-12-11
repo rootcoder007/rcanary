@@ -32,5 +32,5 @@ fetch <- function(url, verify = TRUE) httr::GET(url, httr::config(ssl_verifypeer
 
 ## Suppress it
 
-Put `rcanary: ignore RC4095` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4095` in a comment on the line, or on the line above.
 

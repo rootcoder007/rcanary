@@ -4413,7 +4413,7 @@ Languages: r
 Engine: detect
 Profile: quality
 Detect: r rc \brender\w+\s*\([^)]*\bDBI::db(?:GetQuery|Execute|ReadTable)\s*\(
-Description: user declares ordered layers in rcanary config (path globs -> layer);
+Description: user declares ordered layers in rkanary config (path globs -> layer);
  flag calls/imports from layer N into layer N+2 or deeper unless target
  is marked as utility layer Checked here: r.
 Test-File: test.R

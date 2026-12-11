@@ -29,5 +29,5 @@ int fd = open(key_path, O_RDONLY | O_CLOEXEC); if (fork() == 0) execvp(cmd, argv
 
 ## Suppress it
 
-Put `rcanary: ignore RC5062` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5062` in a comment on the line, or on the line above.
 

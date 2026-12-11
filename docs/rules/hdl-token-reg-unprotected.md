@@ -28,5 +28,5 @@ if (we && addr == ADDR_SAI && req_sai == TRUSTED_SAI) dma_sai <= wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8067` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8067` in a comment on the line, or on the line above.
 

@@ -9,7 +9,7 @@ flow_case <- function(rule, file, bad, good) {
     on.exit(unlink(dir, recursive = TRUE), add = TRUE)
     stopifnot(dir.create(dir))
     writeLines(code, file.path(dir, file))
-    rcanary_scan(dir, include = rule, quiet = TRUE)$findings$rule
+    rkanary_scan(dir, include = rule, quiet = TRUE)$findings$rule
   }
   expect_true(rule %in% scan(bad), label = paste(rule, file, "bad"))
   expect_false(rule %in% scan(good), label = paste(rule, file, "good"))

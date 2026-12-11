@@ -30,5 +30,5 @@ ForceRemove {00000000-0000-0000-0000-000000000000}
 
 ## Suppress it
 
-Put `rcanary: ignore RC6807` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6807` in a comment on the line, or on the line above.
 

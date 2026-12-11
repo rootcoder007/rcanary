@@ -3,22 +3,22 @@
 #' Command-line entry point
 #'
 #' Runs \code{scan}, \code{rules} or \code{version} from \code{commandArgs()}. The installed
-#' `exec/rcanary` wrapper calls this function, and so does
-#' `Rscript -e 'rcanary::rcanary_main()' scan .`.
+#' `exec/rkanary` wrapper calls this function, and so does
+#' `Rscript -e 'rkanary::rkanary_main()' scan .`.
 #'
 #' @param args Character vector of arguments, as Rscript passes them.
-#' @return `rcanary_main()` exits with a status; `rcanary_cli()` returns the
+#' @return `rkanary_main()` exits with a status; `rkanary_cli()` returns the
 #'   status as an integer so it can be tested.
 #' @examples
-#' rcanary_cli("--version")
+#' rkanary_cli("--version")
 #' @export
-rcanary_main <- function(args = commandArgs(trailingOnly = TRUE)) {
-  quit(save = "no", status = rcanary_cli(args)) # rcanary: ignore RC6407
+rkanary_main <- function(args = commandArgs(trailingOnly = TRUE)) {
+  quit(save = "no", status = rkanary_cli(args)) # rkanary: ignore RC6407
 }
 
-#' @rdname rcanary_main
+#' @rdname rkanary_main
 #' @export
-rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
+rkanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   if (length(args) && identical(args[[1L]], "--args")) {
     args <- args[-1L]
   }
@@ -27,11 +27,11 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     return(0L)
   }
   if (args[[1L]] %in% c("-v", "--version", "version")) {
-    cat("rcanary ", rc_version(), "\n", sep = "")
+    cat("rkanary ", rc_version(), "\n", sep = "")
     return(0L)
   }
   if (identical(args[[1L]], "rules")) {
-    print(rcanary_rules()[, c("id", "slug", "level", "cwe")], row.names = FALSE)
+    print(rkanary_rules()[, c("id", "slug", "level", "cwe")], row.names = FALSE)
     return(0L)
   }
   if (identical(args[[1L]], "slice")) {
@@ -54,7 +54,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
     }
     path <- paste(rest, collapse = ":")
     out <- tryCatch(
-      rcanary_slice(path, line, col),
+      rkanary_slice(path, line, col),
       error = function(e) e
     )
     if (inherits(out, "error")) {
@@ -65,12 +65,12 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   }
   if (identical(args[[1L]], "sca")) {
     path <- if (length(args) >= 2L) args[[2L]] else "."
-    out <- tryCatch(rcanary_sca(path), error = function(e) e)
+    out <- tryCatch(rkanary_sca(path), error = function(e) e)
     if (inherits(out, "error")) {
       return(rc_fail(conditionMessage(out)))
     }
     if (!nrow(out)) {
-      cat("rcanary: no known vulnerabilities in declared dependencies\n")
+      cat("rkanary: no known vulnerabilities in declared dependencies\n")
       return(0L)
     }
     print(out, row.names = FALSE)
@@ -137,7 +137,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   }
 
   result <- tryCatch(
-    rcanary_scan(
+    rkanary_scan(
       paths,
       include = rc_split(opts$include),
       quality = opts$quality,
@@ -154,7 +154,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
   }
 
   text <- switch(opts$format,
-    sarif = rc_to_json(rcanary_sarif(result)),
+    sarif = rc_to_json(rkanary_sarif(result)),
     json = rc_to_json(list(
       version = result$version,
       files = as.list(result$files),
@@ -162,9 +162,9 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
       errors = rc_rows(result$errors),
       needs_confirmation = rc_rows(result$checklist)
     )),
-    github = rcanary_annotations(result),
-    gitlab = rc_to_json(rcanary_gitlab(result)),
-    text = rcanary_text(result)
+    github = rkanary_annotations(result),
+    gitlab = rc_to_json(rkanary_gitlab(result)),
+    text = rkanary_text(result)
   )
 
   if (is.null(opts$output)) {
@@ -180,7 +180,7 @@ rcanary_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
 }
 
 rc_fail <- function(message) {
-  cat("rcanary:", message, "\n\n", rc_usage(), sep = "")
+  cat("rkanary:", message, "\n\n", rc_usage(), sep = "")
   2L
 }
 
@@ -197,11 +197,11 @@ rc_rows <- function(df) {
 
 rc_usage <- function() {
   paste0(
-    "usage: rcanary scan [PATH...] [options]\n",
-    "       rcanary slice PATH:LINE[:COL]\n",
-    "       rcanary sca [PATH]\n",
-    "       rcanary rules\n",
-    "       rcanary --version\n\n",
+    "usage: rkanary scan [PATH...] [options]\n",
+    "       rkanary slice PATH:LINE[:COL]\n",
+    "       rkanary sca [PATH]\n",
+    "       rkanary rules\n",
+    "       rkanary --version\n\n",
     "options:\n",
     "  --format text|sarif|json|github|gitlab  output format (default: text)\n",
     "  --output FILE                           write the report to FILE\n",
@@ -209,7 +209,7 @@ rc_usage <- function() {
     "  --exclude RC1004                        drop these rules\n",
     "  --min-level note|warning|error          minimum severity (default: note)\n",
     "  --exclude-path REGEX                    skip paths matching REGEX\n",
-    "  --no-ignore                             ignore '# rcanary: ignore' comments\n",
+    "  --no-ignore                             ignore '# rkanary: ignore' comments\n",
     "  --exit-zero                             exit 0 even with findings\n",
     "  --quality                               also run the code-quality rules\n",
     "  --verbose                               print progress\n\n",

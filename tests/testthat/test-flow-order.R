@@ -3,7 +3,7 @@
 fires <- function(...) {
   file <- withr::local_tempfile(fileext = ".R")
   writeLines(c(...), file)
-  "RC1001" %in% rcanary_scan(file)$findings$rule
+  "RC1001" %in% rkanary_scan(file)$findings$rule
 }
 
 test_that("a value overwritten before the sink is clean", {

@@ -29,5 +29,5 @@ int n = asInteger(sn); if (n == NA_INTEGER || n < 0 || (size_t) n > sizeof buf) 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5020` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5020` in a comment on the line, or on the line above.
 

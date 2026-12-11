@@ -28,5 +28,5 @@ int k = asInteger(i); if (k < 0 || k >= XLENGTH(x)) Rf_error("i out of range"); 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5165` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5165` in a comment on the line, or on the line above.
 

@@ -32,5 +32,5 @@ window.addEventListener("message", e => { if (e.origin === trusted) handle(e.dat
 
 ## Suppress it
 
-Put `rcanary: ignore RC6021` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6021` in a comment on the line, or on the line above.
 

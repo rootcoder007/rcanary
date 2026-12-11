@@ -27,5 +27,5 @@ untar("data.tar", exdir = tempdir())
 
 ## Suppress it
 
-Put `rcanary: ignore RC1009` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1009` in a comment on the line, or on the line above.
 

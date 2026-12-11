@@ -32,5 +32,5 @@ body <- jsonlite::toJSON(list(q = input$q), auto_unbox = TRUE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4022` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4022` in a comment on the line, or on the line above.
 

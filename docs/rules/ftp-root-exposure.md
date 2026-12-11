@@ -29,5 +29,5 @@ anonymous_enable=NO
 
 ## Suppress it
 
-Put `rcanary: ignore RC7012` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7012` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ saveRDS(token, file.path(tools::R_user_dir("app", "config"), "token.rds"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4200` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4200` in a comment on the line, or on the line above.
 

@@ -25,5 +25,5 @@ digest::digest(x, algo = "sha256")
 
 ## Suppress it
 
-Put `rcanary: ignore RC1007` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1007` in a comment on the line, or on the line above.
 

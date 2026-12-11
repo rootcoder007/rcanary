@@ -28,5 +28,5 @@ unlink(file.path(cache, match.arg(input$f, cached_files)), expand = FALSE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4003` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4003` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ f <- function(x) { y <- 0; if (x > 0) y <- 1; y * 2 }
 
 ## Suppress it
 
-Put `rcanary: ignore RC4098` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4098` in a comment on the line, or on the line above.
 

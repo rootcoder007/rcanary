@@ -29,5 +29,5 @@ strlen(user_pw) == strlen(real_pw) && CRYPTO_memcmp(user_pw, real_pw, strlen(rea
 
 ## Suppress it
 
-Put `rcanary: ignore RC5148` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5148` in a comment on the line, or on the line above.
 

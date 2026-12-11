@@ -27,5 +27,5 @@ integrity= (SRI) or over http:// Checked here: html, r.
 
 ## Suppress it
 
-Put `rcanary: ignore RC7037` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7037` in a comment on the line, or on the line above.
 

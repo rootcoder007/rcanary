@@ -28,5 +28,5 @@ old <- Sys.umask("077"); on.exit(Sys.umask(old)); file.copy(key, dst)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4164` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4164` in a comment on the line, or on the line above.
 

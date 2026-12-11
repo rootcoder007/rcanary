@@ -26,5 +26,5 @@ java.awt.* / javax.swing.*. Checked here: java.
 
 ## Suppress it
 
-Put `rcanary: ignore RC6426` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6426` in a comment on the line, or on the line above.
 

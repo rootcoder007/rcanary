@@ -30,5 +30,5 @@ writeLines(x, tempfile(fileext = '.txt'))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4602` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4602` in a comment on the line, or on the line above.
 

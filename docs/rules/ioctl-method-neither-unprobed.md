@@ -28,5 +28,5 @@ ProbeForRead/ProbeForWrite inside __try Checked here: c, cpp.
 
 ## Suppress it
 
-Put `rcanary: ignore RC5125` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5125` in a comment on the line, or on the line above.
 

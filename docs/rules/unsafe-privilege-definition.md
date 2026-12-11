@@ -28,5 +28,5 @@ rules: [{verbs: ["get"], resources: ["configmaps"]}]
 
 ## Suppress it
 
-Put `rcanary: ignore RC7015` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7015` in a comment on the line, or on the line above.
 

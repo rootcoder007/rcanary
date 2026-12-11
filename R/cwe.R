@@ -10,23 +10,23 @@
 #' \code{"not covered"} otherwise.
 #'
 #' CWE is copyright The MITRE Corporation and used under the CWE Terms of
-#' Use; see \code{system.file("cwe", "LICENSE", package = "rcanary")}.
+#' Use; see \code{system.file("cwe", "LICENSE", package = "rkanary")}.
 #'
 #' @return A data frame: \code{cwe}, \code{name}, \code{abstraction}, \code{status}, \code{rules}
 #'   (comma-separated rule ids) and \code{question}.
 #' @examples
-#' cwe <- rcanary_cwe()
+#' cwe <- rkanary_cwe()
 #' table(cwe$status)
 #' cwe[cwe$status == "checklist", c("cwe", "question")]
 #' @export
-rcanary_cwe <- function() {
+rkanary_cwe <- function() {
   if (!is.null(rc_rule_cache$cwe)) {
     return(rc_rule_cache$cwe)
   }
-  tab <- utils::read.delim(system.file("cwe", "cwe.tsv", package = "rcanary"),
+  tab <- utils::read.delim(system.file("cwe", "cwe.tsv", package = "rkanary"),
                            quote = "", colClasses = "character",
                            na.strings = character())
-  rules <- rcanary_rules()
+  rules <- rkanary_rules()
   direct <- list()
   for (i in seq_len(nrow(rules))) {
     for (c in strsplit(rules$cwes[[i]], ",", fixed = TRUE)[[1L]]) {
@@ -65,7 +65,7 @@ rcanary_cwe <- function() {
 
 # The checklist weaknesses every scan reports as needing confirmation.
 rc_checklist <- function() {
-  cwe <- rcanary_cwe()
+  cwe <- rkanary_cwe()
   out <- cwe[cwe$status == "checklist", c("cwe", "name", "question")]
   rownames(out) <- NULL
   out

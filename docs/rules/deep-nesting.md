@@ -26,5 +26,5 @@ if (a && b && c && d && e) g()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4237` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4237` in a comment on the line, or on the line above.
 

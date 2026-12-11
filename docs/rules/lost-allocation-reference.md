@@ -27,5 +27,5 @@ void *t = realloc(p, n); if (!t) return -1; p = t;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5121` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5121` in a comment on the line, or on the line above.
 

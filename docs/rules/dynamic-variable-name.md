@@ -28,5 +28,5 @@ $allowed = ["a" => $a]; echo $allowed[$_GET["v"]] ?? "";
 
 ## Suppress it
 
-Put `rcanary: ignore RC6827` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6827` in a comment on the line, or on the line above.
 

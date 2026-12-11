@@ -28,5 +28,5 @@ class P { public boolean equals(Object o) { return true; } public int hashCode()
 
 ## Suppress it
 
-Put `rcanary: ignore RC6432` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6432` in a comment on the line, or on the line above.
 

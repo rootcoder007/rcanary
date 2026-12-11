@@ -30,5 +30,5 @@ stop("auth failed; check the API_KEY environment variable")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4047` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4047` in a comment on the line, or on the line above.
 

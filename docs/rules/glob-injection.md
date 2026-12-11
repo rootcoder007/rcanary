@@ -28,5 +28,5 @@ unlink(file.path(cache, basename(input$name)), recursive = TRUE, expand = FALSE)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4021` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4021` in a comment on the line, or on the line above.
 

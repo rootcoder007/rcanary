@@ -29,5 +29,5 @@ SEXP f(SEXP n) { if (XLENGTH(n) != 1) error("n must be length 1"); int k = INTEG
 
 ## Suppress it
 
-Put `rcanary: ignore RC5025` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5025` in a comment on the line, or on the line above.
 

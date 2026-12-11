@@ -29,5 +29,5 @@ up := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return r.Head
 
 ## Suppress it
 
-Put `rcanary: ignore RC4251` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4251` in a comment on the line, or on the line above.
 

@@ -30,5 +30,5 @@ Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding")
 
 ## Suppress it
 
-Put `rcanary: ignore RC5044` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5044` in a comment on the line, or on the line above.
 

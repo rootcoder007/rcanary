@@ -30,5 +30,5 @@ p = argparse.ArgumentParser(allow_abbrev=False); p.add_argument("--no-verify"); 
 
 ## Suppress it
 
-Put `rcanary: ignore RC6028` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6028` in a comment on the line, or on the line above.
 

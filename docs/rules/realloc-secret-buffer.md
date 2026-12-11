@@ -27,5 +27,5 @@ nk = malloc(n * 2); memcpy(nk, key, n); explicit_bzero(key, n); free(key); key =
 
 ## Suppress it
 
-Put `rcanary: ignore RC5029` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5029` in a comment on the line, or on the line above.
 

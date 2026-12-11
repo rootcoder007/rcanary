@@ -29,5 +29,5 @@ os.chmod("id_key", 0o600)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5035` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5035` in a comment on the line, or on the line above.
 

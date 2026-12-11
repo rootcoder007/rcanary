@@ -26,5 +26,5 @@ passwordInput("password", "Password")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4074` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4074` in a comment on the line, or on the line above.
 

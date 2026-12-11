@@ -29,5 +29,5 @@ server <- function(input, output) { x <- DBI::dbGetQuery(pool, "SELECT 1") }
 
 ## Suppress it
 
-Put `rcanary: ignore RC4222` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4222` in a comment on the line, or on the line above.
 

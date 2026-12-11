@@ -32,5 +32,5 @@ etree = defusedxml.lxml.fromstring(body)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4084` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4084` in a comment on the line, or on the line above.
 

@@ -28,5 +28,5 @@ assign pslverr = we && lock; always @(posedge clk) if (we && !lock) reg_q <= pwd
 
 ## Suppress it
 
-Put `rcanary: ignore RC8082` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8082` in a comment on the line, or on the line above.
 

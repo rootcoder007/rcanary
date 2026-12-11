@@ -4,11 +4,11 @@ slice_code <- function(code, line, col = 1L, control = TRUE) {
   path <- tempfile(fileext = ".R")
   on.exit(unlink(path, recursive = TRUE), add = TRUE)
   writeLines(code, path)
-  rcanary_slice(path, line, col, control = control)
+  rkanary_slice(path, line, col, control = control)
 }
 
 test_that("the CFG has a back edge for a loop", {
-  ast <- rcanary_parse("for (i in 1:3) {\n  x <- i\n}", file = "x.R")
+  ast <- rkanary_parse("for (i in 1:3) {\n  x <- i\n}", file = "x.R")
   cfg <- rc_cfg(ast, ast$roots)
   loop <- ast$roots[[1L]]
   expect_true(any(cfg$edges$to == loop))
@@ -138,8 +138,8 @@ test_that("the slice is ordered by line and column", {
 test_that("the CLI slice command prints a slice", {
   path <- tempfile(fileext = ".R")
   writeLines(c("x <- 1", "system(x)"), path)
-  out <- capture.output(status <- rcanary_cli(c("slice", paste0(path, ":2"))))
+  out <- capture.output(status <- rkanary_cli(c("slice", paste0(path, ":2"))))
   expect_identical(status, 0L)
   expect_match(paste(out, collapse = "\n"), "system\\(x\\)")
-  expect_identical(rcanary_cli("slice"), 2L)
+  expect_identical(rkanary_cli("slice"), 2L)
 })

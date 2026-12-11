@@ -28,5 +28,5 @@ if ((p = mmap(0, n, PROT_READ, MAP_PRIVATE, fd, 0)) == MAP_FAILED) return -1;
 
 ## Suppress it
 
-Put `rcanary: ignore RC4611` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4611` in a comment on the line, or on the line above.
 

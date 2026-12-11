@@ -28,5 +28,5 @@ double *b = (double *) R_alloc(n, sizeof *b); if (bad) Rf_error("bad input");
 
 ## Suppress it
 
-Put `rcanary: ignore RC5060` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5060` in a comment on the line, or on the line above.
 

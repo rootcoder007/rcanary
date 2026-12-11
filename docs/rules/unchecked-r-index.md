@@ -30,5 +30,5 @@ int k = asInteger(sk); if (k < 0 || k >= XLENGTH(x)) error("bad index"); return 
 
 ## Suppress it
 
-Put `rcanary: ignore RC5008` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5008` in a comment on the line, or on the line above.
 

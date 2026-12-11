@@ -30,5 +30,5 @@ n <- min(as.integer(req$args$n), 1e5L); x <- numeric(match.arg(as.character(n), 
 
 ## Suppress it
 
-Put `rcanary: ignore RC4083` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4083` in a comment on the line, or on the line above.
 

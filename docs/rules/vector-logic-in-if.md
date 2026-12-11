@@ -29,5 +29,5 @@ if (is.null(x) || x > 0) stop("bad")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4104` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4104` in a comment on the line, or on the line above.
 

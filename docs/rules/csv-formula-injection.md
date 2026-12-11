@@ -30,5 +30,5 @@ write.csv(data.frame(name = sub("^[=+@-]", "'", input$name)), f)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4241` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4241` in a comment on the line, or on the line above.
 

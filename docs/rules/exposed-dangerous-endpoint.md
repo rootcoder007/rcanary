@@ -33,5 +33,5 @@ function(model) run_model(match.arg(model, c("lm", "glm")))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4167` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4167` in a comment on the line, or on the line above.
 

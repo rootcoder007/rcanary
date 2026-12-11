@@ -148,7 +148,7 @@ test_that("taint crosses local function calls in the same file", {
 })
 
 test_that("taint crosses files through the package function index", {
-  dir <- tempfile("rcanary")
+  dir <- tempfile("rkanary")
   dir.create(file.path(dir, "R"), recursive = TRUE)
   writeLines("helper <- function(x) system(x)", file.path(dir, "R", "a.R"))
   writeLines(c(
@@ -156,7 +156,7 @@ test_that("taint crosses files through the package function index", {
     "  helper(commandArgs(TRUE))",
     "}"
   ), file.path(dir, "R", "b.R"))
-  result <- rcanary_scan(dir, quiet = TRUE)
+  result <- rkanary_scan(dir, quiet = TRUE)
   expect_rule(result, "RC1001")
   expect_identical(result$findings$file[[1L]], "R/a.R")
 })
@@ -184,9 +184,9 @@ test_that("Shiny and Plumber request objects are sources", {
 
 test_that("ignore comments are scoped to one line or the next", {
   result <- scan_code(
-    "# rcanary: ignore RC1001",
+    "# rkanary: ignore RC1001",
     "system(commandArgs(TRUE))",
-    "system(commandArgs(TRUE)) # rcanary: ignore",
+    "system(commandArgs(TRUE)) # rkanary: ignore",
     "system(commandArgs(TRUE))"
   )
   expect_identical(result$findings$line, 4L)
@@ -194,7 +194,7 @@ test_that("ignore comments are scoped to one line or the next", {
 
 test_that("a rule-specific ignore does not hide another rule", {
   result <- scan_code(
-    "# rcanary: ignore RC1001",
+    "# rkanary: ignore RC1001",
     "eval(parse(text = '1'))"
   )
   expect_rule(result, "RC1002")
@@ -202,21 +202,21 @@ test_that("a rule-specific ignore does not hide another rule", {
 
 test_that("ignore-file clears the whole file", {
   result <- scan_code(
-    "# rcanary: ignore-file",
+    "# rkanary: ignore-file",
     "system(commandArgs(TRUE))"
   )
   expect_identical(nrow(result$findings), 0L)
 })
 
 test_that("--no-ignore equivalent reports suppressed findings", {
-  dir <- tempfile("rcanary")
+  dir <- tempfile("rkanary")
   dir.create(dir)
   writeLines(c(
-    "# rcanary: ignore",
+    "# rkanary: ignore",
     "system(commandArgs(TRUE))"
   ), file.path(dir, "a.R"))
-  expect_identical(nrow(rcanary_scan(dir, quiet = TRUE)$findings), 0L)
-  expect_identical(nrow(rcanary_scan(dir, ignore = FALSE, quiet = TRUE)$findings), 1L)
+  expect_identical(nrow(rkanary_scan(dir, quiet = TRUE)$findings), 0L)
+  expect_identical(nrow(rkanary_scan(dir, ignore = FALSE, quiet = TRUE)$findings), 1L)
 })
 test_that("Rcpp compilation entry points are eval sinks", {
   result <- scan_code(

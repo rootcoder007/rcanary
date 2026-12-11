@@ -28,5 +28,5 @@ Intent i = new Intent("com.x.TOKEN"); i.setPackage("com.x.app"); i.putExtra("tok
 
 ## Suppress it
 
-Put `rcanary: ignore RC6446` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6446` in a comment on the line, or on the line above.
 

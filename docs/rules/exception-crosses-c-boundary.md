@@ -28,5 +28,5 @@ extern "C" SEXP f(SEXP x) { BEGIN_RCPP if (!x) throw std::runtime_error("x"); EN
 
 ## Suppress it
 
-Put `rcanary: ignore RC5030` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5030` in a comment on the line, or on the line above.
 

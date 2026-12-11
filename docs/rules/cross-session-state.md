@@ -29,5 +29,5 @@ server <- function(input, output, session) { session$userData$user <- input$user
 
 ## Suppress it
 
-Put `rcanary: ignore RC4108` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4108` in a comment on the line, or on the line above.
 

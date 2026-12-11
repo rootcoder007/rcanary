@@ -28,5 +28,5 @@ if (jtag_we && !key_lock) key_lock <= jtag_wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8033` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8033` in a comment on the line, or on the line above.
 

@@ -33,5 +33,5 @@ const SEXP *p = STRING_PTR_RO(x);
 
 ## Suppress it
 
-Put `rcanary: ignore RC4627` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4627` in a comment on the line, or on the line above.
 

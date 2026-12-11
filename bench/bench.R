@@ -3,7 +3,7 @@
 # Benchmark the scanner on a directory.
 # usage: Rscript bench/bench.R <path> [reps]
 
-library(rcanary)
+library(rkanary)
 
 args <- commandArgs(trailingOnly = TRUE)
 path <- if (length(args) >= 1L) args[[1L]] else "."
@@ -20,7 +20,7 @@ lines <- sum(vapply(files, function(f) {
 times <- numeric(reps)
 result <- NULL
 for (i in seq_len(reps)) {
-  elapsed <- system.time(result <- rcanary_scan(path, quiet = TRUE))
+  elapsed <- system.time(result <- rkanary_scan(path, quiet = TRUE))
   times[[i]] <- elapsed[["elapsed"]]
 }
 best <- min(times)

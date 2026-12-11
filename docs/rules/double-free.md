@@ -28,5 +28,5 @@ free(buf); buf = NULL; if (err) return R_NilValue;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5064` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5064` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ if (we && addr==LOCK_A && priv_ok) lock <= wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8018` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8018` in a comment on the line, or on the line above.
 

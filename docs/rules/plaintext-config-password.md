@@ -27,5 +27,5 @@ spring.datasource.password=${DB_PASSWORD}
 
 ## Suppress it
 
-Put `rcanary: ignore RC7032` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7032` in a comment on the line, or on the line above.
 

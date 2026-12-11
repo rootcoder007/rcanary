@@ -1,16 +1,16 @@
-# Contributing to rcanary
+# Contributing to rkanary
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `R/ast.R` | the R parser on `utils::getParseData()`: node table, lookups by node id |
-| `R/taint.R`, `R/cfg.R` | the R taint engine (sources, sinks, sanitizers, inter-procedural summaries) and the control-flow graph behind `rcanary_slice()` |
+| `R/taint.R`, `R/cfg.R` | the R taint engine (sources, sinks, sanitizers, inter-procedural summaries) and the control-flow graph behind `rkanary_slice()` |
 | `R/cpp.R` | the C/C++ lexer rules and the taint of exported Rcpp functions |
 | `R/engine.R` | language registry, discovery, the rule loader, masking and the detector kinds |
 | `R/xfile.R` | whole-repository checks used by `xfile` detectors |
-| `R/sca.R` | dependency checks against OSV (`rcanary_sca()`) |
-| `R/cwe.R` | `rcanary_cwe()` and the checklist attached to every scan result |
+| `R/sca.R` | dependency checks against OSV (`rkanary_sca()`) |
+| `R/cwe.R` | `rkanary_cwe()` and the checklist attached to every scan result |
 | `src/ts/` | the vendored tree-sitter runtime and 14 grammars; `src/ts/PINS` has the upstream commits, `inst/COPYRIGHTS` the licences |
 | `src/rcts.c` | the `.Call` surface over tree-sitter |
 | `inst/rules/*.dcf` | the rules (generated from `dev/cwe/specs`, see below); `builtin.dcf` holds the 26 original rules, whose checks live in `R/taint.R` and `R/cpp.R` |
@@ -62,7 +62,7 @@ code cannot drive PCRE past its match limit.
 
 - Rules are generated from specs so that some 770 rules stay reviewable as
   one line per detector; the generated `.dcf` is what ships and what
-  `rcanary_rules()` reads.
+  `rkanary_rules()` reads.
 - Most detectors are regular expressions over masked source rather than
   tree-sitter queries: rule examples are fragments (a Java statement
   without a class, a C call without a function), and a regex over masked
@@ -91,8 +91,8 @@ Rscript dev/build-rule-docs.R          # rule pages, coverage ledger, README sec
 Rscript -e 'testthat::test_local()'
 Rscript -e 'lintr::lint_package()'     # 0 lints
 Rscript -e 'goodpractice::gp(".")'     # the CI's skip list is in .github/workflows/goodpractice.yaml
-R CMD build . && R CMD check --no-manual rcanary_*.tar.gz
-Rscript -e 'rcanary::rcanary_main()' scan R tests --min-level error   # the self-scan
+R CMD build . && R CMD check --no-manual rkanary_*.tar.gz
+Rscript -e 'rkanary::rkanary_main()' scan R tests --min-level error   # the self-scan
 ```
 
 Every rule needs a bad example that fires and, except whole-repository

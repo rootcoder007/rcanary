@@ -5,16 +5,16 @@
 #' The output is the format GitHub code scanning and most SARIF viewers
 #' consume. Upload it with `github/codeql-action/upload-sarif`.
 #'
-#' @param result A \code{rcanary_result} from \code{\link{rcanary_scan}}.
+#' @param result A \code{rkanary_result} from \code{\link{rkanary_scan}}.
 #' @return A SARIF document as an R list.
 #' @examples
 #' dir <- tempfile()
 #' dir.create(dir)
 #' writeLines("system(commandArgs(TRUE))", file.path(dir, "a.R"))
-#' sarif <- rcanary_sarif(rcanary_scan(dir, quiet = TRUE))
+#' sarif <- rkanary_sarif(rkanary_scan(dir, quiet = TRUE))
 #' sarif$version
 #' @export
-rcanary_sarif <- function(result) {
+rkanary_sarif <- function(result) {
   findings <- result$findings
   rules <- result$rules
   index <- stats::setNames(seq_len(nrow(rules)) - 1L, rules$id)
@@ -28,7 +28,7 @@ rcanary_sarif <- function(result) {
       fullDescription = list(text = rule$description),
       help = list(text = paste(rule$description, rule$cwe)),
       helpUri = sprintf(
-        "https://github.com/rootcoder007/rcanary/blob/main/docs/rules/%s.md",
+        "https://github.com/rootcoder007/rkanary/blob/main/docs/rules/%s.md",
         rule$slug
       ),
       defaultConfiguration = list(level = rule$level),
@@ -73,12 +73,12 @@ rcanary_sarif <- function(result) {
     version = "2.1.0",
     runs = list(list(
       tool = list(driver = list(
-        name = "rcanary",
+        name = "rkanary",
         version = result$version,
-        informationUri = "https://github.com/rootcoder007/rcanary",
+        informationUri = "https://github.com/rootcoder007/rkanary",
         rules = rule_objects
       )),
-      automationDetails = list(id = "rcanary/"),
+      automationDetails = list(id = "rkanary/"),
       properties = list(needsConfirmation = lapply(seq_len(NROW(result$checklist)), function(i) {
         list(cwe = result$checklist$cwe[[i]], question = result$checklist$question[[i]])
       })),
@@ -104,25 +104,25 @@ rcanary_sarif <- function(result) {
 #'
 #' GitLab reads this report through `artifacts:reports:sast`.
 #'
-#' @param result A `rcanary_result`.
+#' @param result A `rkanary_result`.
 #' @return A list shaped like a GitLab SAST report.
 #' @examples
-#' result <- rcanary_scan(tempdir(), quiet = TRUE)
-#' rcanary_gitlab(result)$version
+#' result <- rkanary_scan(tempdir(), quiet = TRUE)
+#' rkanary_gitlab(result)$version
 #' @export
-rcanary_gitlab <- function(result) {
+rkanary_gitlab <- function(result) {
   findings <- result$findings
   vulnerabilities <- lapply(seq_len(nrow(findings)), function(i) {
     finding <- findings[i, , drop = FALSE]
     cwe <- sub("^CWE-", "", finding$cwe)
     list(
-      id = paste0("rcanary-", finding$fingerprint),
+      id = paste0("rkanary-", finding$fingerprint),
       category = "sast",
       name = finding$title,
       message = finding$message,
       description = finding$message,
       severity = switch(finding$level, error = "High", warning = "Medium", "Low"),
-      scanner = list(id = "rcanary", name = "rcanary"),
+      scanner = list(id = "rkanary", name = "rkanary"),
       location = list(
         file = finding$file,
         start_line = finding$line,
@@ -141,11 +141,11 @@ rcanary_gitlab <- function(result) {
     vulnerabilities = vulnerabilities,
     scan = list(
       scanner = list(
-        id = "rcanary", name = "rcanary",
+        id = "rkanary", name = "rkanary",
         version = result$version, vendor = "rootcoder007"
       ),
       analyzer = list(
-        id = "rcanary", name = "rcanary",
+        id = "rkanary", name = "rkanary",
         version = result$version, vendor = "rootcoder007"
       ),
       type = "sast",
@@ -155,7 +155,7 @@ rcanary_gitlab <- function(result) {
 }
 
 # Text and GitHub Actions output.
-rcanary_text <- function(result) {
+rkanary_text <- function(result) {
   findings <- result$findings
   out <- if (nrow(findings)) {
     lines <- sprintf(
@@ -165,7 +165,7 @@ rcanary_text <- function(result) {
     )
     paste0(paste(lines, collapse = "\n"), "\n")
   } else {
-    sprintf("rcanary: no findings in %d file(s)\n", length(result$files))
+    sprintf("rkanary: no findings in %d file(s)\n", length(result$files))
   }
   paste0(out, rc_checklist_text(result))
 }
@@ -178,13 +178,13 @@ rc_checklist_text <- function(result) {
     return("")
   }
   paste0(
-    sprintf("rcanary: %d weakness(es) need confirmation by a person:\n", nrow(cl)),
+    sprintf("rkanary: %d weakness(es) need confirmation by a person:\n", nrow(cl)),
     paste(sprintf("  %s %s: %s", cl$cwe, cl$name, cl$question), collapse = "\n"),
     "\n"
   )
 }
 
-rcanary_annotations <- function(result) {
+rkanary_annotations <- function(result) {
   findings <- result$findings
   if (!nrow(findings)) {
     return("")

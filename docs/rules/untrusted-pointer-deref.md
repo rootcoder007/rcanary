@@ -28,5 +28,5 @@ if (R_ExternalPtrTag(x) != tag || !R_ExternalPtrAddr(x)) Rf_error("bad pointer")
 
 ## Suppress it
 
-Put `rcanary: ignore RC5135` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5135` in a comment on the line, or on the line above.
 

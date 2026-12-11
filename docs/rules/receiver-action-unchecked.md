@@ -28,5 +28,5 @@ public void onReceive(Context c, Intent i) { if (ACTION_RESET.equals(i.getAction
 
 ## Suppress it
 
-Put `rcanary: ignore RC6445` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6445` in a comment on the line, or on the line above.
 

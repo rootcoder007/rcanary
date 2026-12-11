@@ -26,5 +26,5 @@ q <- DBI::dbQuoteString(con, input$q)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4181` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4181` in a comment on the line, or on the line above.
 

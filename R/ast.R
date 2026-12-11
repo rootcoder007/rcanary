@@ -8,12 +8,12 @@
 #'
 #' @param text A character vector of source lines, or one string.
 #' @param file File name recorded on the tree and used in reports.
-#' @return A `rcanary_ast` object.
+#' @return A `rkanary_ast` object.
 #' @examples
-#' ast <- rcanary_parse("f <- function(x) system(x)", file = "demo.R")
+#' ast <- rkanary_parse("f <- function(x) system(x)", file = "demo.R")
 #' ast$file
 #' @export
-rcanary_parse <- function(text, file = "<text>") {
+rkanary_parse <- function(text, file = "<text>") {
   if (length(text) > 1L) {
     text <- paste(text, collapse = "\n")
   }
@@ -76,13 +76,13 @@ rcanary_parse <- function(text, file = "<text>") {
     ast$line1[as.character(ast$roots)],
     ast$col1[as.character(ast$roots)]
   )]
-  class(ast) <- "rcanary_ast"
+  class(ast) <- "rkanary_ast"
   ast
 }
 
 #' @export
-print.rcanary_ast <- function(x, ...) {
-  cat("<rcanary_ast>", x$file, "-", length(x$roots), "top-level expressions\n")
+print.rkanary_ast <- function(x, ...) {
+  cat("<rkanary_ast>", x$file, "-", length(x$roots), "top-level expressions\n")
   invisible(x)
 }
 

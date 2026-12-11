@@ -28,5 +28,5 @@ localparam CPU_SAI = 4'h1; localparam DMA_SAI = 4'h2;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8022` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8022` in a comment on the line, or on the line above.
 

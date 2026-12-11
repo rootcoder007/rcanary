@@ -25,5 +25,5 @@ void Obj::release() { refcount--; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC6817` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6817` in a comment on the line, or on the line above.
 

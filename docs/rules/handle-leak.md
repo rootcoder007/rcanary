@@ -29,5 +29,5 @@ FILE *f = fopen(p, "r"); if (!ok) { fclose(f); return -1; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5123` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5123` in a comment on the line, or on the line above.
 

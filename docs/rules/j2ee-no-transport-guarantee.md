@@ -27,5 +27,5 @@ CONFIDENTIAL/INTEGRAL) Checked here: xml.
 
 ## Suppress it
 
-Put `rcanary: ignore RC7001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7001` in a comment on the line, or on the line above.
 

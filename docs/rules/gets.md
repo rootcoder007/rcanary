@@ -25,5 +25,5 @@ void f(void) { char b[8]; fgets(b, sizeof b, stdin); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC3001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC3001` in a comment on the line, or on the line above.
 

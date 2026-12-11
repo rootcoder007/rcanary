@@ -30,5 +30,5 @@ if (!isReal(arg)) Rf_error("arg must be double"); double *x = REAL(arg);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5143` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5143` in a comment on the line, or on the line above.
 

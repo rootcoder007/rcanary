@@ -29,5 +29,5 @@ token <- paste(openssl::rand_bytes(32), collapse = "")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4151` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4151` in a comment on the line, or on the line above.
 

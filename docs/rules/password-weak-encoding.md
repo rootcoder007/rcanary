@@ -27,5 +27,5 @@ cfg$pw <- sodium::password_store(password)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4063` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4063` in a comment on the line, or on the line above.
 

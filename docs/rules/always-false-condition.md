@@ -28,5 +28,5 @@ if (length(x) == 0) stop("empty")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4137` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4137` in a comment on the line, or on the line above.
 

@@ -32,5 +32,5 @@ ssize_t n = read(fd, hdr, sizeof hdr); if (n != (ssize_t) sizeof hdr) fail(); pa
 
 ## Suppress it
 
-Put `rcanary: ignore RC5058` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5058` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ R_xlen_t n = XLENGTH(x);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5105` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5105` in a comment on the line, or on the line above.
 

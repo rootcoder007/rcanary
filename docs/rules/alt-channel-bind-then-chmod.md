@@ -30,5 +30,5 @@ old = umask(077); bind(fd, (struct sockaddr *) &sun, len); umask(old);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5066` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5066` in a comment on the line, or on the line above.
 

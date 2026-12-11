@@ -28,5 +28,5 @@ tryCatch(write_out(x), error = function(e) warning("write failed: ", conditionMe
 
 ## Suppress it
 
-Put `rcanary: ignore RC4220` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4220` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ p <- file.path(base, basename(input$p)); readLines(p)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4180` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4180` in a comment on the line, or on the line above.
 

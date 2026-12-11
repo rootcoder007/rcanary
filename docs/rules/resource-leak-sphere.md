@@ -29,5 +29,5 @@ res <- dbSendQuery(con, sql); on.exit(dbClearResult(res)); dbFetch(res)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5061` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5061` in a comment on the line, or on the line above.
 

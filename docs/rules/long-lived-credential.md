@@ -28,5 +28,5 @@ jwt.sign(p, k, {expiresIn: "1h"})
 
 ## Suppress it
 
-Put `rcanary: ignore RC6037` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6037` in a comment on the line, or on the line above.
 

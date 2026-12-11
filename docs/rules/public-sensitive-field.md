@@ -30,5 +30,5 @@ class Session { private: std::string token; };
 
 ## Suppress it
 
-Put `rcanary: ignore RC6810` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6810` in a comment on the line, or on the line above.
 

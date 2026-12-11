@@ -36,5 +36,5 @@ public class LoginForm extends ValidatorForm { private String email; public void
 
 ## Suppress it
 
-Put `rcanary: ignore RC7514` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7514` in a comment on the line, or on the line above.
 

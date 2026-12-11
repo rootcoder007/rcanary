@@ -156,12 +156,12 @@ rc_c_nth_arg <- function(masked, original, open, close, n) {
 
 rc_parse_c_ignores <- function(lines) {
   empty <- data.frame(line = integer(), rules = I(list()), standalone = logical())
-  hit <- grepl("(//|/\\*)\\s*rcanary:\\s*ignore(?!-file)", lines, perl = TRUE)
+  hit <- grepl("(//|/\\*)\\s*rkanary:\\s*ignore(?!-file)", lines, perl = TRUE)
   if (!any(hit)) {
     return(empty)
   }
   rules <- lapply(lines[hit], function(text) {
-    rest <- sub("^.*?rcanary:\\s*ignore\\b\\s*", "", text)
+    rest <- sub("^.*?rkanary:\\s*ignore\\b\\s*", "", text)
     ids <- regmatches(rest, gregexpr("RC[0-9]+", rest))[[1L]]
     if (identical(ids, character(0))) character() else ids
   })
@@ -174,7 +174,7 @@ rc_parse_c_ignores <- function(lines) {
 }
 
 rc_c_ignore_file <- function(lines) {
-  any(grepl("(//|/\\*)\\s*rcanary:\\s*ignore-file", lines, perl = TRUE))
+  any(grepl("(//|/\\*)\\s*rkanary:\\s*ignore-file", lines, perl = TRUE))
 }
 
 rc_analyse_c <- function(path, rel, ctx) {

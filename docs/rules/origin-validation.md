@@ -29,5 +29,5 @@ window.addEventListener("message", e => { if (e.origin === "https://app.example.
 
 ## Suppress it
 
-Put `rcanary: ignore RC6014` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6014` in a comment on the line, or on the line above.
 

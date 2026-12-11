@@ -29,5 +29,5 @@ token = secrets.token_urlsafe(32)
 
 ## Suppress it
 
-Put `rcanary: ignore RC6012` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6012` in a comment on the line, or on the line above.
 

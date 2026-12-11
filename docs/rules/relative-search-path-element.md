@@ -29,5 +29,5 @@ Sys.setenv(PATH = paste(R.home("bin"), Sys.getenv("PATH"), sep = .Platform$path.
 
 ## Suppress it
 
-Put `rcanary: ignore RC4624` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4624` in a comment on the line, or on the line above.
 

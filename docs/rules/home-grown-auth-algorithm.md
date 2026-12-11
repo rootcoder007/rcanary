@@ -29,5 +29,5 @@ if (isTRUE(openssl::sha256(msg, key = key) == sig)) ok()
 
 ## Suppress it
 
-Put `rcanary: ignore RC4071` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4071` in a comment on the line, or on the line above.
 

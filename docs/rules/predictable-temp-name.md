@@ -26,5 +26,5 @@ void f(char *t) { int fd = mkstemp(t); }
 
 ## Suppress it
 
-Put `rcanary: ignore RC3006` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC3006` in a comment on the line, or on the line above.
 

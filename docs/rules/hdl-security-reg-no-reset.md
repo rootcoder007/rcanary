@@ -28,5 +28,5 @@ always_ff @(posedge clk or negedge rst_n) if (!rst_n) lock <= 1'b0; else lock <=
 
 ## Suppress it
 
-Put `rcanary: ignore RC8023` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8023` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ serve <- function(host = "127.0.0.1", password = Sys.getenv("APP_PASSWORD")) NUL
 
 ## Suppress it
 
-Put `rcanary: ignore RC4240` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4240` in a comment on the line, or on the line above.
 

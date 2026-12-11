@@ -28,5 +28,5 @@ struct sigaction sa = {0}; sigemptyset(&sa.sa_mask); sa.sa_handler = cleanup; si
 
 ## Suppress it
 
-Put `rcanary: ignore RC5068` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5068` in a comment on the line, or on the line above.
 

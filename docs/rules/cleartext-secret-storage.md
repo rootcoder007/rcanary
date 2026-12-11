@@ -28,5 +28,5 @@ keyring::key_set_with_value("myapp", password = password)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4059` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4059` in a comment on the line, or on the line above.
 

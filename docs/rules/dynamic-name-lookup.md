@@ -29,5 +29,5 @@ do.call(match.arg(input$fn, c("mean", "median")), list(x))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4020` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4020` in a comment on the line, or on the line above.
 

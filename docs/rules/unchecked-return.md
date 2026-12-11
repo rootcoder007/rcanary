@@ -30,5 +30,5 @@ if (!file.copy(src, dst)) stop("copy failed")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4610` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4610` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ for (size_t i = 0; i < n; i++) s += x[i];
 
 ## Suppress it
 
-Put `rcanary: ignore RC8001` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8001` in a comment on the line, or on the line above.
 

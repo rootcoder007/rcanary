@@ -29,5 +29,5 @@ release { storeFile file('release.jks') } debug { storeFile file('debug.jks') }
 
 ## Suppress it
 
-Put `rcanary: ignore RC8031` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8031` in a comment on the line, or on the line above.
 

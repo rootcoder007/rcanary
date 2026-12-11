@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 library(testthat)
-library(rcanary)
+library(rkanary)
 
-test_check("rcanary")
+test_check("rkanary")

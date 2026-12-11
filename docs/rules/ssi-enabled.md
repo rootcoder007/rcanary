@@ -28,5 +28,5 @@ location / { ssi off; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC7006` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7006` in a comment on the line, or on the line above.
 

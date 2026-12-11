@@ -28,5 +28,5 @@ static std::mutex m; void f(){ std::lock_guard<std::mutex> g(m); counter++; }
 
 ## Suppress it
 
-Put `rcanary: ignore RC5134` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5134` in a comment on the line, or on the line above.
 

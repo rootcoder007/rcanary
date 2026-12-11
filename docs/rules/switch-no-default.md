@@ -29,5 +29,5 @@ f <- switch(input$method, mean = mean, median = median, stop("unknown method"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4055` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4055` in a comment on the line, or on the line above.
 

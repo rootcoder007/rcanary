@@ -28,5 +28,5 @@ pw <- Sys.getenv("DB_PASSWORD"); if (!nzchar(pw)) stop("DB_PASSWORD is not set")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4254` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4254` in a comment on the line, or on the line above.
 

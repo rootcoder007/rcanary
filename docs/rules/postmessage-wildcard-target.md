@@ -27,5 +27,5 @@ parent.postMessage(token, "https://app.example.org")
 
 ## Suppress it
 
-Put `rcanary: ignore RC6030` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6030` in a comment on the line, or on the line above.
 

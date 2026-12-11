@@ -29,5 +29,5 @@ Expression e = parser.parseExpression("amount * rate");
 
 ## Suppress it
 
-Put `rcanary: ignore RC6444` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6444` in a comment on the line, or on the line above.
 

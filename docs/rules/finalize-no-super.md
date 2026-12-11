@@ -26,5 +26,5 @@ protected void finalize() throws Throwable { try { close(); } finally { super.fi
 
 ## Suppress it
 
-Put `rcanary: ignore RC6423` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6423` in a comment on the line, or on the line above.
 

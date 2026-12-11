@@ -27,5 +27,5 @@ if (debug_en) begin dbg_out <= 32'h0; key_reg <= '0; end
 
 ## Suppress it
 
-Put `rcanary: ignore RC8016` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8016` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ int *q = p + i;  /* or (char *) p + i * sizeof(int) */
 
 ## Suppress it
 
-Put `rcanary: ignore RC5074` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5074` in a comment on the line, or on the line above.
 

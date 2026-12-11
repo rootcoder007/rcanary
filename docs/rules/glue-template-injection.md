@@ -29,5 +29,5 @@ glue::glue("Hello {name}", name = input$name)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4019` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4019` in a comment on the line, or on the line above.
 

@@ -31,5 +31,5 @@ Imports: parallel
 
 ## Suppress it
 
-Put `rcanary: ignore RC7707` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7707` in a comment on the line, or on the line above.
 

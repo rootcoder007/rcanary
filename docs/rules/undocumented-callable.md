@@ -35,5 +35,5 @@ export(fit)
 
 ## Suppress it
 
-Put `rcanary: ignore RC7505` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7505` in a comment on the line, or on the line above.
 

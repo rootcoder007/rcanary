@@ -29,5 +29,5 @@ if (we && addr==SVN && wdata >= svn) svn <= wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8044` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8044` in a comment on the line, or on the line above.
 

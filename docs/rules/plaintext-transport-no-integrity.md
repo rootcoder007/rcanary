@@ -30,5 +30,5 @@ RUN wget https://example.org/tool.tar.gz && echo "abc123  tool.tar.gz" | sha256s
 
 ## Suppress it
 
-Put `rcanary: ignore RC6018` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6018` in a comment on the line, or on the line above.
 

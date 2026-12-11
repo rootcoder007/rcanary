@@ -32,5 +32,5 @@ uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
 
 ## Suppress it
 
-Put `rcanary: ignore RC7022` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC7022` in a comment on the line, or on the line above.
 

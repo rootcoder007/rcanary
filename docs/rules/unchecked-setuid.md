@@ -28,5 +28,5 @@ if (setuid(uid) != 0) abort();
 
 ## Suppress it
 
-Put `rcanary: ignore RC5034` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5034` in a comment on the line, or on the line above.
 

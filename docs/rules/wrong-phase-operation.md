@@ -29,5 +29,5 @@ lines <- readLines(con); close(con)
 
 ## Suppress it
 
-Put `rcanary: ignore RC5099` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5099` in a comment on the line, or on the line above.
 

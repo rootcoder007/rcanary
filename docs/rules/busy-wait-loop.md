@@ -28,5 +28,5 @@ while (!file.exists(lock)) Sys.sleep(0.5)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4199` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4199` in a comment on the line, or on the line above.
 

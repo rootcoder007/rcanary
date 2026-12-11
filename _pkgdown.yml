@@ -1,4 +1,4 @@
-url: https://rootcoder007.github.io/rcanary/
+url: https://rootcoder007.github.io/rkanary/
 
 template:
   bootstrap: 5
@@ -7,40 +7,40 @@ reference:
   - title: Scan
     desc: Run the analyser.
     contents:
-      - rcanary_scan
+      - rkanary_scan
   - title: Rules and reports
     desc: The catalogue, CWE coverage and the output formats.
     contents:
-      - rcanary_rules
-      - rcanary_cwe
-      - rcanary_sarif
-      - rcanary_gitlab
+      - rkanary_rules
+      - rkanary_cwe
+      - rkanary_sarif
+      - rkanary_gitlab
   - title: Dependencies
     desc: Known CVEs in declared dependencies, through OSV.
     contents:
-      - rcanary_sca
+      - rkanary_sca
   - title: Query the facts
     desc: Search the parsed nodes without writing a rule.
     contents:
-      - rcanary_facts
-      - rcanary_query
+      - rkanary_facts
+      - rkanary_query
   - title: Syntax tree and slices
     desc: Parse R into a positioned tree, and slice a position back to its definitions.
     contents:
-      - rcanary_parse
-      - rcanary_slice
+      - rkanary_parse
+      - rkanary_slice
   - title: Other languages
-    desc: Tree-sitter node tables and the languages rcanary reads.
+    desc: Tree-sitter node tables and the languages rkanary reads.
     contents:
-      - rcanary_tree
-      - rcanary_languages
+      - rkanary_tree
+      - rkanary_languages
   - title: Command line
     desc: The CLI entry points.
     contents:
-      - rcanary_main
-      - rcanary_cli
+      - rkanary_main
+      - rkanary_cli
 
 articles:
   - title: Articles
     contents:
-      - rcanary
+      - rkanary

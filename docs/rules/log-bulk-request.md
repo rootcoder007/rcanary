@@ -29,5 +29,5 @@ logger::log_info("request for {req$PATH_INFO}")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4178` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4178` in a comment on the line, or on the line above.
 

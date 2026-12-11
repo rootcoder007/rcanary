@@ -28,5 +28,5 @@ char *tmp = R_alloc(n, 1);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5002` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5002` in a comment on the line, or on the line above.
 

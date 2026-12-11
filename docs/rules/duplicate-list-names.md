@@ -29,5 +29,5 @@ body <- list(user = id, role = r)
 
 ## Suppress it
 
-Put `rcanary: ignore RC4100` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4100` in a comment on the line, or on the line above.
 

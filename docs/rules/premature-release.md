@@ -33,5 +33,5 @@ f <- function(p) {
 
 ## Suppress it
 
-Put `rcanary: ignore RC5138` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5138` in a comment on the line, or on the line above.
 

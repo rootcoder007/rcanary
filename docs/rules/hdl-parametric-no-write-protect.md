@@ -27,5 +27,5 @@ if (we && addr == THR && !thr_lock) temp_thresh <= wdata;
 
 ## Suppress it
 
-Put `rcanary: ignore RC8077` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8077` in a comment on the line, or on the line above.
 

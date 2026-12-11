@@ -28,5 +28,5 @@ m$find(jsonlite::toJSON(list(user = input$u), auto_unbox = TRUE))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4205` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4205` in a comment on the line, or on the line above.
 

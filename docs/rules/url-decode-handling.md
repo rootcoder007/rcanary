@@ -28,5 +28,5 @@ f <- basename(URLdecode(req$args$f))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4036` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4036` in a comment on the line, or on the line above.
 

@@ -27,5 +27,5 @@ char *base = malloc(n), *p = base; while (*p == ' ') p++; free(base);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5115` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5115` in a comment on the line, or on the line above.
 

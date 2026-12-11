@@ -27,5 +27,5 @@ Rcpp::cppFunction("int one() { return 1; }")
 
 ## Suppress it
 
-Put `rcanary: ignore RC1008` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC1008` in a comment on the line, or on the line above.
 

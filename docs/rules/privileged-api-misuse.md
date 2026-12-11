@@ -28,5 +28,5 @@ if (setgroups(0, NULL) || setgid(pw->pw_gid) || setuid(pw->pw_uid)) abort();
 
 ## Suppress it
 
-Put `rcanary: ignore RC5096` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5096` in a comment on the line, or on the line above.
 

@@ -29,5 +29,5 @@ httr::POST(u, body = list(k = "public data"))
 
 ## Suppress it
 
-Put `rcanary: ignore RC4119` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4119` in a comment on the line, or on the line above.
 

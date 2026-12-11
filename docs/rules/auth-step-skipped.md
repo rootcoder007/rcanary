@@ -29,5 +29,5 @@ jwt.decode(t, key, algorithms=["HS256"], audience="app")
 
 ## Suppress it
 
-Put `rcanary: ignore RC6008` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6008` in a comment on the line, or on the line above.
 

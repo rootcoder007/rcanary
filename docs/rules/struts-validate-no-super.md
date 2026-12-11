@@ -27,5 +27,5 @@ public ActionErrors validate(ActionMapping m, HttpServletRequest r) { ActionErro
 
 ## Suppress it
 
-Put `rcanary: ignore RC6401` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC6401` in a comment on the line, or on the line above.
 

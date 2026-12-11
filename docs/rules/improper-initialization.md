@@ -30,5 +30,5 @@ int n = 0; if (ok) n = 3; return n;
 
 ## Suppress it
 
-Put `rcanary: ignore RC5098` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5098` in a comment on the line, or on the line above.
 

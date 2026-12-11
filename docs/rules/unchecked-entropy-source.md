@@ -29,5 +29,5 @@ if (RAND_bytes(key, 32) != 1) abort();
 
 ## Suppress it
 
-Put `rcanary: ignore RC5046` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5046` in a comment on the line, or on the line above.
 

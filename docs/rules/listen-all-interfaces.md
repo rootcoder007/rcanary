@@ -29,5 +29,5 @@ server.listen(8080, "127.0.0.1")
 
 ## Suppress it
 
-Put `rcanary: ignore RC4202` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC4202` in a comment on the line, or on the line above.
 

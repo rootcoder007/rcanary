@@ -28,5 +28,5 @@ char *d = malloc(strlen(s) + 1); memcpy(d, s, strlen(s) + 1);
 
 ## Suppress it
 
-Put `rcanary: ignore RC5010` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC5010` in a comment on the line, or on the line above.
 

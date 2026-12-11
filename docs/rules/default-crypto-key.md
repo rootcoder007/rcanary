@@ -30,5 +30,5 @@ key <- Sys.getenv("APP_KEY"); if (!nzchar(key)) stop("APP_KEY is not set")
 
 ## Suppress it
 
-Put `rcanary: ignore RC8048` in a comment on the line, or on the line above.
+Put `rkanary: ignore RC8048` in a comment on the line, or on the line above.
 
