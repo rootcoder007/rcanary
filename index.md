@@ -1,7 +1,8 @@
 ![The rkanary mark: a canary in flight, its wings traced with data-flow
-paths](.github/assets/rkanary.png)
+paths](https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/rkanary.png)
 
-![rkanary: semantic code analysis](.github/assets/wordmark-light.png)
+![rkanary: semantic code
+analysis](https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/wordmark-light.png)
 
 [![R-CMD-check](https://github.com/rootcoder007/rkanary/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rkanary/actions/workflows/R-CMD-check.yaml)
 [![lint](https://github.com/rootcoder007/rkanary/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/rootcoder007/rkanary/actions/workflows/lint.yaml)
