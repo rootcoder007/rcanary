@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/assets/rkanary.png" height="180" alt="The rkanary mark: a canary in flight, its wings traced with data-flow paths" />
+  <img src="https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/rkanary.png" height="180" alt="The rkanary mark: a canary in flight, its wings traced with data-flow paths" />
 </p>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.png">
-    <img src=".github/assets/wordmark-light.png" alt="rkanary: semantic code analysis" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/wordmark-dark.png">
+    <img src="https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/wordmark-light.png" alt="rkanary: semantic code analysis" width="360">
   </picture>
 </p>
 
