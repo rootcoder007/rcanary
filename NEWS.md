@@ -2,7 +2,7 @@
 
 The first version; not yet released.
 
-* The package is named rkanary (it was rcanary, a name already used by a Rust analysis tool). Functions, the command and the action input names follow: `rcanary_scan()` is `rkanary_scan()`.
+* The package is named rkanary (it was `rcanary`, a name already used by a Rust analysis tool). Functions, the command and the action input names follow: `rcanary_scan()` is `rkanary_scan()`.
 * rkanary is free software under GPL-3.0-or-later.
 * R taint is flow-sensitive: it follows each scope's control-flow graph, so
   a variable overwritten with clean data before a sink is no longer
