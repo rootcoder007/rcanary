@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/rkanary.png" height="180" alt="The rkanary mark: a canary in flight, its wings traced with data-flow paths" />
+  <img src="https://raw.githubusercontent.com/rootcoder007/rkanary/main/.github/assets/rkanary.png" width="210" alt="The rkanary mark: a canary in flight, its wings traced with data-flow paths" />
 </p>
 <p align="center">
   <picture>
